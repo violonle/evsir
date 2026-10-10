@@ -1,0 +1,35 @@
+import { BrowserRouter, Route, Routes } from "react-router";
+import MainLayout from "./layouts/MainLayout";
+import Dashboard from "./pages/Dashboard";
+import Intel from "./pages/Intel";
+import Weekly from "./pages/Weekly";
+import Graph from "./pages/Graph";
+import Trends from "./pages/Trends";
+import Financials from "./pages/Financials";
+import Experts from "./pages/Experts";
+import Analyst from "./pages/Analyst";
+import DataService from "./pages/DataService";
+import Org from "./pages/Org";
+import Billing from "./pages/Billing";
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="intel" element={<Intel />} />
+          <Route path="weekly" element={<Weekly />} />
+          <Route path="graph" element={<Graph />} />
+          <Route path="trends" element={<Trends />} />
+          <Route path="financials" element={<Financials />} />
+          <Route path="experts" element={<Experts />} />
+          <Route path="analyst" element={<Analyst />} />
+          <Route path="data" element={<DataService />} />
+          <Route path="org" element={<Org />} />
+          <Route path="billing" element={<Billing />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}
