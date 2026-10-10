@@ -1,7 +1,7 @@
 import { sql } from "../db.ts";
 import { decryptProviderSecret } from "../providers/model-vault.ts";
 
-export type ReaderPlan = "free" | "premium";
+export type ReaderPlan = "free" | "premium" | "diamond";
 
 export interface MembershipPlanSettings {
   plan: ReaderPlan;
@@ -51,8 +51,8 @@ export async function membershipPlanCatalog(): Promise<Record<ReaderPlan, Member
     SELECT plan, display_name, description, benefits, watchlist_limit, analyst_enabled, updated_at
     FROM membership_plan_settings ORDER BY CASE plan WHEN 'free' THEN 0 ELSE 1 END`;
   const plans = Object.fromEntries(rows.map((row) => [row.plan, membershipPlanFromRow(row)])) as Partial<Record<ReaderPlan, MembershipPlanSettings>>;
-  if (!plans.free || !plans.premium) throw new Error("Membership plan settings are incomplete");
-  return { free: plans.free, premium: plans.premium };
+  if (!plans.free || !plans.premium || !plans.diamond) throw new Error("Membership plan settings are incomplete");
+  return { free: plans.free, premium: plans.premium, diamond: plans.diamond };
 }
 
 export class MembershipError extends Error {
