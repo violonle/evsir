@@ -1,0 +1,16 @@
+`noto-sans-sc-400.ttf` 与 `noto-sans-sc-700.ttf` 是 Noto Sans CJK SC（Noto Sans SC）
+的子集化产物，用于站点 OG 分享图和海报辅助文字。
+
+原字体：Noto Sans CJK / Noto Sans SC
+版权：Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name
+      'Source'. （Google Noto 项目分发）
+许可：SIL Open Font License, Version 1.1 (OFL-1.1)
+      https://scripts.sil.org/OFL  ·  https://github.com/notofonts/noto-cjk
+
+OFL 允许嵌入、子集化与再分发，要求保留版权与许可声明（本文件即为此）。子集化字体
+不得单独售卖，可随软件/产品自由分发。完整 OFL 全文见上方链接。
+
+`noto-serif-sc-400.ttf` 与 `noto-serif-sc-700.ttf` 为 Google Fonts Noto Serif SC 可变字体
+的 400/700 字重静态化与子集化产物，用于海报 logo 和标题。
+原字体来源：https://github.com/google/fonts/tree/main/ofl/notoserifsc
+该字体同样遵循 SIL Open Font License 1.1；保留 Noto Serif SC 的 OFL 声明。

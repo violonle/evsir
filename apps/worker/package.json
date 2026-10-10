@@ -1,0 +1,14 @@
+{
+  "name": "@evsir/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=../../.env src/main.ts",
+    "start": "node src/main.ts"
+  },
+  "dependencies": {
+    "@evsir/backend": "*",
+    "@evsir/contracts": "*",
+    "@evsir/industry": "*"
+  }
+}

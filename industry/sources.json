@@ -1,0 +1,988 @@
+{
+  "$comment": "EVSir curated sources. The seed imports only new source ids and keeps runtime admin edits.",
+  "sources": [
+    {
+      "id": "evsir-source-001",
+      "icon_url": "https://g.dd-img.com/pc/img/favicon/favicon.ico",
+      "name": "电动邦",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "http://rsshub:1200/diandong/news",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 15,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "zh"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-002",
+      "icon_url": "http://auto.people.com.cn/favicon.ico",
+      "name": "人民日报汽车",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://www.people.com.cn/rss/auto.xml",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 15,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "zh"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-003",
+      "icon_url": "https://z.autoimg.cn/pcm/image/app_logo_512x512.png",
+      "name": "汽车之家",
+      "kind": "web_list",
+      "config": {
+        "url": "https://www.autohome.com.cn/News/",
+        "itemSelector": "li",
+        "linkSelector": "a[href*=\"/news/\"]",
+        "titleSelector": "h2, h3",
+        "publishedAtSelector": ".article-bar .fn-left",
+        "publishedAtRegex": "href=[\"'](?:https?:)?//www\\.autohome\\.com\\.cn/news/(\\d{6})/",
+        "allowUrlPrefixes": [
+          "https://www.autohome.com.cn/news/20"
+        ],
+        "sortByPublishedAt": true,
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 15,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "zh"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-004",
+      "icon_url": "/source-icons/evsir-source-004.webp",
+      "name": "懂车帝",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "http://rsshub:1200/dongchedi/news",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 15,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "zh"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-005",
+      "icon_url": "https://www.d1ev.com/favicon.ico",
+      "name": "第一电动网",
+      "kind": "web_list",
+      "config": {
+        "url": "https://www.d1ev.com/news",
+        "itemSelector": ".article--wraped",
+        "linkSelector": ".article--content a[href*=\"/news/\"]",
+        "titleSelector": ".article_p a",
+        "publishedAtSelector": ".article--time time",
+        "allowUrlPrefixes": [
+          "https://www.d1ev.com/news/"
+        ],
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 15,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "zh"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-006",
+      "icon_url": "https://autonews.gasgoo.com/favicon.ico?favicon.62cb6547.ico",
+      "name": "盖世汽车",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://autonews.gasgoo.com/api/rss?ClassId=2",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 15,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "zh"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-007",
+      "icon_url": "https://cnevpost.com/wp-content/uploads/2021/02/cnevpost-AMP-logo.png",
+      "name": "CnEVPost",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://cnevpost.com/feed/",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 20,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-008",
+      "icon_url": "https://cnevpost.com/wp-content/uploads/2021/02/cnevpost-AMP-logo.png",
+      "name": "CnEVPost 动力电池",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://cnevpost.com/battery/feed",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 20,
+      "tags": [
+        "三电/底盘",
+        "汽车产业",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-009",
+      "icon_url": "https://carnewschina.com/wp-content/uploads/2021/08/cropped-Group-905-180x180.png",
+      "name": "CarNewsChina 新能源",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://carnewschina.com/category/electric-vehicles/feed/",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 20,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-010",
+      "icon_url": "https://carnewschina.com/wp-content/uploads/2021/08/cropped-Group-905-180x180.png",
+      "name": "CarNewsChina 传统汽车",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://carnewschina.com/category/internal-combustion-engine-vehicles/feed/",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-011",
+      "icon_url": "https://electrek.co/wp-content/uploads/sites/3/2017/03/electrek.png?w=180",
+      "name": "Electrek",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://electrek.co/feed/",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 45,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-012",
+      "icon_url": "https://cdn.motor1.com/images/static/insideevs/favicon-180.png",
+      "name": "InsideEVs",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://insideevs.com/feed/",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 45,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-013",
+      "icon_url": "https://cdn.motor1.com/images/static/motor1/favicon-180.png",
+      "name": "Motor1 新能源",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://www.motor1.com/rss/category/green/",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 45,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-014",
+      "icon_url": "https://cdn.motor1.com/images/static/motor1/favicon-180.png",
+      "name": "Motor1 自动驾驶",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://www.motor1.com/rss/category/autonomous-cars/",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 45,
+      "tags": [
+        "智驾/智舱",
+        "汽车产业",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-015",
+      "icon_url": "https://cdn.motor1.com/images/static/motor1/favicon-180.png",
+      "name": "Motor1 汽车财经",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://www.motor1.com/rss/category/corporate-financial/",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 45,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-016",
+      "icon_url": "https://cdn.motor1.com/images/static/motor1/favicon-180.png",
+      "name": "Motor1 产业制造",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://www.motor1.com/rss/category/manufacturing-production/",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 45,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-017",
+      "icon_url": "https://cdn.motor1.com/images/static/motor1/favicon-180.png",
+      "name": "Motor1 厂商发布",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://www.motor1.com/rss/category/official/",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 45,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-018",
+      "icon_url": "https://cdn.motor1.com/images/static/motor1/favicon-180.png",
+      "name": "Motor1 新车评测",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://www.motor1.com/rss/category/car-reviews/",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 45,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-019",
+      "icon_url": "https://cleantechnica.com/wp-content/uploads/2023/06/download.png",
+      "name": "CleanTechnica 电动汽车",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://cleantechnica.com/category/electric-vehicles/feed/",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 45,
+      "tags": [
+        "车型资讯",
+        "汽车产业",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-020",
+      "icon_url": "https://www.ithome.com/img/t.png",
+      "name": "IT之家",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://www.ithome.com/rss/",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [
+        "数码/IT",
+        "科技",
+        "zh"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-021",
+      "icon_url": "/source-icons/evsir-source-021.webp",
+      "name": "极客公园",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://www.geekpark.net/rss",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [
+        "数码/IT",
+        "科技",
+        "zh"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-022",
+      "icon_url": "https://www.qbitai.com/wp-content/themes/liangziwei/imgnew/favicon.ico",
+      "name": "量子位",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://www.qbitai.com/feed",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [
+        "AI",
+        "科技",
+        "zh"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-023",
+      "icon_url": "https://www.leiphone.com/favicon.ico",
+      "name": "雷峰网",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://www.leiphone.com/feed",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [
+        "AI",
+        "科技",
+        "zh"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-024",
+      "icon_url": "https://cdn-static.sspai.com/favicon/sspai.ico",
+      "name": "少数派",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://sspai.com/feed",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 45,
+      "tags": [
+        "数码/IT",
+        "科技",
+        "zh"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-025",
+      "icon_url": "https://www.technologyreview.com/static/media/favicon.1cfcdb44759a0f93ddf5feb5405dd4cc.ico",
+      "name": "MIT Technology Review",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://www.technologyreview.com/feed/",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 45,
+      "tags": [
+        "AI",
+        "科技",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-026",
+      "icon_url": "https://techcrunch.com/wp-content/uploads/2015/02/cropped-cropped-favicon-gradient.png?w=180",
+      "name": "TechCrunch",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://techcrunch.com/feed/",
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 45,
+      "tags": [
+        "数码/IT",
+        "科技",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-027",
+      "icon_url": "https://cleantechnica.com/wp-content/uploads/2023/06/download.png",
+      "name": "CleanTechnica 电池与充电",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://cleantechnica.com/feed/",
+        "allowCategories": [
+          "Batteries",
+          "Energy Storage",
+          "EV battery factories",
+          "EV batteries",
+          "battery factories",
+          "LFP batteries",
+          "Lithium-Ion Batteries",
+          "EV Charging",
+          "EV Charging Stations",
+          "Vehicle To Grid",
+          "solar charging",
+          "Hydrogen Fuel Cell Electric Vehicles",
+          "Hydrogen",
+          "electric trucks",
+          "electric heavy-duty trucks",
+          "Heavy-Duty Electric Trucks"
+        ],
+        "sortByPublishedAt": true,
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 90,
+      "tags": [
+        "三电/底盘",
+        "产业产经",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-028",
+      "icon_url": "https://assets.rebelmouse.io/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpbWFnZSI6Imh0dHBzOi8vYXNzZXRzLnJibC5tcy8yNjU5NjY0OS9vcmlnaW4ucG5nIiwiZXhwaXJlc19hdCI6MTg0ODgxODUwNn0.1LlzHtxZSVXyzapxWjeSrRIRu5qo3CeB8FaWpd2tl_o/img.png?width=192&height=192",
+      "name": "IEEE Spectrum 汽车与工程",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://spectrum.ieee.org/feeds/feed.rss",
+        "allowUrlPrefixes": [
+          "https://spectrum.ieee.org/"
+        ],
+        "allowCategories": [
+          "Electric-vehicles",
+          "Tesla",
+          "Tesla-roadster",
+          "Automobile-manufacturing",
+          "Power-grids",
+          "Grid-modernization",
+          "Electricity-losses",
+          "Ai-hardware",
+          "Chip-fabrication",
+          "Physical-ai",
+          "Ai-robots",
+          "Humanoid-robots"
+        ],
+        "sortByPublishedAt": true,
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 90,
+      "tags": [
+        "车型资讯",
+        "智驾/智舱",
+        "三电/底盘",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-029",
+      "icon_url": "https://blogs.nvidia.com/favicon.ico",
+      "name": "NVIDIA 智能驾驶与物理 AI",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://blogs.nvidia.com/feed/",
+        "allowCategories": [
+          "Driving",
+          "NVIDIA Halos",
+          "Robotics",
+          "Physical AI",
+          "Jetson",
+          "Isaac",
+          "NVIDIA IGX",
+          "Automotive",
+          "Autonomous Driving"
+        ],
+        "sortByPublishedAt": true,
+        "_evsir2": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 90,
+      "tags": [
+        "智驾/智舱",
+        "AI",
+        "en"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-030",
+      "icon_url": "https://pbs.twimg.com/profile_images/1096116643405750274/P-i2d3Ar_bigger.png",
+      "name": "@Automotive_News",
+      "kind": "x_search",
+      "config": { "query": "from:Automotive_News -filter:replies", "searchType": "Latest" },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-031",
+      "icon_url": "https://pbs.twimg.com/profile_images/1854949075730206720/Qeqn2RYY_bigger.jpg",
+      "name": "@Jalopnik",
+      "kind": "x_search",
+      "config": { "query": "from:Jalopnik -filter:replies", "searchType": "Latest" },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-032",
+      "icon_url": "https://pbs.twimg.com/profile_images/1852007196709580800/lhzhPbBX_bigger.jpg",
+      "name": "@InsideEVs",
+      "kind": "x_search",
+      "config": { "query": "from:InsideEVs -filter:replies", "searchType": "Latest" },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-033",
+      "icon_url": "https://pbs.twimg.com/profile_images/1914657480954572800/VBTr639o_bigger.jpg",
+      "name": "@ElectrekCo",
+      "kind": "x_search",
+      "config": { "query": "from:ElectrekCo -filter:replies", "searchType": "Latest" },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-034",
+      "icon_url": "https://pbs.twimg.com/profile_images/460335507864440833/5kTQ21OB_bigger.png",
+      "name": "@EVObsession",
+      "kind": "x_search",
+      "config": { "query": "from:EVObsession -filter:replies", "searchType": "Latest" },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-035",
+      "icon_url": "https://pbs.twimg.com/profile_images/1093738345052569600/vckkGshd_bigger.jpg",
+      "name": "@CleanTechnica",
+      "kind": "x_search",
+      "config": { "query": "from:CleanTechnica -filter:replies", "searchType": "Latest" },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-036",
+      "icon_url": "https://pbs.twimg.com/profile_images/2073853936058970112/y39F5Pcf_bigger.jpg",
+      "name": "@TheEVUniverse",
+      "kind": "x_search",
+      "config": { "query": "from:TheEVUniverse -filter:replies", "searchType": "Latest" },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-037",
+      "icon_url": "https://pbs.twimg.com/profile_images/1869677831162118144/U5FiLUY5_bigger.png",
+      "name": "@TroyTeslike",
+      "kind": "x_search",
+      "config": { "query": "from:TroyTeslike -filter:replies", "searchType": "Latest" },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-038",
+      "icon_url": null,
+      "name": "@flyin4",
+      "kind": "x_search",
+      "config": { "query": "from:flyin4 -filter:replies", "searchType": "Latest" },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-039",
+      "icon_url": null,
+      "name": "@MarkPJirsch",
+      "kind": "x_search",
+      "config": { "query": "from:MarkPJirsch -filter:replies", "searchType": "Latest" },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-040",
+      "icon_url": null,
+      "name": "@TuLeEV",
+      "kind": "x_search",
+      "config": { "query": "from:TuLeEV -filter:replies", "searchType": "Latest" },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    },
+    {
+      "id": "evsir-source-041",
+      "icon_url": "https://pbs.twimg.com/profile_images/1205153263789596672/3n5PsmML_bigger.jpg",
+      "name": "@BradMunchen",
+      "kind": "x_search",
+      "config": { "query": "from:BradMunchen -filter:replies", "searchType": "Latest" },
+      "tier": "T2",
+      "first_party": false,
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 30,
+      "tags": [],
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "enabled": true
+    }
+  ]
+}

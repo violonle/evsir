@@ -1,0 +1,370 @@
+{
+  "exportedAt": "2026-09-29",
+  "groups": [
+    {
+      "key": "company",
+      "name": "企业与产业主体",
+      "blurb": "追踪汽车厂商、供应链企业与科技公司"
+    },
+    {
+      "key": "field",
+      "name": "技术方向",
+      "blurb": "按汽车技术、能源与数字科技方向浏览"
+    },
+    {
+      "key": "genre",
+      "name": "内容形态",
+      "blurb": "按研究、政策、教程和观点浏览"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "byd",
+      "name": "比亚迪",
+      "group": "company",
+      "entityId": "byd",
+      "tags": [
+        "比亚迪",
+        "entity:byd"
+      ],
+      "definition": "比亚迪车型、销量与企业动态",
+      "related": []
+    },
+    {
+      "slug": "geely",
+      "name": "吉利汽车",
+      "group": "company",
+      "entityId": "geely",
+      "tags": [
+        "吉利汽车",
+        "entity:geely"
+      ],
+      "definition": "吉利、领克与极氪产品及产业布局",
+      "related": []
+    },
+    {
+      "slug": "changan",
+      "name": "长安汽车",
+      "group": "company",
+      "entityId": "changan",
+      "tags": [
+        "长安汽车",
+        "entity:changan"
+      ],
+      "definition": "长安汽车及新能源品牌动态",
+      "related": []
+    },
+    {
+      "slug": "li-auto",
+      "name": "理想汽车",
+      "group": "company",
+      "entityId": "li-auto",
+      "tags": [
+        "理想汽车",
+        "entity:li-auto"
+      ],
+      "definition": "理想汽车产品、销量与智能化进展",
+      "related": []
+    },
+    {
+      "slug": "harmony-intelligent-mobility",
+      "name": "鸿蒙智行",
+      "group": "company",
+      "entityId": "harmony-intelligent-mobility",
+      "tags": [
+        "鸿蒙智行",
+        "entity:harmony-intelligent-mobility"
+      ],
+      "definition": "问界、智界等鸿蒙智行产品与生态",
+      "related": []
+    },
+    {
+      "slug": "xiaomi-auto",
+      "name": "小米汽车",
+      "group": "company",
+      "entityId": "xiaomi-auto",
+      "tags": [
+        "小米汽车",
+        "entity:xiaomi-auto"
+      ],
+      "definition": "小米汽车产品、交付与渠道动态",
+      "related": []
+    },
+    {
+      "slug": "aito",
+      "name": "问界",
+      "group": "company",
+      "entityId": "aito",
+      "tags": [
+        "问界",
+        "entity:aito"
+      ],
+      "definition": "问界车型、销量与智能驾驶",
+      "related": []
+    },
+    {
+      "slug": "luxeed",
+      "name": "智界",
+      "group": "company",
+      "entityId": "luxeed",
+      "tags": [
+        "智界",
+        "entity:luxeed"
+      ],
+      "definition": "智界车型与鸿蒙座舱动态",
+      "related": []
+    },
+    {
+      "slug": "zeekr",
+      "name": "极氪",
+      "group": "company",
+      "entityId": "zeekr",
+      "tags": [
+        "极氪",
+        "entity:zeekr"
+      ],
+      "definition": "极氪车型、智能化与海外市场",
+      "related": []
+    },
+    {
+      "slug": "leapmotor",
+      "name": "零跑汽车",
+      "group": "company",
+      "entityId": "leapmotor",
+      "tags": [
+        "零跑汽车",
+        "entity:leapmotor"
+      ],
+      "definition": "零跑车型与全球化进展",
+      "related": []
+    },
+    {
+      "slug": "huawei-qiankun-driving",
+      "name": "华为乾崑智驾",
+      "group": "company",
+      "entityId": "huawei",
+      "tags": [
+        "华为乾崑智驾",
+        "entity:huawei"
+      ],
+      "definition": "华为乾崑智能驾驶技术与量产合作",
+      "related": []
+    },
+    {
+      "slug": "xpeng-end-to-end",
+      "name": "小鹏端到端智驾",
+      "group": "field",
+      "tags": [
+        "小鹏端到端智驾"
+      ],
+      "definition": "小鹏端到端模型与辅助驾驶升级",
+      "related": []
+    },
+    {
+      "slug": "horizon-robotics",
+      "name": "地平线",
+      "group": "company",
+      "entityId": "horizon-robotics",
+      "tags": [
+        "地平线",
+        "entity:horizon-robotics"
+      ],
+      "definition": "车载计算方案与智驾芯片",
+      "related": []
+    },
+    {
+      "slug": "momenta",
+      "name": "毫末智行",
+      "group": "company",
+      "entityId": "haomo",
+      "tags": [
+        "毫末智行",
+        "entity:haomo"
+      ],
+      "definition": "自动驾驶算法与量产合作",
+      "related": []
+    },
+    {
+      "slug": "smart-cockpit",
+      "name": "智能座舱",
+      "group": "field",
+      "tags": [
+        "智能座舱"
+      ],
+      "definition": "车载系统、座舱生态与人机交互",
+      "related": []
+    },
+    {
+      "slug": "catl",
+      "name": "宁德时代",
+      "group": "company",
+      "entityId": "catl",
+      "tags": [
+        "宁德时代",
+        "entity:catl"
+      ],
+      "definition": "动力电池、储能与换电业务",
+      "related": []
+    },
+    {
+      "slug": "byd-blade-battery",
+      "name": "比亚迪刀片电池",
+      "group": "field",
+      "tags": [
+        "比亚迪刀片电池"
+      ],
+      "definition": "刀片电池及电池安全技术",
+      "related": []
+    },
+    {
+      "slug": "eve-energy",
+      "name": "亿纬锂能",
+      "group": "company",
+      "entityId": "eve-energy",
+      "tags": [
+        "亿纬锂能",
+        "entity:eve-energy"
+      ],
+      "definition": "动力电池与储能电池产业",
+      "related": []
+    },
+    {
+      "slug": "solid-state-battery",
+      "name": "固态电池",
+      "group": "field",
+      "tags": [
+        "固态电池"
+      ],
+      "definition": "固态电池材料、工艺与产业化",
+      "related": []
+    },
+    {
+      "slug": "battery-swap",
+      "name": "换电网络",
+      "group": "field",
+      "tags": [
+        "换电网络"
+      ],
+      "definition": "换电站、补能网络与标准化",
+      "related": []
+    },
+    {
+      "slug": "huawei-ascend",
+      "name": "华为昇腾",
+      "group": "company",
+      "entityId": "huawei",
+      "tags": [
+        "华为昇腾",
+        "entity:huawei"
+      ],
+      "definition": "昇腾芯片、算力与国产 AI 生态",
+      "related": []
+    },
+    {
+      "slug": "smic",
+      "name": "中芯国际",
+      "group": "company",
+      "entityId": "smic",
+      "tags": [
+        "中芯国际",
+        "entity:smic"
+      ],
+      "definition": "晶圆制造、先进工艺与国产替代",
+      "related": []
+    },
+    {
+      "slug": "cambricon",
+      "name": "寒武纪",
+      "group": "company",
+      "entityId": "cambricon",
+      "tags": [
+        "寒武纪",
+        "entity:cambricon"
+      ],
+      "definition": "国产 AI 芯片与推理算力",
+      "related": []
+    },
+    {
+      "slug": "harmonyos-ecosystem",
+      "name": "鸿蒙生态",
+      "group": "company",
+      "entityId": "huawei",
+      "tags": [
+        "鸿蒙生态",
+        "entity:huawei"
+      ],
+      "definition": "鸿蒙操作系统、终端与开发者生态",
+      "related": []
+    },
+    {
+      "slug": "domestic-operating-system",
+      "name": "国产操作系统",
+      "group": "field",
+      "tags": [
+        "国产操作系统"
+      ],
+      "definition": "国产操作系统与基础软件",
+      "related": []
+    },
+    {
+      "slug": "deepseek",
+      "name": "深度求索",
+      "group": "company",
+      "entityId": "deepseek",
+      "tags": [
+        "深度求索",
+        "entity:deepseek"
+      ],
+      "definition": "DeepSeek 模型、应用与产业影响",
+      "related": []
+    },
+    {
+      "slug": "doubao",
+      "name": "豆包",
+      "group": "company",
+      "entityId": "doubao",
+      "tags": [
+        "豆包",
+        "entity:doubao"
+      ],
+      "definition": "豆包模型、智能体与端侧应用",
+      "related": []
+    },
+    {
+      "slug": "tongyi-qianwen",
+      "name": "通义千问",
+      "group": "company",
+      "entityId": "tongyi-qianwen",
+      "tags": [
+        "通义千问",
+        "entity:tongyi-qianwen"
+      ],
+      "definition": "通义千问模型与阿里云生态",
+      "related": []
+    },
+    {
+      "slug": "baidu-ernie",
+      "name": "百度文心",
+      "group": "company",
+      "entityId": "baidu-ernie",
+      "tags": [
+        "百度文心",
+        "entity:baidu-ernie"
+      ],
+      "definition": "文心大模型与百度智能云",
+      "related": []
+    },
+    {
+      "slug": "zhipu-glm",
+      "name": "智谱 GLM",
+      "group": "company",
+      "entityId": "zhipu-glm",
+      "tags": [
+        "智谱 GLM",
+        "entity:zhipu-glm"
+      ],
+      "definition": "智谱大模型、开放平台与行业应用",
+      "related": []
+    }
+  ]
+}

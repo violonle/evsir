@@ -1,0 +1,110 @@
+# docker compose up -d --build     → http://localhost:3000   (the admin is at /admin)
+# docker compose --profile https up -d --build   → HTTPS for SITE_DOMAIN through Caddy
+name: evsir2
+
+x-app: &app
+  build: .
+  image: evsir2-app
+  env_file: .env
+  restart: unless-stopped
+  environment: &app-env
+    NODE_ENV: production
+    DATABASE_URL: postgres://evsir2:${POSTGRES_PASSWORD:-evsir2}@db:5432/evsir2
+    RSSHUB_URL: http://rsshub:1200
+    EVSIR_DATA_DIR: /data
+    API_BASE_URL: http://api:3001
+    LOCAL_ROUTER_URL: http://web:3000
+  volumes:
+    - data:/data
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:17-alpine}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: evsir2
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-evsir2}
+      POSTGRES_DB: evsir2
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evsir2 -d evsir2"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Domestic source routes used by the EVSir curated source pack.
+  rsshub:
+    image: ${RSSHUB_IMAGE:-diygod/rsshub}
+    restart: unless-stopped
+    environment:
+      CACHE_EXPIRY: "600"
+      PORT: "1200"
+      NODE_ENV: production
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:1200/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Applies database migrations and seeds EVSir topics and curated sources, then exits.
+  setup:
+    <<: *app
+    restart: "no"
+    command: ["sh", "-c", "node scripts/migrate.ts && node scripts/seed.ts"]
+
+  api:
+    <<: *app
+    command: ["node", "apps/api/src/main.ts"]
+    environment:
+      <<: *app-env
+      API_HOST: 0.0.0.0
+      API_PORT: "3001"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: ["node", "apps/worker/src/main.ts"]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      rsshub:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    command: ["node", "apps/web/server.ts"]
+    environment:
+      <<: *app-env
+      WEB_HOST: 0.0.0.0
+      WEB_PORT: "3000"
+    ports:
+      - "${PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_started
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on:
+      - web
+
+volumes:
+  db: {}
+  data: {}
+  caddy: {}

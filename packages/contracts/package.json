@@ -1,0 +1,12 @@
+{
+  "name": "@evsir/contracts",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@evsir/industry": "*"
+  }
+}
