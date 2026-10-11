@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Chart from "../components/Chart";
+import { theme } from "../lib/theme";
 
 /* 财报中心（综合型页面）：
    上方：财报原文（品牌周报抓取 + 关键指标）
@@ -94,8 +95,8 @@ export default function Financials() {
                 xAxis: { type: "category", data: ["2025Q4", "2026Q1", "2026Q2", "2026Q3"] },
                 yAxis: [{ type: "value" }, { type: "value", max: 30 }],
                 series: [
-                  { name: "营收（亿元）", type: "bar", data: [1520, 1480, 1620, 1750], itemStyle: { color: "#176b75", borderRadius: [5, 5, 0, 0] } },
-                  { name: "毛利率%（右轴）", type: "line", yAxisIndex: 1, data: [19.8, 19.1, 20.5, 21.3], smooth: true, itemStyle: { color: "#b3402a" } },
+                  { name: "营收（亿元）", type: "bar", data: [1520, 1480, 1620, 1750], itemStyle: { color: theme.accent, borderRadius: [5, 5, 0, 0] } },
+                  { name: "毛利率%（右轴）", type: "line", yAxisIndex: 1, data: [19.8, 19.1, 20.5, 21.3], smooth: true, itemStyle: { color: theme.hot } },
                 ],
               }}
             />

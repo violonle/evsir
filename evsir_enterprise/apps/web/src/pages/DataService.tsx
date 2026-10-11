@@ -17,7 +17,7 @@ export default function DataService() {
         <div className="card p-5">
           <h3 className="section-title !text-[15px] mb-3">MCP 接入</h3>
           <p className="text-[13px] text-ink-3">将 EVSir 情报能力接入你的智能体：</p>
-          <div className="rounded-[10px] bg-ink text-[12px] font-mono text-[#c8d4d0] p-4 mt-3 overflow-x-auto leading-[1.7]">
+          <div className="rounded-[10px] bg-ink text-[12px] font-mono text-ink-3 p-4 mt-3 overflow-x-auto leading-[1.7]">
             {"{"}<br />
             &nbsp;&nbsp;"mcpServers": {"{"}<br />
             &nbsp;&nbsp;&nbsp;&nbsp;"evsir": {"{"}<br />

@@ -1,4 +1,5 @@
 import Chart from "../components/Chart";
+import { theme } from "../lib/theme";
 import { HOT, TRENDS } from "../data/mock";
 import { HotStrip, TrendRow } from "../components/feed";
 
@@ -43,9 +44,9 @@ export default function Dashboard() {
                 xAxis: { type: "category", data: ["10-05", "10-06", "10-07", "10-08", "10-09", "10-10", "10-11"] },
                 yAxis: { type: "value" },
                 series: [
-                  { name: "85+ 高价值", type: "line", smooth: true, data: [18, 22, 19, 25, 23, 27, 23], itemStyle: { color: "#176b75" } },
-                  { name: "75-84", type: "line", smooth: true, data: [42, 45, 40, 48, 51, 49, 52], itemStyle: { color: "#657176" } },
-                  { name: "75以下", type: "line", smooth: true, data: [60, 58, 62, 55, 59, 61, 53], itemStyle: { color: "#d1d9d5" } },
+                  { name: "85+ 高价值", type: "line", smooth: true, data: [18, 22, 19, 25, 23, 27, 23], itemStyle: { color: theme.accent } },
+                  { name: "75-84", type: "line", smooth: true, data: [42, 45, 40, 48, 51, 49, 52], itemStyle: { color: theme.ink4 } },
+                  { name: "75以下", type: "line", smooth: true, data: [60, 58, 62, 55, 59, 61, 53], itemStyle: { color: theme.lineStrong } },
                 ],
               }}
             />

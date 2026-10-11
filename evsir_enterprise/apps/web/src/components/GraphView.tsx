@@ -1,6 +1,7 @@
 /* 完整移植 C 端 GraphView（d3 力导图）：样式 / 布局 / 交互设定一致 */
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
+import { theme, GRAPH_TYPE_COLORS } from "../lib/theme";
 
 export interface GraphNode extends d3.SimulationNodeDatum {
   id: string;
@@ -17,13 +18,7 @@ export interface GraphData {
   links: GraphLink[];
 }
 
-const TYPE_COLORS: Record<string, string> = {
-  company: "#1a1a1a",
-  product: "#3b82f6",
-  technology: "#8b5cf6",
-  person: "#f59e0b",
-  event: "#ec4899",
-};
+const TYPE_COLORS: Record<string, string> = GRAPH_TYPE_COLORS;
 export const TYPE_NAMES: Record<string, string> = {
   company: "公司",
   product: "产品",
@@ -85,14 +80,14 @@ export default function GraphView({
     const svg = d3.select(container).append("svg")
       .attr("width", width).attr("height", height)
       .attr("viewBox", [0, 0, width, height])
-      .style("background", "#f8fafc")
+      .style("background", theme.bgSunk)
       .style("border-radius", "0");
 
     svg.append("defs").selectAll("marker").data(["arrow"]).join("marker")
       .attr("id", "arrow").attr("viewBox", "0 -5 10 10")
       .attr("refX", 20).attr("refY", 0)
       .attr("markerWidth", 5).attr("markerHeight", 5).attr("orient", "auto")
-      .append("path").attr("fill", "#94a3b8").attr("d", "M0,-5L10,0L0,5");
+      .append("path").attr("fill", theme.ink4).attr("d", "M0,-5L10,0L0,5");
 
     const simulation = d3.forceSimulation<GraphNode>(displayData.nodes)
       .force("link", d3.forceLink<GraphNode, GraphLink>(displayData.links).id((d) => d.id).distance(80))
@@ -106,7 +101,7 @@ export default function GraphView({
     svg.call(zoom);
 
     const link = g.append("g").attr("class", "links")
-      .attr("stroke", "#cbd5e1").attr("stroke-opacity", 0.8)
+      .attr("stroke", theme.lineStrong).attr("stroke-opacity", 0.8)
       .selectAll("line").data(displayData.links).join("line")
       .attr("stroke-width", (d) => Math.max(1, d.confidence * 2));
 
@@ -120,20 +115,20 @@ export default function GraphView({
       .attr("cursor", "grab").call(dragBehavior);
 
     node.append("circle").attr("r", 16)
-      .attr("fill", (d) => TYPE_COLORS[d.type] || "#94a3b8")
+      .attr("fill", (d) => TYPE_COLORS[d.type] || theme.ink4)
       .attr("opacity", 0.2).attr("filter", "blur(4px)");
     node.append("circle").attr("r", 12)
-      .attr("fill", (d) => TYPE_COLORS[d.type] || "#94a3b8")
-      .attr("stroke", "#fff").attr("stroke-width", 2)
+      .attr("fill", (d) => TYPE_COLORS[d.type] || theme.ink4)
+      .attr("stroke", theme.surface).attr("stroke-width", 2)
       .style("transition", "all 0.2s ease");
     node.append("text")
       .text((d) => (d.name.length > 6 ? d.name.slice(0, 6) + "..." : d.name))
       .attr("x", 18).attr("y", 4).attr("font-size", "11px").attr("font-weight", "500")
-      .attr("fill", "#475569").attr("font-family", "system-ui, -apple-system, sans-serif");
+      .attr("fill", theme.ink3).attr("font-family", "system-ui, -apple-system, sans-serif");
     node.append("text")
       .text((d) => TYPE_NAMES[d.type] || d.type)
       .attr("x", 18).attr("y", 16).attr("font-size", "9px")
-      .attr("fill", "#94a3b8").attr("font-family", "system-ui, -apple-system, sans-serif");
+      .attr("fill", theme.ink4).attr("font-family", "system-ui, -apple-system, sans-serif");
 
     node.on("mouseenter", function () {
       d3.select(this).select("circle:nth-child(2)").transition().duration(200).attr("r", 16).attr("stroke-width", 3);
@@ -152,10 +147,10 @@ export default function GraphView({
     const controls = svg.append("g").attr("class", "controls").attr("transform", `translate(${width - 50}, 20)`);
     const btn = (y: number, label: string, fn: () => void) => {
       controls.append("rect").attr("x", 0).attr("y", y).attr("width", 32).attr("height", 28)
-        .attr("rx", 6).attr("fill", "#fff").attr("stroke", "#e2e8f0").attr("cursor", "pointer")
+        .attr("rx", 6).attr("fill", theme.surface).attr("stroke", theme.line).attr("cursor", "pointer")
         .on("click", fn);
       controls.append("text").attr("x", 16).attr("y", y + 19).attr("text-anchor", "middle")
-        .attr("font-size", "16px").attr("font-weight", "bold").attr("fill", "#475569")
+        .attr("font-size", "16px").attr("font-weight", "bold").attr("fill", theme.ink3)
         .attr("pointer-events", "none").text(label);
     };
     btn(0, "+", () => { svg.transition().call(zoom.scaleBy, 1.3); });
