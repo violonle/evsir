@@ -135,7 +135,14 @@ export default function GraphView({
     }).on("mouseleave", function () {
       d3.select(this).select("circle:nth-child(2)").transition().duration(200).attr("r", 12).attr("stroke-width", 2);
     });
-    node.on("click", (event, d) => { event.stopPropagation(); onNodeClick?.(d); });
+    // 区分点击与拖拽：移动超过 5px 视为拖拽，不触发点击
+    let downX = 0, downY = 0;
+    node.on("mousedown", (event) => { downX = event.x; downY = event.y; });
+    node.on("click", (event, d) => {
+      event.stopPropagation();
+      if (Math.hypot(event.x - downX, event.y - downY) > 5) return;
+      onNodeClick?.(d);
+    });
 
     simulation.on("tick", () => {
       link

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../lib/api";
 import GraphView, { GraphLegend, TYPE_NAMES } from "../components/GraphView";
 import { B_CATEGORIES, THREADS, THREAD_GROUP_LABEL } from "../data/mock";
@@ -53,6 +53,8 @@ function GraphPanel() {
     });
   }, []);
   const sel = nodes.find((n) => n.id === selected);
+  const graphData = useMemo(() => ({ nodes, links }), [nodes, links]);
+  const handleNodeClick = useCallback((n: { id: string }) => setSelected(n.id), []);
 
   return (
     <div className="pb-10">
@@ -72,9 +74,9 @@ function GraphPanel() {
       <div className="mt-4 overflow-hidden border border-line bg-bg-sunk">
         {gated && <p className="text-[11.5px] text-ink-4 mb-2">演示数据 · 登录高级会员后显示实时图谱</p>}
         <GraphView
-          data={{ nodes, links }}
+          data={graphData}
           activeType={type}
-          onNodeClick={(n) => setSelected(n.id)}
+          onNodeClick={handleNodeClick}
           height={620}
         />
       </div>
@@ -95,6 +97,8 @@ function GraphPanel() {
 function ThreadsPanel() {
   const [open, setOpen] = useState<string | null>(THREADS[0].slug);
   const [threads, setThreads] = useState(THREADS);
+  const [details, setDetails] = useState<Record<string, { title: string; summary: string | null; source: string; date: string; url: string | null }[]>>({});
+  const [loadingSlug, setLoadingSlug] = useState<string | null>(null);
   useEffect(() => {
     api.threads().then((d) => {
       if (d && d.threads.length) {
@@ -105,15 +109,44 @@ function ThreadsPanel() {
       }
     });
   }, []);
+
+  const toggle = (slug: string) => {
+    const next = open === slug ? null : slug;
+    setOpen(next);
+    // 展开时若无节点数据，拉取详情
+    if (next && !details[slug]) {
+      const th = threads.find((t) => t.slug === slug);
+      if (th && th.nodes.length === 0) {
+        setLoadingSlug(slug);
+        api.threadDetail(slug).then((d) => {
+          setLoadingSlug(null);
+          if (d) {
+            setDetails((prev) => ({
+              ...prev,
+              [slug]: d.signals.map((s) => ({
+                title: s.title,
+                summary: s.summary,
+                source: s.source.name,
+                date: s.timelineAt.slice(0, 10),
+                url: s.url ?? null,
+              })),
+            }));
+          }
+        });
+      }
+    }
+  };
   return (
     <div className="pb-10">
       <p className="text-[12.5px] text-ink-4 mb-4">围绕企业、产品与技术，按时间追踪已发布精选信号 · 每个节点均可跳转源新闻</p>
       <div className="divide-y divide-line border-y border-line">
         {threads.map((th) => {
           const isOpen = open === th.slug;
+          type NodeItem = { title: string; summary: string | null; source: string; date: string; url?: string | null; sourceUrl?: string };
+          const nodes: NodeItem[] = th.nodes.length > 0 ? th.nodes : (details[th.slug] ?? []);
           return (
             <div key={th.slug} className="py-5">
-              <button onClick={() => setOpen(isOpen ? null : th.slug)} className="w-full text-left group">
+              <button onClick={() => toggle(th.slug)} className="w-full text-left group">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -125,9 +158,12 @@ function ThreadsPanel() {
                   <span className="shrink-0 bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent">{th.itemCount} 篇</span>
                 </div>
               </button>
-              {isOpen && th.nodes.length > 0 && (
+              {isOpen && (
+                loadingSlug === th.slug ? (
+                  <p className="mt-4 text-[12.5px] text-ink-4">加载脉络节点…</p>
+                ) : nodes.length > 0 ? (
                 <ol className="mt-4 animate-fade-up">
-                  {th.nodes.map((n, i) => (
+                  {nodes.map((n, i) => (
                     <li key={n.title} className="relative grid grid-cols-[78px_16px_minmax(0,1fr)] gap-x-2 border-b border-line-soft py-4 last:border-b-0">
                       <time className="num pt-0.5 text-[11px] text-ink-4">{n.date.slice(5)}</time>
                       <span aria-hidden="true" className="relative flex justify-center">
@@ -137,15 +173,22 @@ function ThreadsPanel() {
                       <div className="min-w-0">
                         <div className="text-[10.5px] text-ink-4">{n.source}</div>
                         {/* 节点跳转到源新闻 */}
-                        <a href={n.sourceUrl} target="_blank" rel="noopener noreferrer"
-                          className="mt-1 block text-[14px] font-semibold text-ink hover:text-accent">
-                          {n.title} <span className="text-[11px] font-normal text-ink-4">↗ 源新闻</span>
-                        </a>
-                        <p className="mt-1 text-[12.5px] text-ink-3">{n.summary}</p>
+                        {(n.url ?? n.sourceUrl) ? (
+                          <a href={(n.url ?? n.sourceUrl) as string} target="_blank" rel="noopener noreferrer"
+                            className="mt-1 block text-[14px] font-semibold text-ink hover:text-accent">
+                            {n.title} <span className="text-[11px] font-normal text-ink-4">↗ 源新闻</span>
+                          </a>
+                        ) : (
+                          <div className="mt-1 block text-[14px] font-semibold text-ink">{n.title}</div>
+                        )}
+                        {n.summary && <p className="mt-1 text-[12.5px] text-ink-3">{n.summary}</p>}
                       </div>
                     </li>
                   ))}
                 </ol>
+                ) : (
+                  <p className="mt-4 text-[12.5px] text-ink-4">暂无节点数据</p>
+                )
               )}
             </div>
           );

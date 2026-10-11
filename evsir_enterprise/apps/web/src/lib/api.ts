@@ -111,6 +111,29 @@ export interface ApiFinancials {
   analysis: { title: string; body: string | null } | null;
 }
 
+export interface ApiThreadSignal {
+  id: string;
+  title: string;
+  summary: string | null;
+  source: { name: string };
+  timelineAt: string;
+  url?: string | null;
+}
+
+export interface ApiThreadSignal {
+  id: string;
+  title: string;
+  summary: string | null;
+  source: { name: string };
+  timelineAt: string;
+  url?: string | null;
+}
+
+export interface ApiThreadDetail {
+  thread: ApiThread;
+  signals: ApiThreadSignal[];
+}
+
 export interface ApiCustomPlan {
   id: number;
   title: string;
@@ -135,6 +158,7 @@ export const api = {
   trends: () => get<ApiTrend[]>("/api/b2b/trends"),
   graph: () => get<ApiGraph>("/api/b2b/graph/network"),
   threads: () => get<{ threads: ApiThread[] }>("/api/b2b/threads"),
+  threadDetail: (slug: string) => get<ApiThreadDetail>(`/api/b2b/threads/${slug}`),
   experts: () => get<ApiExpert[]>("/api/b2b/experts"),
   expertArticles: () => get<ApiExpertArticle[]>("/api/b2b/expert-articles"),
   weekly: () => get<ApiWeekly[]>("/api/b2b/weekly"),

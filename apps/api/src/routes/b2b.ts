@@ -8,7 +8,7 @@ import { loadTimeline } from "@evsir/backend/publication/timeline";
 import { loadHotStrip } from "@evsir/backend/events/hot-read";
 import { listTrends } from "@evsir/backend/intelligence/trends";
 import { loadGraphNetwork } from "@evsir/backend/intelligence/graph";
-import { listThreads } from "@evsir/backend/intelligence/threads";
+import { listThreads, loadThread } from "@evsir/backend/intelligence/threads";
 import { listReports, loadReport, type ReportKind } from "@evsir/backend/publication/reports";
 import { getReportWithMetrics } from "@evsir/backend/enterprise/financials";
 import { listFinancialArticles, getFinancialAnalysis } from "@evsir/backend/enterprise/financialSources";
@@ -93,6 +93,20 @@ export function registerB2b(app: FastifyInstance) {
       return sendProblem(req, reply, { status: 402, code: "membership_required", detail: "新闻脉络需要高级及以上会员" });
     }
     return { threads: await listThreads() };
+  }));
+
+  // ---- 脉络详情：时间线节点（含源新闻链接）----
+  app.get("/api/b2b/threads/:slug", b2bHandler(async (req, reply) => {
+    const { plan } = await readerPlanOf(req);
+    if (!planAtLeast(plan, "premium")) {
+      return sendProblem(req, reply, { status: 402, code: "membership_required", detail: "新闻脉络需要高级及以上会员" });
+    }
+    const { slug } = req.params as { slug: string };
+    const detail = await loadThread(slug);
+    if (!detail) {
+      return sendProblem(req, reply, { status: 404, code: "not_found", detail: "脉络不存在" });
+    }
+    return detail;
   }));
 
   // ---- 报告：最新一期 + 导航 ----
