@@ -14,6 +14,8 @@ import { getReportWithMetrics } from "@evsir/backend/enterprise/financials";
 import { listFinancialArticles, getFinancialAnalysis } from "@evsir/backend/enterprise/financialSources";
 import { listExperts, listPublishedArticles } from "@evsir/backend/enterprise/experts";
 import { listPublishedWeekly } from "@evsir/backend/enterprise/weekly";
+import { createCustomPlan, listCustomPlans, getCustomPlan } from "@evsir/backend/enterprise/customPlans";
+import { loadPool } from "@evsir/backend/publication/pool";
 import { sendProblem } from "../http/respond.ts";
 
 /** B端分类 → C端 taxonomy 映射 */
@@ -135,5 +137,58 @@ export function registerB2b(app: FastifyInstance) {
   app.get("/api/b2b/weekly", b2bHandler(async (req) => {
     const { plan } = await readerPlanOf(req);
     return listPublishedWeekly({ plan, limit: 20 });
+  }));
+
+  // ---- 定制方案 ----
+  app.post("/api/b2b/custom-plans", b2bHandler(async (req, reply) => {
+    const { reader } = await readerPlanOf(req);
+    const body = req.body as {
+      title?: string; keywords?: string[]; sources?: string[];
+      updateCycle?: "realtime" | "daily" | "weekly"; wishlist?: string | null;
+    };
+    if (!body.title?.trim() || !body.keywords?.length) {
+      return sendProblem(req, reply, { status: 400, code: "invalid_request", detail: "标题和关键字必填" });
+    }
+    const plan = await createCustomPlan({
+      readerId: reader?.id ?? null,
+      title: body.title.trim(),
+      keywords: body.keywords.map((k) => k.trim()).filter(Boolean).slice(0, 20),
+      sources: (body.sources ?? []).map((s) => s.trim()).filter(Boolean).slice(0, 20),
+      updateCycle: body.updateCycle ?? "daily",
+      wishlist: body.wishlist?.trim() || null,
+    });
+    return plan;
+  }));
+
+  app.get("/api/b2b/custom-plans", b2bHandler(async (req) => {
+    const { reader } = await readerPlanOf(req);
+    return listCustomPlans(reader?.id ?? null);
+  }));
+
+  /** 定制方案综合页：信息流 + 趋势 + 信号 + 脉络 + AI 分析位 */
+  app.get("/api/b2b/custom-plans/:id/dashboard", b2bHandler(async (req, reply) => {
+    const { plan } = await readerPlanOf(req);
+    if (!planAtLeast(plan, "premium")) {
+      return sendProblem(req, reply, { status: 402, code: "membership_required", detail: "定制方案需要高级及以上会员" });
+    }
+    const { id } = req.params as { id: string };
+    const customPlan = await getCustomPlan(Number(id));
+    if (!customPlan) {
+      return sendProblem(req, reply, { status: 404, code: "not_found", detail: "定制方案不存在" });
+    }
+    const q = customPlan.keywords.join(" ");
+    const matchKw = (name: string) => customPlan.keywords.some((kw) => name.includes(kw));
+    const [pool, trends, threads] = await Promise.all([
+      loadPool({ channel: "all", category: null, tag: null, topic: null, q, tab: "relevance", page: 1 }).catch(() => null),
+      listTrends().catch(() => []),
+      listThreads().catch(() => []),
+    ]);
+    return {
+      plan: customPlan,
+      feed: pool?.items ?? [],
+      trends: trends.filter((t) => matchKw(t.name)).slice(0, 8),
+      signals: trends.filter((t) => matchKw(t.name) && (t.direction === "up" || t.direction === "new")).slice(0, 8),
+      threads: threads.filter((t) => matchKw(t.name)).slice(0, 6),
+    };
   }));
 }

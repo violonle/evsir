@@ -11,6 +11,21 @@ async function get<T>(path: string): Promise<T | null> {
   }
 }
 
+async function post<T>(path: string, body: unknown): Promise<T | null> {
+  try {
+    const res = await fetch(path, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
 export interface ApiFeedItem {
   id: string;
   title: string;
@@ -96,6 +111,23 @@ export interface ApiFinancials {
   analysis: { title: string; body: string | null } | null;
 }
 
+export interface ApiCustomPlan {
+  id: number;
+  title: string;
+  keywords: string[];
+  sources: string[];
+  updateCycle: "realtime" | "daily" | "weekly";
+  wishlist: string | null;
+}
+
+export interface ApiPlanDashboard {
+  plan: ApiCustomPlan;
+  feed: { id: string; title: string; summary: string | null }[];
+  trends: ApiTrend[];
+  signals: ApiTrend[];
+  threads: ApiThread[];
+}
+
 export const api = {
   intel: (category: string | null, channel = "all") =>
     get<ApiTimeline>(`/api/b2b/intel?${new URLSearchParams({ ...(category ? { category } : {}), channel })}`),
@@ -108,4 +140,8 @@ export const api = {
   weekly: () => get<ApiWeekly[]>("/api/b2b/weekly"),
   financials: (entityId: string, period?: string) =>
     get<ApiFinancials>(`/api/b2b/financials/${entityId}${period ? `?period=${period}` : ""}`),
+  customPlans: () => get<ApiCustomPlan[]>("/api/b2b/custom-plans"),
+  createCustomPlan: (input: { title: string; keywords: string[]; sources?: string[]; updateCycle?: string; wishlist?: string | null }) =>
+    post<ApiCustomPlan>("/api/b2b/custom-plans", input),
+  planDashboard: (id: number) => get<ApiPlanDashboard>(`/api/b2b/custom-plans/${id}/dashboard`),
 };

@@ -4,6 +4,7 @@ import { theme } from "../lib/theme";
 import { HOT, TRENDS, type HotEntry, type Trend } from "../data/mock";
 import { api, type ApiHotEntry, type ApiTrend } from "../lib/api";
 import { HotStrip, TrendRow } from "../components/feed";
+import CustomizeForm from "../components/CustomizeForm";
 
 /* 工作台：今日概览 · 企业视角的情报驾驶舱 */
 
@@ -17,9 +18,12 @@ const STATS = [
 export default function Dashboard() {
   const [hot, setHot] = useState<(HotEntry | ApiHotEntry)[]>(HOT);
   const [trends, setTrends] = useState<(Trend | ApiTrend)[]>(TRENDS);
+  const [showCustomize, setShowCustomize] = useState(false);
+  const [planCount, setPlanCount] = useState(0);
   useEffect(() => {
     api.hot().then((d) => { if (d && d.length) setHot(d); });
     api.trends().then((d) => { if (d && d.length) setTrends(d); });
+    api.customPlans().then((d) => { if (d) setPlanCount(d.length); });
   }, []);
   return (
     <div>
@@ -37,6 +41,32 @@ export default function Dashboard() {
           </div>
         ))}
       </div>
+
+      {/* 定制入口 */}
+      <button
+        onClick={() => setShowCustomize(true)}
+        className="card card-hover w-full p-5 mb-6 flex items-center gap-4 text-left overflow-hidden relative"
+      >
+        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(80%_120%_at_0%_50%,var(--accent-soft),transparent_60%)]" />
+        <div className="relative w-11 h-11 rounded-full bg-accent text-white flex items-center justify-center text-[20px] shrink-0">✦</div>
+        <div className="relative flex-1">
+          <div className="font-bold text-[15px]">即刻开始，定制贵司专属的信息 follow 方案吧！</div>
+          <div className="text-[12.5px] text-ink-4 mt-0.5">
+            {planCount > 0 ? `已创建 ${planCount} 个定制方案 · ` : ""}关键字 + 信源 + 更新周期，一页看尽你关心的一切
+          </div>
+        </div>
+        <span className="relative btn-primary shrink-0">去定制 →</span>
+      </button>
+      {showCustomize && (
+        <CustomizeForm
+          onClose={() => setShowCustomize(false)}
+          onDone={() => {
+            setShowCustomize(false);
+            api.customPlans().then((d) => { if (d) setPlanCount(d.length); });
+            window.dispatchEvent(new Event("custom-plans-changed"));
+          }}
+        />
+      )}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_290px]">
         <div className="min-w-0 space-y-6">

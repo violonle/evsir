@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
+import { api, type ApiCustomPlan } from "../lib/api";
 
 interface MenuItem { to: string; label: string; end?: boolean }
 const MENUS: { group: string; items: MenuItem[] }[] = [
@@ -49,6 +51,16 @@ const TITLES: Record<string, string> = {
 
 export default function MainLayout() {
   const { pathname } = useLocation();
+  const [plans, setPlans] = useState<ApiCustomPlan[]>([]);
+
+  useEffect(() => {
+    const load = () => api.customPlans().then((d) => { if (d) setPlans(d); });
+    load();
+    window.addEventListener("custom-plans-changed", load);
+    return () => window.removeEventListener("custom-plans-changed", load);
+  }, []);
+
+  const planTitle = plans.find((p) => pathname === `/plan/${p.id}`)?.title;
   return (
     <div className="flex min-h-screen">
       <aside className="w-56 shrink-0 bg-surface border-r border-line flex flex-col fixed inset-y-0 z-20">
@@ -59,6 +71,20 @@ export default function MainLayout() {
           <div className="text-[11px] text-ink-4 mt-1 tracking-wide">企业情报平台</div>
         </div>
         <nav className="flex-1 overflow-y-auto px-3 pb-4 space-y-5">
+          {/* 定制方案：动态菜单，位于情报中心上方 */}
+          {plans.length > 0 && (
+            <div>
+              <div className="px-3 mb-1.5 text-[10.5px] uppercase tracking-[0.12em] text-ink-4">我的定制</div>
+              <div className="space-y-0.5">
+                {plans.map((p) => (
+                  <NavLink key={p.id} to={`/plan/${p.id}`} className="sidenav-link">
+                    <span className="text-accent">✦</span>
+                    <span className="truncate">{p.title}</span>
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          )}
           {MENUS.map((g) => (
             <div key={g.group}>
               <div className="px-3 mb-1.5 text-[10.5px] uppercase tracking-[0.12em] text-ink-4">{g.group}</div>
@@ -86,7 +112,7 @@ export default function MainLayout() {
       </aside>
       <div className="flex-1 ml-56 flex flex-col min-h-screen min-w-0">
         <header className="sticky top-0 z-10 bg-bg/90 backdrop-blur border-b border-line px-8 py-3.5 flex items-center justify-between">
-          <h1 className="editorial-headline text-[21px] text-ink">{TITLES[pathname] ?? "工作台"}</h1>
+          <h1 className="editorial-headline text-[21px] text-ink">{planTitle ?? TITLES[pathname] ?? "工作台"}</h1>
           <div className="flex items-center gap-3">
             <input
               placeholder="搜索情报、公司、专家…"
