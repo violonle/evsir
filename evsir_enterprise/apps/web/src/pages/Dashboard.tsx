@@ -2,9 +2,19 @@ import { useEffect, useState } from "react";
 import Chart from "../components/Chart";
 import { theme } from "../lib/theme";
 import { HOT, TRENDS, type HotEntry, type Trend } from "../data/mock";
-import { api, type ApiHotEntry, type ApiTrend } from "../lib/api";
+import { api, type ApiHotEntry, type ApiTrend, type ApiMeUser } from "../lib/api";
 import { HotStrip, TrendRow } from "../components/feed";
 import CustomizeForm from "../components/CustomizeForm";
+
+/** 按时间问候：5-9 早上好，9-12 上午好，12-14 中午好，14-18 下午好，18-23 晚上好，23-5 夜深了 */
+function timeGreeting(hour: number): string {
+  if (hour >= 5 && hour < 9) return "早上好";
+  if (hour >= 9 && hour < 12) return "上午好";
+  if (hour >= 12 && hour < 14) return "中午好";
+  if (hour >= 14 && hour < 18) return "下午好";
+  if (hour >= 18 && hour < 23) return "晚上好";
+  return "夜深了";
+}
 
 /* 工作台：今日概览 · 企业视角的情报驾驶舱 */
 
@@ -20,14 +30,21 @@ export default function Dashboard() {
   const [trends, setTrends] = useState<(Trend | ApiTrend)[]>(TRENDS);
   const [showCustomize, setShowCustomize] = useState(false);
   const [planCount, setPlanCount] = useState(0);
+  const [me, setMe] = useState<ApiMeUser | null>(null);
   useEffect(() => {
     api.hot().then((d) => { if (d && d.length) setHot(d); });
     api.trends().then((d) => { if (d && d.length) setTrends(d); });
     api.customPlans().then((d) => { if (d) setPlanCount(d.length); });
+    api.me().then((d) => { if (d?.user) setMe(d.user); });
   }, []);
+
+  const greeting = timeGreeting(new Date().getHours());
+  const name = me?.displayName || me?.email?.split("@")[0] || "";
   return (
     <div>
-      <div className="editorial-headline text-[26px] text-ink">早上好，今日行业动态一览</div>
+      <div className="editorial-headline text-[26px] text-ink">
+        {greeting}{name ? `，${name}` : ""}，今日行业动态一览
+      </div>
       <p className="text-[13px] text-ink-4 mt-1 mb-6">数据更新于 10 分钟前 · 钻石版全量可见</p>
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">

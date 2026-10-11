@@ -26,6 +26,21 @@ async function post<T>(path: string, body: unknown): Promise<T | null> {
   }
 }
 
+async function put<T>(path: string, body: unknown): Promise<T | null> {
+  try {
+    const res = await fetch(path, {
+      method: "PUT",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
 export interface ApiFeedItem {
   id: string;
   title: string;
@@ -182,6 +197,14 @@ export interface ApiPlanDashboard {
   threads: ApiThread[];
 }
 
+export interface ApiMeUser {
+  id: string;
+  email: string;
+  displayName: string | null;
+  plan?: string;
+  org: { id: number; name: string; role: string } | null;
+}
+
 export const api = {
   intel: (category: string | null, channel = "all") =>
     get<ApiTimeline>(`/api/b2b/intel?${new URLSearchParams({ ...(category ? { category } : {}), channel })}`),
@@ -205,5 +228,7 @@ export const api = {
   register: (email: string, password: string, displayName?: string) =>
     post<{ user: { id: string; email: string } }>("/api/b2b/auth/register", { email, password, displayName }),
   logout: () => post<{ success: boolean }>("/api/b2b/auth/logout", {}),
-  me: () => get<{ user: { id: string; email: string; plan?: string } | null }>("/api/b2b/auth/me"),
+  me: () => get<{ user: ApiMeUser | null }>("/api/b2b/auth/me"),
+  updateProfile: (input: { displayName?: string; currentPassword?: string; newPassword?: string }) =>
+    put<{ success: boolean }>("/api/b2b/auth/profile", input),
 };

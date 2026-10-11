@@ -3,6 +3,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { CategoryKey } from "@evsir/contracts/taxonomy";
 import { enterprisePrincipal, createEnterpriseUser, createEnterpriseSession, endEnterpriseSession, enterpriseCookie, verifyEnterprisePassword } from "@evsir/backend/enterprise/auth";
+import { hashReaderPassword } from "@evsir/backend/accounts/auth";
 import { sql } from "@evsir/backend/db";
 import { effectivePlan, planAtLeast } from "@evsir/backend/enterprise/tiers";
 import { loadTimeline } from "@evsir/backend/publication/timeline";
@@ -91,7 +92,47 @@ export function registerB2b(app: FastifyInstance) {
 
   app.get("/api/b2b/auth/me", b2bHandler(async (req) => {
     const user = await enterprisePrincipal(req.headers.cookie);
-    return { user: user ? { id: String(user.id), email: user.email, plan: user.plan } : null };
+    if (!user) return { user: null };
+    // 组织信息与角色（用于菜单权限与称呼）
+    const [org] = await sql<{ org_id: number; org_name: string; role: string }[]>`
+      SELECT m.org_id, o.name AS org_name, m.role
+      FROM organization_members m JOIN organizations o ON o.id = m.org_id
+      WHERE m.user_id = ${user.id} LIMIT 1`;
+    return {
+      user: {
+        id: String(user.id),
+        email: user.email,
+        displayName: user.displayName,
+        plan: user.plan,
+        org: org ? { id: org.org_id, name: org.org_name, role: org.role } : null,
+      },
+    };
+  }));
+
+  // ---- 资料管理：修改昵称 / 密码 ----
+  app.put("/api/b2b/auth/profile", b2bHandler(async (req, reply) => {
+    const user = await enterprisePrincipal(req.headers.cookie);
+    if (!user) {
+      return sendProblem(req, reply, { status: 401, code: "unauthorized", detail: "请先登录" });
+    }
+    const body = req.body as { displayName?: string; newPassword?: string; currentPassword?: string };
+    if (body.displayName !== undefined) {
+      await sql`UPDATE enterprise_users SET display_name = ${body.displayName.trim() || null}, updated_at = now() WHERE id = ${user.id}`;
+    }
+    if (body.newPassword) {
+      if (!body.currentPassword) {
+        return sendProblem(req, reply, { status: 400, code: "invalid_request", detail: "修改密码需提供当前密码" });
+      }
+      const [row] = await sql<{ password_hash: string }[]>`SELECT password_hash FROM enterprise_users WHERE id = ${user.id}`;
+      if (!row || !(await verifyEnterprisePassword(body.currentPassword, row.password_hash))) {
+        return sendProblem(req, reply, { status: 401, code: "invalid_credentials", detail: "当前密码不正确" });
+      }
+      if (body.newPassword.length < 6) {
+        return sendProblem(req, reply, { status: 400, code: "invalid_request", detail: "新密码至少 6 位" });
+      }
+      await sql`UPDATE enterprise_users SET password_hash = ${await hashReaderPassword(body.newPassword)}, updated_at = now() WHERE id = ${user.id}`;
+    }
+    return { success: true };
   }));
   // ---- 情报中心：B端分类映射到 site timeline ----
   app.get("/api/b2b/intel", b2bHandler(async (req, reply) => {

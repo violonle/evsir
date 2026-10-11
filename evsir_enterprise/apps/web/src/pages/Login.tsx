@@ -37,7 +37,7 @@ export default function Login() {
         <div className="editorial-headline text-[24px] mb-1">
           EVSir <span className="text-accent">Enterprise</span>
         </div>
-        <p className="text-[12.5px] text-ink-4 mb-6">企业情报平台 · 独立账号体系</p>
+        <p className="text-[12.5px] text-ink-4 mb-6">企业情报平台</p>
 
         <div className="flex gap-2 mb-6">
           <button onClick={() => setMode("login")} className={`cat-tab ${mode === "login" ? "active" : ""}`}>登录</button>

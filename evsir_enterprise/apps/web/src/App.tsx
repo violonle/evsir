@@ -14,6 +14,7 @@ import Billing from "./pages/Billing";
 import PlanDetail from "./pages/PlanDetail";
 import EntityDetail from "./pages/EntityDetail";
 import Login from "./pages/Login";
+import Profile from "./pages/Profile";
 
 export default function App() {
   return (
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="billing" element={<Billing />} />
           <Route path="plan/:id" element={<PlanDetail />} />
           <Route path="graph/:id" element={<EntityDetail />} />
+          <Route path="profile" element={<Profile />} />
         </Route>
       </Routes>
     </BrowserRouter>

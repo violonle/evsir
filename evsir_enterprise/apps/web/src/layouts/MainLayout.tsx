@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
-import { api, type ApiCustomPlan } from "../lib/api";
+import { api, type ApiCustomPlan, type ApiMeUser } from "../lib/api";
 
-interface MenuItem { to: string; label: string; end?: boolean }
+interface MenuItem { to: string; label: string; end?: boolean; adminOnly?: boolean }
 const MENUS: { group: string; items: MenuItem[] }[] = [
   {
     group: "总览",
@@ -29,8 +29,9 @@ const MENUS: { group: string; items: MenuItem[] }[] = [
     group: "企业",
     items: [
       { to: "/data", label: "数据服务" },
-      { to: "/org", label: "组织管理" },
+      { to: "/org", label: "组织管理", adminOnly: true },
       { to: "/billing", label: "账单订阅" },
+      { to: "/profile", label: "资料管理" },
     ],
   },
 ];
@@ -47,12 +48,13 @@ const TITLES: Record<string, string> = {
   "/data": "数据服务",
   "/org": "组织管理",
   "/billing": "账单订阅",
+  "/profile": "资料管理",
 };
 
 export default function MainLayout() {
   const { pathname } = useLocation();
   const [plans, setPlans] = useState<ApiCustomPlan[]>([]);
-  const [me, setMe] = useState<{ email: string } | null>(null);
+  const [me, setMe] = useState<ApiMeUser | null>(null);
 
   useEffect(() => {
     const load = () => api.customPlans().then((d) => { if (d) setPlans(d); });
@@ -69,6 +71,7 @@ export default function MainLayout() {
 
   const planTitle = plans.find((p) => pathname === `/plan/${p.id}`)?.title;
   const pageTitle = planTitle ?? TITLES[pathname] ?? (pathname.startsWith("/graph/") ? "实体详情" : "工作台");
+  const isAdmin = me?.org && (me.org.role === "owner" || me.org.role === "admin");
   return (
     <div className="flex min-h-screen">
       <aside className="w-56 shrink-0 bg-surface border-r border-line flex flex-col fixed inset-y-0 z-20">
@@ -97,11 +100,13 @@ export default function MainLayout() {
             <div key={g.group}>
               <div className="px-3 mb-1.5 text-[10.5px] uppercase tracking-[0.12em] text-ink-4">{g.group}</div>
               <div className="space-y-0.5">
-                {g.items.map((it) => (
-                  <NavLink key={it.to} to={it.to} end={it.end} className="sidenav-link">
-                    {it.label}
-                  </NavLink>
-                ))}
+                {g.items
+                  .filter((it) => !it.adminOnly || isAdmin)
+                  .map((it) => (
+                    <NavLink key={it.to} to={it.to} end={it.end} className="sidenav-link">
+                      {it.label}
+                    </NavLink>
+                  ))}
               </div>
             </div>
           ))}
@@ -110,10 +115,11 @@ export default function MainLayout() {
           {me ? (
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center text-[15px] font-semibold">
-                {me.email[0].toUpperCase()}
+                {(me.displayName || me.email)[0].toUpperCase()}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-[13px] font-medium text-ink truncate">{me.email}</div>
+                <div className="text-[13px] font-medium text-ink truncate">{me.displayName || me.email}</div>
+                {me.org && <div className="text-[11px] text-ink-4 truncate">{me.org.name}</div>}
                 <button
                   onClick={() => api.logout().then(() => { setMe(null); window.location.href = "/login"; })}
                   className="text-[11px] text-ink-4 hover:text-hot"
