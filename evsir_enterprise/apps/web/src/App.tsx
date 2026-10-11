@@ -13,11 +13,13 @@ import Org from "./pages/Org";
 import Billing from "./pages/Billing";
 import PlanDetail from "./pages/PlanDetail";
 import EntityDetail from "./pages/EntityDetail";
+import Login from "./pages/Login";
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/login" element={<Login />} />
         <Route element={<MainLayout />}>
           <Route index element={<Dashboard />} />
           <Route path="intel" element={<Intel />} />

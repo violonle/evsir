@@ -52,12 +52,19 @@ const TITLES: Record<string, string> = {
 export default function MainLayout() {
   const { pathname } = useLocation();
   const [plans, setPlans] = useState<ApiCustomPlan[]>([]);
+  const [me, setMe] = useState<{ email: string } | null>(null);
 
   useEffect(() => {
     const load = () => api.customPlans().then((d) => { if (d) setPlans(d); });
+    const loadMe = () => api.me().then((d) => setMe(d?.user ?? null));
     load();
+    loadMe();
     window.addEventListener("custom-plans-changed", load);
-    return () => window.removeEventListener("custom-plans-changed", load);
+    window.addEventListener("auth-changed", loadMe);
+    return () => {
+      window.removeEventListener("custom-plans-changed", load);
+      window.removeEventListener("auth-changed", loadMe);
+    };
   }, []);
 
   const planTitle = plans.find((p) => pathname === `/plan/${p.id}`)?.title;
@@ -100,15 +107,26 @@ export default function MainLayout() {
           ))}
         </nav>
         <div className="p-4 border-t border-line-soft">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center text-[15px] font-semibold">
-              演
+          {me ? (
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center text-[15px] font-semibold">
+                {me.email[0].toUpperCase()}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-[13px] font-medium text-ink truncate">{me.email}</div>
+                <button
+                  onClick={() => api.logout().then(() => { setMe(null); window.location.href = "/login"; })}
+                  className="text-[11px] text-ink-4 hover:text-hot"
+                >
+                  退出登录
+                </button>
+              </div>
             </div>
-            <div>
-              <div className="text-[13px] font-medium text-ink">演示企业</div>
-              <div className="text-[11px] text-ink-4">钻石版 · 5 席位</div>
-            </div>
-          </div>
+          ) : (
+            <a href="/login" className="btn-primary w-full !py-2 !text-[13px] text-center block">
+              登录 / 注册
+            </a>
+          )}
         </div>
       </aside>
       <div className="flex-1 ml-56 flex flex-col min-h-screen min-w-0">

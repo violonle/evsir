@@ -67,8 +67,14 @@ export class MembershipError extends Error {
 }
 
 export async function readerPlan(readerId: number): Promise<ReaderPlan> {
-  const [row] = await sql<{ premium: boolean }[]>`
+  const [row] = await sql<{ plan: string | null; premium: boolean }[]>`
     SELECT (
+      SELECT g.plan FROM reader_manual_memberships g
+      WHERE g.reader_id = ${readerId} AND g.revoked_at IS NULL
+        AND g.starts_at <= now() AND (g.expires_at IS NULL OR g.expires_at > now())
+      ORDER BY g.created_at DESC LIMIT 1
+    ) AS plan,
+    (
       EXISTS (
         SELECT 1 FROM reader_manual_memberships g
         WHERE g.reader_id = ${readerId} AND g.revoked_at IS NULL
@@ -79,6 +85,7 @@ export async function readerPlan(readerId: number): Promise<ReaderPlan> {
           AND s.current_period_end IS NOT NULL AND s.current_period_end > now()
       )
     ) AS premium`;
+  if (row?.plan === "diamond") return "diamond";
   return row?.premium ? "premium" : "free";
 }
 

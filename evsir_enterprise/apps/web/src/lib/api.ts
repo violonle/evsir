@@ -200,4 +200,8 @@ export const api = {
   createCustomPlan: (input: { title: string; keywords: string[]; sources?: string[]; updateCycle?: string; wishlist?: string | null }) =>
     post<ApiCustomPlan>("/api/b2b/custom-plans", input),
   planDashboard: (id: number) => get<ApiPlanDashboard>(`/api/b2b/custom-plans/${id}/dashboard`),
+  login: (email: string, password: string) =>
+    post<{ user: { id: string; email: string } }>("/api/auth/login", { email, password }),
+  logout: () => post<{ success: boolean }>("/api/auth/logout", {}),
+  me: () => get<{ user: { id: string; email: string; plan?: string } | null }>("/api/auth/me"),
 };
