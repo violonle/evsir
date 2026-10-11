@@ -16,7 +16,7 @@ export interface Organization {
 
 export interface OrganizationMember {
   orgId: number;
-  readerId: number;
+  userId: number;
   branchId: number | null;
   role: OrgRole;
   dataTier: DataTier;
@@ -90,37 +90,37 @@ export class SeatLimitError extends Error {
 
 export async function addMember(input: {
   orgId: number;
-  readerId: number;
+  userId: number;
   role?: OrgRole;
   branchId?: number | null;
   dataTier?: DataTier;
 }): Promise<void> {
   const { used, limit } = await seatUsage(input.orgId);
-  const existing = await sql<{ reader_id: number }[]>`
-    SELECT reader_id FROM organization_members
-    WHERE org_id = ${input.orgId} AND reader_id = ${input.readerId}`;
+  const existing = await sql<{ user_id: number }[]>`
+    SELECT user_id FROM organization_members
+    WHERE org_id = ${input.orgId} AND user_id = ${input.userId}`;
   if (existing.length === 0 && used >= limit) throw new SeatLimitError();
   await sql`
-    INSERT INTO organization_members (org_id, reader_id, branch_id, role, data_tier, joined_at)
-    VALUES (${input.orgId}, ${input.readerId}, ${input.branchId ?? null},
+    INSERT INTO organization_members (org_id, user_id, branch_id, role, data_tier, joined_at)
+    VALUES (${input.orgId}, ${input.userId}, ${input.branchId ?? null},
             ${input.role ?? "member"}, ${input.dataTier ?? "premium"}, now())
-    ON CONFLICT (org_id, reader_id) DO UPDATE
+    ON CONFLICT (org_id, user_id) DO UPDATE
       SET branch_id = EXCLUDED.branch_id, role = EXCLUDED.role, data_tier = EXCLUDED.data_tier`;
 }
 
-export async function setMemberRole(orgId: number, readerId: number, role: OrgRole): Promise<void> {
+export async function setMemberRole(orgId: number, userId: number, role: OrgRole): Promise<void> {
   await sql`UPDATE organization_members SET role = ${role}
-            WHERE org_id = ${orgId} AND reader_id = ${readerId}`;
+            WHERE org_id = ${orgId} AND user_id = ${userId}`;
 }
 
 /** 企业管理员设置成员的数据权限等级（默认 premium） */
-export async function setMemberDataTier(orgId: number, readerId: number, tier: DataTier): Promise<void> {
+export async function setMemberDataTier(orgId: number, userId: number, tier: DataTier): Promise<void> {
   await sql`UPDATE organization_members SET data_tier = ${tier}
-            WHERE org_id = ${orgId} AND reader_id = ${readerId}`;
+            WHERE org_id = ${orgId} AND user_id = ${userId}`;
 }
 
-export async function removeMember(orgId: number, readerId: number): Promise<void> {
-  await sql`DELETE FROM organization_members WHERE org_id = ${orgId} AND reader_id = ${readerId}`;
+export async function removeMember(orgId: number, userId: number): Promise<void> {
+  await sql`DELETE FROM organization_members WHERE org_id = ${orgId} AND user_id = ${userId}`;
 }
 
 export async function addBranch(orgId: number, name: string): Promise<number> {
@@ -129,14 +129,14 @@ export async function addBranch(orgId: number, name: string): Promise<number> {
   return row.id;
 }
 
-export async function memberOrganizations(readerId: number): Promise<OrganizationMember[]> {
+export async function memberOrganizations(userId: number): Promise<OrganizationMember[]> {
   const rows = await sql<
-    { org_id: number; reader_id: number; branch_id: number | null; role: OrgRole; data_tier: DataTier; joined_at: Date | null }[]
-  >`SELECT org_id, reader_id, branch_id, role, data_tier, joined_at
-     FROM organization_members WHERE reader_id = ${readerId}`;
+    { org_id: number; user_id: number; branch_id: number | null; role: OrgRole; data_tier: DataTier; joined_at: Date | null }[]
+  >`SELECT org_id, user_id, branch_id, role, data_tier, joined_at
+     FROM organization_members WHERE user_id = ${userId}`;
   return rows.map((r) => ({
     orgId: r.org_id,
-    readerId: r.reader_id,
+    userId: r.user_id,
     branchId: r.branch_id,
     role: r.role,
     dataTier: r.data_tier,

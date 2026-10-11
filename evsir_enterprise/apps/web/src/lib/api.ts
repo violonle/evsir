@@ -201,7 +201,9 @@ export const api = {
     post<ApiCustomPlan>("/api/b2b/custom-plans", input),
   planDashboard: (id: number) => get<ApiPlanDashboard>(`/api/b2b/custom-plans/${id}/dashboard`),
   login: (email: string, password: string) =>
-    post<{ user: { id: string; email: string } }>("/api/auth/login", { email, password }),
-  logout: () => post<{ success: boolean }>("/api/auth/logout", {}),
-  me: () => get<{ user: { id: string; email: string; plan?: string } | null }>("/api/auth/me"),
+    post<{ user: { id: string; email: string } }>("/api/b2b/auth/login", { email, password }),
+  register: (email: string, password: string, displayName?: string) =>
+    post<{ user: { id: string; email: string } }>("/api/b2b/auth/register", { email, password, displayName }),
+  logout: () => post<{ success: boolean }>("/api/b2b/auth/logout", {}),
+  me: () => get<{ user: { id: string; email: string; plan?: string } | null }>("/api/b2b/auth/me"),
 };

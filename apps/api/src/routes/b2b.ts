@@ -2,7 +2,8 @@
 // 情报类复用 site 的 publication/intelligence 层；企业内容走 enterprise 模块。
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { CategoryKey } from "@evsir/contracts/taxonomy";
-import { readerPrincipal } from "@evsir/backend/accounts/auth";
+import { enterprisePrincipal, createEnterpriseUser, createEnterpriseSession, endEnterpriseSession, enterpriseCookie, verifyEnterprisePassword } from "@evsir/backend/enterprise/auth";
+import { sql } from "@evsir/backend/db";
 import { effectivePlan, planAtLeast } from "@evsir/backend/enterprise/tiers";
 import { loadTimeline } from "@evsir/backend/publication/timeline";
 import { loadHotStrip } from "@evsir/backend/events/hot-read";
@@ -40,13 +41,58 @@ function b2bHandler(fn: Handler): Handler {
   };
 }
 
-async function readerPlanOf(req: FastifyRequest) {
-  const reader = await readerPrincipal(req.headers.cookie);
-  if (!reader) return { reader: null, plan: "free" as const };
-  return { reader, plan: await effectivePlan(reader.id) };
+async function enterprisePlanOf(req: FastifyRequest) {
+  const user = await enterprisePrincipal(req.headers.cookie);
+  if (!user) return { user: null, plan: "free" as const };
+  return { user, plan: user.plan };
 }
 
 export function registerB2b(app: FastifyInstance) {
+  // ---- B端独立账号：注册 / 登录 / 登出 / 当前用户 ----
+  app.post("/api/b2b/auth/register", b2bHandler(async (req, reply) => {
+    const body = req.body as { email?: string; password?: string; displayName?: string };
+    const email = body.email?.trim().toLowerCase();
+    const password = body.password ?? "";
+    if (!email || !email.includes("@") || password.length < 6) {
+      return sendProblem(req, reply, { status: 400, code: "invalid_request", detail: "邮箱格式不正确或密码少于6位" });
+    }
+    const [exists] = await sql<{ id: number }[]>`SELECT id FROM enterprise_users WHERE email = ${email}`;
+    if (exists) {
+      return sendProblem(req, reply, { status: 400, code: "invalid_request", detail: "该邮箱已注册" });
+    }
+    const userId = await createEnterpriseUser(email, password, body.displayName?.trim());
+    const session = await createEnterpriseSession(userId, email, req.headers["user-agent"]);
+    reply.header("Set-Cookie", enterpriseCookie(session.token, 60 * 60 * 24 * 30));
+    return { user: { id: String(userId), email } };
+  }));
+
+  app.post("/api/b2b/auth/login", b2bHandler(async (req, reply) => {
+    const body = req.body as { email?: string; password?: string };
+    const email = body.email?.trim().toLowerCase();
+    const password = body.password ?? "";
+    if (!email || !password) {
+      return sendProblem(req, reply, { status: 400, code: "invalid_request", detail: "请输入邮箱和密码" });
+    }
+    const [user] = await sql<{ id: number; email: string; password_hash: string }[]>`
+      SELECT id, email, password_hash FROM enterprise_users WHERE email = ${email}`;
+    if (!user || !(await verifyEnterprisePassword(password, user.password_hash))) {
+      return sendProblem(req, reply, { status: 401, code: "invalid_credentials", detail: "邮箱或密码错误" });
+    }
+    const session = await createEnterpriseSession(user.id, user.email, req.headers["user-agent"]);
+    reply.header("Set-Cookie", enterpriseCookie(session.token, 60 * 60 * 24 * 30));
+    return { user: { id: String(user.id), email: user.email } };
+  }));
+
+  app.post("/api/b2b/auth/logout", b2bHandler(async (req, reply) => {
+    await endEnterpriseSession(req.headers.cookie);
+    reply.header("Set-Cookie", enterpriseCookie("", 0));
+    return { success: true };
+  }));
+
+  app.get("/api/b2b/auth/me", b2bHandler(async (req) => {
+    const user = await enterprisePrincipal(req.headers.cookie);
+    return { user: user ? { id: String(user.id), email: user.email, plan: user.plan } : null };
+  }));
   // ---- 情报中心：B端分类映射到 site timeline ----
   app.get("/api/b2b/intel", b2bHandler(async (req, reply) => {
     const q = req.query as Record<string, string>;
@@ -78,7 +124,7 @@ export function registerB2b(app: FastifyInstance) {
 
   // ---- 图谱（premium+）----
   app.get("/api/b2b/graph/network", b2bHandler(async (req, reply) => {
-    const { plan } = await readerPlanOf(req);
+    const { plan } = await enterprisePlanOf(req);
     if (!planAtLeast(plan, "premium")) {
       return sendProblem(req, reply, { status: 402, code: "membership_required", detail: "图谱需要高级及以上会员" });
     }
@@ -88,7 +134,7 @@ export function registerB2b(app: FastifyInstance) {
 
   // ---- 脉络（premium+）----
   app.get("/api/b2b/threads", b2bHandler(async (req, reply) => {
-    const { plan } = await readerPlanOf(req);
+    const { plan } = await enterprisePlanOf(req);
     if (!planAtLeast(plan, "premium")) {
       return sendProblem(req, reply, { status: 402, code: "membership_required", detail: "新闻脉络需要高级及以上会员" });
     }
@@ -97,7 +143,7 @@ export function registerB2b(app: FastifyInstance) {
 
   // ---- 脉络详情：时间线节点（含源新闻链接）----
   app.get("/api/b2b/threads/:slug", b2bHandler(async (req, reply) => {
-    const { plan } = await readerPlanOf(req);
+    const { plan } = await enterprisePlanOf(req);
     if (!planAtLeast(plan, "premium")) {
       return sendProblem(req, reply, { status: 402, code: "membership_required", detail: "新闻脉络需要高级及以上会员" });
     }
@@ -111,7 +157,7 @@ export function registerB2b(app: FastifyInstance) {
 
   // ---- 图谱实体详情（premium+，对齐 C 端 /graph/:id）----
   app.get("/api/b2b/graph/entities/:id", b2bHandler(async (req, reply) => {
-    const { plan } = await readerPlanOf(req);
+    const { plan } = await enterprisePlanOf(req);
     if (!planAtLeast(plan, "premium")) {
       return sendProblem(req, reply, { status: 402, code: "membership_required", detail: "图谱实体详情需要高级及以上会员" });
     }
@@ -137,7 +183,7 @@ export function registerB2b(app: FastifyInstance) {
 
   // ---- 财报中心 ----
   app.get("/api/b2b/financials/:entityId", b2bHandler(async (req, reply) => {
-    const { plan } = await readerPlanOf(req);
+    const { plan } = await enterprisePlanOf(req);
     if (!planAtLeast(plan, "premium")) {
       return sendProblem(req, reply, { status: 402, code: "membership_required", detail: "财报中心需要高级及以上会员" });
     }
@@ -156,20 +202,20 @@ export function registerB2b(app: FastifyInstance) {
   // ---- 专家专栏 ----
   app.get("/api/b2b/experts", b2bHandler(async () => listExperts(true)));
   app.get("/api/b2b/expert-articles", b2bHandler(async (req) => {
-    const { plan } = await readerPlanOf(req);
+    const { plan } = await enterprisePlanOf(req);
     const q = req.query as Record<string, string>;
     return listPublishedArticles({ plan, expertId: q.expertId ? Number(q.expertId) : undefined, limit: 20 });
   }));
 
   // ---- 周报 ----
   app.get("/api/b2b/weekly", b2bHandler(async (req) => {
-    const { plan } = await readerPlanOf(req);
+    const { plan } = await enterprisePlanOf(req);
     return listPublishedWeekly({ plan, limit: 20 });
   }));
 
   // ---- 定制方案 ----
   app.post("/api/b2b/custom-plans", b2bHandler(async (req, reply) => {
-    const { reader } = await readerPlanOf(req);
+    const { user } = await enterprisePlanOf(req);
     const body = req.body as {
       title?: string; keywords?: string[]; sources?: string[];
       updateCycle?: "realtime" | "daily" | "weekly"; wishlist?: string | null;
@@ -178,7 +224,7 @@ export function registerB2b(app: FastifyInstance) {
       return sendProblem(req, reply, { status: 400, code: "invalid_request", detail: "标题和关键字必填" });
     }
     const plan = await createCustomPlan({
-      readerId: reader?.id ?? null,
+      readerId: user?.id ?? null,
       title: body.title.trim(),
       keywords: body.keywords.map((k) => k.trim()).filter(Boolean).slice(0, 20),
       sources: (body.sources ?? []).map((s) => s.trim()).filter(Boolean).slice(0, 20),
@@ -189,13 +235,13 @@ export function registerB2b(app: FastifyInstance) {
   }));
 
   app.get("/api/b2b/custom-plans", b2bHandler(async (req) => {
-    const { reader } = await readerPlanOf(req);
-    return listCustomPlans(reader?.id ?? null);
+    const { user } = await enterprisePlanOf(req);
+    return listCustomPlans(user?.id ?? null);
   }));
 
   /** 定制方案综合页：信息流 + 趋势 + 信号 + 脉络 + AI 分析位 */
   app.get("/api/b2b/custom-plans/:id/dashboard", b2bHandler(async (req, reply) => {
-    const { plan } = await readerPlanOf(req);
+    const { plan } = await enterprisePlanOf(req);
     if (!planAtLeast(plan, "premium")) {
       return sendProblem(req, reply, { status: 402, code: "membership_required", detail: "定制方案需要高级及以上会员" });
     }
