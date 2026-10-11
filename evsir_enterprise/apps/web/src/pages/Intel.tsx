@@ -1,16 +1,31 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { B_CATEGORIES, CHANNELS, FEED, HOT, TRENDS, WATCHLIST, WATCH_TYPE_LABEL } from "../data/mock";
-import { FeedCard, HotStrip, TrendRow } from "../components/feed";
+import { FeedCard, HotStrip, TrendRow, adaptFeedItem, type CardItem } from "../components/feed";
+import { api, type ApiHotEntry, type ApiTrend } from "../lib/api";
+import type { HotEntry, Trend } from "../data/mock";
 
 export default function Intel() {
   const [cat, setCat] = useState<string | null>(null);
   const [channel, setChannel] = useState("all");
   const [watch, setWatch] = useState(WATCHLIST);
   const [newWatch, setNewWatch] = useState("");
+  const [items, setItems] = useState<CardItem[]>(FEED);
+  const [hot, setHot] = useState<(HotEntry | ApiHotEntry)[]>(HOT);
+  const [trends, setTrends] = useState<(Trend | ApiTrend)[]>(TRENDS);
+  const [loading, setLoading] = useState(true);
 
-  const items = FEED.filter(
-    (it) => (!cat || it.category === cat) && (channel === "all" || it.channel === channel)
-  );
+  useEffect(() => {
+    setLoading(true);
+    api.intel(cat, channel).then((d) => {
+      if (d) setItems(d.cards.map((c) => adaptFeedItem(c.item)));
+      setLoading(false);
+    });
+  }, [cat, channel]);
+
+  useEffect(() => {
+    api.hot().then((d) => { if (d && d.length) setHot(d); });
+    api.trends().then((d) => { if (d && d.length) setTrends(d); });
+  }, []);
 
   const addWatch = () => {
     const name = newWatch.trim();
@@ -23,7 +38,6 @@ export default function Intel() {
     <div>
       <div className="editorial-headline text-[26px] text-ink mb-4">精选</div>
 
-      {/* 渠道 + 分类：与 C 端一致 */}
       <div className="flex items-center gap-2 mb-3">
         {CHANNELS.map((c) => (
           <button key={c.key} onClick={() => setChannel(c.key)}
@@ -43,23 +57,26 @@ export default function Intel() {
 
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_290px]">
         <div className="min-w-0">
-          {!cat && channel === "all" && <HotStrip entries={HOT} />}
-          <div className="space-y-4">
-            {items.map((it) => <FeedCard key={it.id} item={it} />)}
-          </div>
-          {items.length === 0 && (
+          {!cat && channel === "all" && <HotStrip entries={hot} />}
+          {loading ? (
+            <div className="card p-10 text-center text-[13px] text-ink-4">加载中…</div>
+          ) : (
+            <div className="space-y-4">
+              {items.map((it) => <FeedCard key={it.id} item={it} />)}
+            </div>
+          )}
+          {!loading && items.length === 0 && (
             <div className="card p-10 text-center text-[13px] text-ink-4">该分类暂无情报</div>
           )}
         </div>
 
-        {/* 右 rail：趋势雷达 + 观察清单，与 C 端一致 */}
         <aside className="hidden xl:block space-y-7">
           <section>
             <div className="flex items-center justify-between mb-1">
               <h3 className="section-title !text-[15px]">趋势雷达</h3>
               <span className="text-[12px] text-ink-4 hover:text-accent cursor-pointer">更多 →</span>
             </div>
-            <div>{TRENDS.slice(0, 4).map((t) => <TrendRow key={t.slug} trend={t} />)}</div>
+            <div>{trends.slice(0, 4).map((t) => <TrendRow key={t.slug} trend={t} />)}</div>
           </section>
 
           <section>

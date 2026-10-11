@@ -1,0 +1,111 @@
+/* B端 API client：/api/b2b/*（vite 代理到本地 API :3001）
+   失败时返回 null，页面降级使用 mock 数据 */
+
+async function get<T>(path: string): Promise<T | null> {
+  try {
+    const res = await fetch(path, { credentials: "include" });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+export interface ApiFeedItem {
+  id: string;
+  title: string;
+  summary: string | null;
+  source: { name: string };
+  channel: "news" | "x" | "firstParty";
+  score: number;
+  reason: string | null;
+  timelineAt: string;
+  selected?: boolean;
+}
+
+export interface ApiTimeline {
+  cards: { item: ApiFeedItem }[];
+  nextCursor: string | null;
+}
+
+export interface ApiHotEntry {
+  rank: number;
+  title: string;
+  heat: number;
+  trend: "up" | "down" | "new" | "flat" | "unknown";
+}
+
+export interface ApiTrend {
+  slug: string;
+  name: string;
+  direction: "up" | "down" | "flat" | "new";
+  recentCount: number;
+  dailyCounts: { day: string; count: number }[];
+}
+
+export interface ApiGraph {
+  entities: { id: string; name: string; type: string }[];
+  relations: { source: string; target: string; confidence: number }[];
+}
+
+export interface ApiThread {
+  slug: string;
+  name: string;
+  group: "company" | "field" | "genre";
+  description: string | null;
+  itemCount: number;
+}
+
+export interface ApiExpert {
+  id: number;
+  name: string;
+  title: string | null;
+  affiliation: string | null;
+  expertiseTags: string[];
+}
+
+export interface ApiExpertArticle {
+  id: number;
+  expertId: number;
+  expertName: string;
+  title: string;
+  summary: string | null;
+  entityIds: string[];
+  publishedAt: string | null;
+  tierRequired: string;
+}
+
+export interface ApiWeekly {
+  id: number;
+  title: string;
+  summary: string | null;
+  entityIds: string[];
+  source: "manual" | "auto";
+  periodLabel: string | null;
+  publishedAt: string | null;
+}
+
+export interface ApiFinancials {
+  entityId: string;
+  report: {
+    report: { period: string; summary: string | null };
+    metrics: { metricKey: string; metricValue: number | null; unit: string | null }[];
+  } | null;
+  brandWeekly: { title: string; sourceName: string | null; summary: string | null }[];
+  institutions: { title: string; sourceName: string | null }[];
+  analysis: { title: string; body: string | null } | null;
+}
+
+export const api = {
+  intel: (category: string | null, channel = "all") =>
+    get<ApiTimeline>(`/api/b2b/intel?${new URLSearchParams({ ...(category ? { category } : {}), channel })}`),
+  hot: () => get<ApiHotEntry[]>("/api/b2b/hot"),
+  trends: () => get<ApiTrend[]>("/api/b2b/trends"),
+  graph: () => get<ApiGraph>("/api/b2b/graph/network"),
+  threads: () => get<{ threads: ApiThread[] }>("/api/b2b/threads"),
+  experts: () => get<ApiExpert[]>("/api/b2b/experts"),
+  expertArticles: () => get<ApiExpertArticle[]>("/api/b2b/expert-articles"),
+  weekly: () => get<ApiWeekly[]>("/api/b2b/weekly"),
+  financials: (entityId: string, period?: string) =>
+    get<ApiFinancials>(`/api/b2b/financials/${entityId}${period ? `?period=${period}` : ""}`),
+};

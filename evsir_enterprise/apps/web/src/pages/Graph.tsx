@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api } from "../lib/api";
 import GraphView, { GraphLegend, TYPE_NAMES } from "../components/GraphView";
 import { B_CATEGORIES, THREADS, THREAD_GROUP_LABEL } from "../data/mock";
 
@@ -37,7 +38,21 @@ function GraphPanel() {
   const [category, setCategory] = useState("all");
   const [type, setType] = useState<string>("all");
   const [selected, setSelected] = useState<string | null>(null);
-  const sel = NODES.find((n) => n.id === selected);
+  const [nodes, setNodes] = useState(NODES);
+  const [links, setLinks] = useState(LINKS);
+  const [gated, setGated] = useState(false);
+  useEffect(() => {
+    api.graph().then((d) => {
+      if (d && d.entities.length) {
+        setNodes(d.entities.map((e) => ({ id: e.id, name: e.name, type: e.type })));
+        setLinks(d.relations.map((r) => ({ source: r.source, target: r.target, confidence: r.confidence })));
+      } else {
+        // null = 402 需要登录 / 暂无数据，保留 mock 演示
+        setGated(true);
+      }
+    });
+  }, []);
+  const sel = nodes.find((n) => n.id === selected);
 
   return (
     <div className="pb-10">
@@ -51,12 +66,13 @@ function GraphPanel() {
       </div>
       <GraphLegend activeType={type} onSelect={setType} />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-ink-4">
-        <span>节点数：{NODES.length} <span className="mx-1.5 text-line-strong">|</span> 关系数：{LINKS.length}</span>
+        <span>节点数：{nodes.length} <span className="mx-1.5 text-line-strong">|</span> 关系数：{links.length}</span>
         <span>拖动节点调整位置 · 滚轮缩放 · 点击节点查看实体与证据</span>
       </div>
       <div className="mt-4 overflow-hidden border border-line bg-bg-sunk">
+        {gated && <p className="text-[11.5px] text-ink-4 mb-2">演示数据 · 登录高级会员后显示实时图谱</p>}
         <GraphView
-          data={{ nodes: NODES, links: LINKS }}
+          data={{ nodes, links }}
           activeType={type}
           onNodeClick={(n) => setSelected(n.id)}
           height={620}
@@ -78,11 +94,22 @@ function GraphPanel() {
 
 function ThreadsPanel() {
   const [open, setOpen] = useState<string | null>(THREADS[0].slug);
+  const [threads, setThreads] = useState(THREADS);
+  useEffect(() => {
+    api.threads().then((d) => {
+      if (d && d.threads.length) {
+        setThreads(d.threads.map((t) => ({
+          slug: t.slug, name: t.name, group: t.group,
+          description: t.description ?? "", itemCount: t.itemCount, nodes: [],
+        })));
+      }
+    });
+  }, []);
   return (
     <div className="pb-10">
       <p className="text-[12.5px] text-ink-4 mb-4">围绕企业、产品与技术，按时间追踪已发布精选信号 · 每个节点均可跳转源新闻</p>
       <div className="divide-y divide-line border-y border-line">
-        {THREADS.map((th) => {
+        {threads.map((th) => {
           const isOpen = open === th.slug;
           return (
             <div key={th.slug} className="py-5">
@@ -98,7 +125,7 @@ function ThreadsPanel() {
                   <span className="shrink-0 bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent">{th.itemCount} 篇</span>
                 </div>
               </button>
-              {isOpen && (
+              {isOpen && th.nodes.length > 0 && (
                 <ol className="mt-4 animate-fade-up">
                   {th.nodes.map((n, i) => (
                     <li key={n.title} className="relative grid grid-cols-[78px_16px_minmax(0,1fr)] gap-x-2 border-b border-line-soft py-4 last:border-b-0">

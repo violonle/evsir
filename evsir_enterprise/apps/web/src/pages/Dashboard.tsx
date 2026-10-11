@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import Chart from "../components/Chart";
 import { theme } from "../lib/theme";
-import { HOT, TRENDS } from "../data/mock";
+import { HOT, TRENDS, type HotEntry, type Trend } from "../data/mock";
+import { api, type ApiHotEntry, type ApiTrend } from "../lib/api";
 import { HotStrip, TrendRow } from "../components/feed";
 
 /* 工作台：今日概览 · 企业视角的情报驾驶舱 */
@@ -13,6 +15,12 @@ const STATS = [
 ];
 
 export default function Dashboard() {
+  const [hot, setHot] = useState<(HotEntry | ApiHotEntry)[]>(HOT);
+  const [trends, setTrends] = useState<(Trend | ApiTrend)[]>(TRENDS);
+  useEffect(() => {
+    api.hot().then((d) => { if (d && d.length) setHot(d); });
+    api.trends().then((d) => { if (d && d.length) setTrends(d); });
+  }, []);
   return (
     <div>
       <div className="editorial-headline text-[26px] text-ink">早上好，今日行业动态一览</div>
@@ -32,7 +40,7 @@ export default function Dashboard() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_290px]">
         <div className="min-w-0 space-y-6">
-          <HotStrip entries={HOT} />
+          <HotStrip entries={hot} />
           <div className="card p-5">
             <h3 className="section-title !text-[15px] mb-1">近 7 日情报量趋势</h3>
             <p className="text-[11.5px] text-ink-4 mb-3">按 AI 评分分层</p>
@@ -55,7 +63,7 @@ export default function Dashboard() {
         <aside className="space-y-7">
           <section>
             <h3 className="section-title !text-[15px] mb-1">趋势雷达</h3>
-            <div>{TRENDS.slice(0, 4).map((t) => <TrendRow key={t.slug} trend={t} />)}</div>
+            <div>{trends.slice(0, 4).map((t) => <TrendRow key={t.slug} trend={t} />)}</div>
           </section>
           <section className="card p-5">
             <h3 className="section-title !text-[15px] mb-3">快捷入口</h3>

@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { OAUTH_PROBE_PATHS, resolveRedirect } from "@evsir/contracts/http-policy";
 import { sql } from "@evsir/backend/db";
 import { registerSite } from "./routes/site.ts";
+import { registerB2b } from "./routes/b2b.ts";
 import { registerLeaderboard } from "./routes/leaderboard.ts";
 import { registerOg } from "./routes/og.ts";
 import { registerAdminAuth } from "./routes/admin-auth.ts";
@@ -80,6 +81,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   registerSite(app);
+  registerB2b(app);
   if (FEATURES.leaderboard) registerLeaderboard(app);
   registerOg(app);
   registerAdminAuth(app);

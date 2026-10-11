@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { TRENDS } from "../data/mock";
+import { useEffect, useState } from "react";
+import { TRENDS, type Trend } from "../data/mock";
+import { api, type ApiTrend } from "../lib/api";
 import { Spark } from "../components/feed";
 
 /* 信号 / 趋势：移植 C 端 trends 页面 */
@@ -13,7 +14,12 @@ const DIR_META = {
 
 export default function Trends() {
   const [dir, setDir] = useState<string | null>(null);
-  const list = TRENDS.filter((t) => !dir || t.direction === dir);
+  const [trends, setTrends] = useState<(Trend | ApiTrend)[]>(TRENDS);
+  useEffect(() => {
+    api.trends().then((d) => { if (d && d.length) setTrends(d); });
+  }, []);
+  const norm = trends.map((t) => ("dailyCounts" in t ? { slug: t.slug, name: t.name, direction: t.direction, recentCount: t.recentCount, spark: t.dailyCounts.map((x) => x.count) } as Trend : t as Trend));
+  const list = norm.filter((t) => !dir || t.direction === dir);
   return (
     <div>
       <p className="text-[13px] text-ink-4 mb-5">基于近 7 日 / 前 7 日精选动态聚合的方向判断 · 与 C 端主站同一信号引擎</p>

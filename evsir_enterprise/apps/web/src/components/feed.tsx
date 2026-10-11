@@ -1,11 +1,38 @@
 import { useState } from "react";
 import type { FeedItem, HotEntry, Trend } from "../data/mock";
+import type { ApiFeedItem, ApiHotEntry, ApiTrend } from "../lib/api";
 import { B_CATEGORIES } from "../data/mock";
 
+/** 统一的情报卡片数据 */
+export interface CardItem {
+  id: string;
+  title: string;
+  summary: string | null;
+  source: string;
+  score: number;
+  reason: string | null;
+  publishedAt: string;
+  selected?: boolean;
+  categoryLabel?: string;
+}
+
+export function adaptFeedItem(it: ApiFeedItem): CardItem {
+  return {
+    id: it.id,
+    title: it.title,
+    summary: it.summary,
+    source: it.source.name,
+    score: it.score,
+    reason: it.reason,
+    publishedAt: it.timelineAt.slice(5, 16).replace("T", " "),
+    selected: it.selected,
+  };
+}
+
 /** C 端 FeedItem 风格的情报卡片 */
-export function FeedCard({ item }: { item: FeedItem }) {
+export function FeedCard({ item }: { item: CardItem | FeedItem }) {
   const [starred, setStarred] = useState(false);
-  const cat = B_CATEGORIES.find((c) => c.key === item.category)?.label;
+  const cat = "category" in item ? B_CATEGORIES.find((c) => c.key === item.category)?.label : item.categoryLabel;
   return (
     <article className="card card-hover px-5 pt-4 pb-4 animate-fade-up">
       <header className="flex items-center gap-2 text-[12.5px] text-ink-4">
@@ -52,7 +79,12 @@ export function TrendMark({ trend }: { trend: HotEntry["trend"] }) {
   return <span className="text-ink-4 text-[13px]" title="持平">－</span>;
 }
 
-export function HotStrip({ entries }: { entries: HotEntry[] }) {
+export function adaptHot(e: ApiHotEntry): HotEntry {
+  return { rank: e.rank, title: e.title, heat: e.heat, trend: e.trend === "unknown" ? "flat" : e.trend, participants: 0 };
+}
+
+export function HotStrip({ entries }: { entries: (HotEntry | ApiHotEntry)[] }) {
+  const list: HotEntry[] = entries.map((e) => ("participants" in e ? (e as HotEntry) : adaptHot(e as ApiHotEntry)));
   return (
     <section className="card relative mb-6 overflow-hidden px-5 pb-2 pt-4">
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(120%_90%_at_100%_0%,var(--accent-soft),transparent_55%)]" />
@@ -64,7 +96,7 @@ export function HotStrip({ entries }: { entries: HotEntry[] }) {
         <span className="text-[12.5px] text-ink-3 hover:text-accent cursor-pointer">完整榜单 →</span>
       </div>
       <ol className="relative">
-        {entries.slice(0, 5).map((e, i) => (
+        {list.slice(0, 5).map((e, i) => (
           <li key={e.rank} className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-3 rounded-[8px] px-2 py-2 -mx-2 hover:bg-bg-sunk/70 cursor-pointer">
             <span className={`num text-center leading-none ${RANK_STYLE[i] ?? "text-[14px] font-bold text-rank-rest"}`}>{e.rank}</span>
             <span className="truncate text-[14px] font-semibold text-ink">{e.title}</span>
@@ -97,16 +129,25 @@ export function Spark({ values, width = 84, height = 24 }: { values: number[]; w
   );
 }
 
-export function TrendRow({ trend }: { trend: Trend }) {
-  const dirLabel = { up: "上升", down: "回落", flat: "持平", new: "新出现" }[trend.direction];
-  const dirColor = trend.direction === "up" || trend.direction === "new" ? "text-ok-ink" : trend.direction === "down" ? "text-ink-4" : "text-ink-4";
+export function adaptTrend(t: ApiTrend): Trend {
+  return {
+    slug: t.slug, name: t.name, direction: t.direction,
+    recentCount: t.recentCount, spark: t.dailyCounts.map((d) => d.count),
+  };
+}
+
+export function TrendRow({ trend }: { trend: Trend | ApiTrend }) {
+  const tr = "dailyCounts" in trend ? adaptTrend(trend as ApiTrend) : (trend as Trend);
+  const trend2 = tr;
+  const dirLabel = { up: "上升", down: "回落", flat: "持平", new: "新出现" }[trend2.direction];
+  const dirColor = trend2.direction === "up" || trend2.direction === "new" ? "text-ok-ink" : "text-ink-4";
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_84px] items-center gap-2 py-3 border-b border-line-soft last:border-0 cursor-pointer group">
       <div className="min-w-0">
-        <div className="truncate text-[13px] font-medium text-ink group-hover:text-accent">{trend.name}</div>
-        <div className="text-[11px] text-ink-4 mt-0.5">近 7 日 <span className="num">{trend.recentCount}</span> 条 · <span className={dirColor}>{dirLabel}</span></div>
+        <div className="truncate text-[13px] font-medium text-ink group-hover:text-accent">{trend2.name}</div>
+        <div className="text-[11px] text-ink-4 mt-0.5">近 7 日 <span className="num">{trend2.recentCount}</span> 条 · <span className={dirColor}>{dirLabel}</span></div>
       </div>
-      <Spark values={trend.spark} />
+      <Spark values={trend2.spark} />
     </div>
   );
 }
