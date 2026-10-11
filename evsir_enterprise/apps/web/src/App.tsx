@@ -12,6 +12,7 @@ import DataService from "./pages/DataService";
 import Org from "./pages/Org";
 import Billing from "./pages/Billing";
 import PlanDetail from "./pages/PlanDetail";
+import EntityDetail from "./pages/EntityDetail";
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
           <Route path="org" element={<Org />} />
           <Route path="billing" element={<Billing />} />
           <Route path="plan/:id" element={<PlanDetail />} />
+          <Route path="graph/:id" element={<EntityDetail />} />
         </Route>
       </Routes>
     </BrowserRouter>

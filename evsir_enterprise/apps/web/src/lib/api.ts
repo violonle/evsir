@@ -134,6 +134,37 @@ export interface ApiThreadDetail {
   signals: ApiThreadSignal[];
 }
 
+export interface ApiGraphEntity {
+  id: string;
+  name: string;
+  type: string;
+  description: string | null;
+  aliases: string[];
+  mentionCount: number;
+  latestAt: string | null;
+}
+
+export interface ApiGraphRelation {
+  entity: { id: string; name: string; type: string };
+  sourceArticle: { id: string; title: string } | null;
+  evidenceCount: number;
+  latestAt: string;
+}
+
+export interface ApiGraphEvidence {
+  articleId: string;
+  title: string;
+  summary: string | null;
+  sourceName: string;
+  timelineAt: string;
+}
+
+export interface ApiEntityDetail {
+  entity: ApiGraphEntity;
+  relations: ApiGraphRelation[];
+  evidence: ApiGraphEvidence[];
+}
+
 export interface ApiCustomPlan {
   id: number;
   title: string;
@@ -157,6 +188,7 @@ export const api = {
   hot: () => get<ApiHotEntry[]>("/api/b2b/hot"),
   trends: () => get<ApiTrend[]>("/api/b2b/trends"),
   graph: () => get<ApiGraph>("/api/b2b/graph/network"),
+  entityDetail: (id: string) => get<ApiEntityDetail>(`/api/b2b/graph/entities/${id}`),
   threads: () => get<{ threads: ApiThread[] }>("/api/b2b/threads"),
   threadDetail: (slug: string) => get<ApiThreadDetail>(`/api/b2b/threads/${slug}`),
   experts: () => get<ApiExpert[]>("/api/b2b/experts"),

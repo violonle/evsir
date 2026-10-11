@@ -7,7 +7,7 @@ import { effectivePlan, planAtLeast } from "@evsir/backend/enterprise/tiers";
 import { loadTimeline } from "@evsir/backend/publication/timeline";
 import { loadHotStrip } from "@evsir/backend/events/hot-read";
 import { listTrends } from "@evsir/backend/intelligence/trends";
-import { loadGraphNetwork } from "@evsir/backend/intelligence/graph";
+import { listGraphEntities, loadEntityGraph, loadGraphNetwork } from "@evsir/backend/intelligence/graph";
 import { listThreads, loadThread } from "@evsir/backend/intelligence/threads";
 import { listReports, loadReport, type ReportKind } from "@evsir/backend/publication/reports";
 import { getReportWithMetrics } from "@evsir/backend/enterprise/financials";
@@ -107,6 +107,20 @@ export function registerB2b(app: FastifyInstance) {
       return sendProblem(req, reply, { status: 404, code: "not_found", detail: "脉络不存在" });
     }
     return detail;
+  }));
+
+  // ---- 图谱实体详情（premium+，对齐 C 端 /graph/:id）----
+  app.get("/api/b2b/graph/entities/:id", b2bHandler(async (req, reply) => {
+    const { plan } = await readerPlanOf(req);
+    if (!planAtLeast(plan, "premium")) {
+      return sendProblem(req, reply, { status: 402, code: "membership_required", detail: "图谱实体详情需要高级及以上会员" });
+    }
+    const { id } = req.params as { id: string };
+    const data = await loadEntityGraph(id);
+    if (!data) {
+      return sendProblem(req, reply, { status: 404, code: "not_found", detail: "实体不存在" });
+    }
+    return data;
   }));
 
   // ---- 报告：最新一期 + 导航 ----

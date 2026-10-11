@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import { api } from "../lib/api";
-import GraphView, { GraphLegend, TYPE_NAMES } from "../components/GraphView";
+import GraphView, { GraphLegend } from "../components/GraphView";
 import { B_CATEGORIES, THREADS, THREAD_GROUP_LABEL } from "../data/mock";
 
 /* 图谱 / 脉络：完整移植 C 端实现（d3 力导图 + 设定）
@@ -35,9 +36,9 @@ const LINKS = [
 const ENTITY_TYPES = ["all", "company", "product", "technology", "person", "event"] as const;
 
 function GraphPanel() {
+  const navigate = useNavigate();
   const [category, setCategory] = useState("all");
   const [type, setType] = useState<string>("all");
-  const [selected, setSelected] = useState<string | null>(null);
   const [nodes, setNodes] = useState(NODES);
   const [links, setLinks] = useState(LINKS);
   const [gated, setGated] = useState(false);
@@ -52,9 +53,11 @@ function GraphPanel() {
       }
     });
   }, []);
-  const sel = nodes.find((n) => n.id === selected);
   const graphData = useMemo(() => ({ nodes, links }), [nodes, links]);
-  const handleNodeClick = useCallback((n: { id: string }) => setSelected(n.id), []);
+  // 点击节点跳转实体详情页（对齐 C 端 /graph/:id）
+  const handleNodeClick = useCallback((n: { id: string }) => {
+    navigate(`/graph/${encodeURIComponent(n.id)}`);
+  }, [navigate]);
 
   return (
     <div className="pb-10">
@@ -69,7 +72,7 @@ function GraphPanel() {
       <GraphLegend activeType={type} onSelect={setType} />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-ink-4">
         <span>节点数：{nodes.length} <span className="mx-1.5 text-line-strong">|</span> 关系数：{links.length}</span>
-        <span>拖动节点调整位置 · 滚轮缩放 · 点击节点查看实体与证据</span>
+        <span>拖动节点调整位置 · 滚轮缩放 · 点击节点进入实体详情</span>
       </div>
       <div className="mt-4 overflow-hidden border border-line bg-bg-sunk">
         {gated && <p className="text-[11.5px] text-ink-4 mb-2">演示数据 · 登录高级会员后显示实时图谱</p>}
@@ -80,16 +83,6 @@ function GraphPanel() {
           height={620}
         />
       </div>
-      {sel && (
-        <div className="card p-5 mt-4 animate-fade-up">
-          <div className="flex items-center gap-2">
-            <span className="badge bg-bg-sunk text-ink-3">{TYPE_NAMES[sel.type]}</span>
-            <h3 className="font-bold text-[16px]">{sel.name}</h3>
-            <button onClick={() => setSelected(null)} className="ml-auto text-ink-4 hover:text-ink">✕</button>
-          </div>
-          <p className="text-[13px] text-ink-3 mt-2">该实体的关联情报与共同报道证据将在 API 对接后展示。</p>
-        </div>
-      )}
     </div>
   );
 }

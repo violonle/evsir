@@ -61,6 +61,7 @@ export default function MainLayout() {
   }, []);
 
   const planTitle = plans.find((p) => pathname === `/plan/${p.id}`)?.title;
+  const pageTitle = planTitle ?? TITLES[pathname] ?? (pathname.startsWith("/graph/") ? "实体详情" : "工作台");
   return (
     <div className="flex min-h-screen">
       <aside className="w-56 shrink-0 bg-surface border-r border-line flex flex-col fixed inset-y-0 z-20">
@@ -112,7 +113,7 @@ export default function MainLayout() {
       </aside>
       <div className="flex-1 ml-56 flex flex-col min-h-screen min-w-0">
         <header className="sticky top-0 z-10 bg-bg/90 backdrop-blur border-b border-line px-8 py-3.5 flex items-center justify-between">
-          <h1 className="editorial-headline text-[21px] text-ink">{planTitle ?? TITLES[pathname] ?? "工作台"}</h1>
+          <h1 className="editorial-headline text-[21px] text-ink">{pageTitle}</h1>
           <div className="flex items-center gap-3">
             <input
               placeholder="搜索情报、公司、专家…"
