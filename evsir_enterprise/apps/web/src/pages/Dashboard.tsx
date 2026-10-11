@@ -1,81 +1,72 @@
 import Chart from "../components/Chart";
-import { PageDesc, StatCard } from "../components/ui";
+import { HOT, TRENDS } from "../data/mock";
+import { HotStrip, TrendRow } from "../components/feed";
+
+/* 工作台：今日概览 · 企业视角的情报驾驶舱 */
+
+const STATS = [
+  { label: "今日精选情报", value: "128", delta: "+12%", up: true },
+  { label: "高价值 (85+)", value: "23", delta: "+8%", up: true },
+  { label: "观察清单更新", value: "18", delta: "+5", up: true },
+  { label: "趋势信号", value: "12", delta: "-3%", up: false },
+];
 
 export default function Dashboard() {
   return (
     <div>
-      <PageDesc>今日行业动态一览 · 数据更新于 10 分钟前</PageDesc>
+      <div className="editorial-headline text-[26px] text-ink">早上好，今日行业动态一览</div>
+      <p className="text-[13px] text-ink-4 mt-1 mb-6">数据更新于 10 分钟前 · 钻石版全量可见</p>
 
-      <div className="grid grid-cols-4 gap-5 mb-6">
-        <StatCard label="今日情报" value="128" delta="较昨日 +12%" />
-        <StatCard label="高评分情报 (85+)" value="23" delta="较昨日 +8%" />
-        <StatCard label="活跃实体" value="46" delta="较昨日 +5%" />
-        <StatCard label="趋势信号" value="12" delta="较昨日 -3%" up={false} />
-      </div>
-
-      <div className="grid grid-cols-2 gap-5 mb-6">
-        <div className="card p-5">
-          <div className="font-bold mb-1">近 7 日情报量趋势</div>
-          <div className="text-xs text-slate-400 mb-3">按 AI 评分分层</div>
-          <Chart
-            height={280}
-            option={{
-              tooltip: { trigger: "axis" },
-              legend: { data: ["85+ 高价值", "75-84", "75以下"] },
-              xAxis: { type: "category", data: ["10-05", "10-06", "10-07", "10-08", "10-09", "10-10", "10-11"] },
-              yAxis: { type: "value" },
-              series: [
-                { name: "85+ 高价值", type: "line", smooth: true, data: [18, 22, 19, 25, 23, 27, 23], itemStyle: { color: "#2563eb" } },
-                { name: "75-84", type: "line", smooth: true, data: [42, 45, 40, 48, 51, 49, 52], itemStyle: { color: "#94a3b8" } },
-                { name: "75以下", type: "line", smooth: true, data: [60, 58, 62, 55, 59, 61, 53], itemStyle: { color: "#e2e8f0" } },
-              ],
-            }}
-          />
-        </div>
-        <div className="card p-5">
-          <div className="font-bold mb-1">情报品类分布</div>
-          <div className="text-xs text-slate-400 mb-3">近 7 日占比</div>
-          <Chart
-            height={280}
-            option={{
-              tooltip: { trigger: "item" },
-              series: [
-                {
-                  type: "pie",
-                  radius: ["42%", "68%"],
-                  data: [
-                    { value: 32, name: "新车" },
-                    { value: 24, name: "供应链" },
-                    { value: 18, name: "政策" },
-                    { value: 14, name: "技术" },
-                    { value: 12, name: "市场" },
-                  ],
-                },
-              ],
-            }}
-          />
-        </div>
-      </div>
-
-      <div className="card p-5">
-        <div className="font-bold mb-4">今日高价值情报 Top 5</div>
-        <div className="space-y-3">
-          {[
-            ["欧盟拟对中国产电动车反补贴终裁税率微调，11月投票", "政策", 89],
-            ["比亚迪大汉EV上市，CLTC续航最高1008公里", "新车", 88],
-            ["宁德时代骁遥超级增混电池发布：纯电续航超400km", "技术", 87],
-            ["马斯克确认与台积电讨论Terafab芯片制造合作", "供应链", 86],
-            ["小鹏图灵AI芯片流片成功，单颗算力2250TOPS", "技术", 85],
-          ].map(([t, c, s]) => (
-            <div key={t as string} className="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
-              <div className="flex items-center gap-3">
-                <span className="badge bg-brand-50 text-brand-600">{c}</span>
-                <span className="text-sm font-medium">{t}</span>
-              </div>
-              <span className="font-bold text-brand-600">{s}分</span>
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+        {STATS.map((s) => (
+          <div key={s.label} className="card p-5">
+            <div className="text-[12.5px] text-ink-4">{s.label}</div>
+            <div className="num text-[30px] font-bold mt-1 text-ink">{s.value}</div>
+            <div className={`text-[11.5px] mt-1.5 font-medium ${s.up ? "text-ok-ink" : "text-ink-4"}`}>
+              {s.up ? "▲" : "▼"} {s.delta} <span className="text-ink-4 font-normal">较昨日</span>
             </div>
-          ))}
+          </div>
+        ))}
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_290px]">
+        <div className="min-w-0 space-y-6">
+          <HotStrip entries={HOT} />
+          <div className="card p-5">
+            <h3 className="section-title !text-[15px] mb-1">近 7 日情报量趋势</h3>
+            <p className="text-[11.5px] text-ink-4 mb-3">按 AI 评分分层</p>
+            <Chart
+              height={260}
+              option={{
+                tooltip: { trigger: "axis" },
+                legend: { data: ["85+ 高价值", "75-84", "75以下"], textStyle: { fontSize: 12 } },
+                xAxis: { type: "category", data: ["10-05", "10-06", "10-07", "10-08", "10-09", "10-10", "10-11"] },
+                yAxis: { type: "value" },
+                series: [
+                  { name: "85+ 高价值", type: "line", smooth: true, data: [18, 22, 19, 25, 23, 27, 23], itemStyle: { color: "#176b75" } },
+                  { name: "75-84", type: "line", smooth: true, data: [42, 45, 40, 48, 51, 49, 52], itemStyle: { color: "#657176" } },
+                  { name: "75以下", type: "line", smooth: true, data: [60, 58, 62, 55, 59, 61, 53], itemStyle: { color: "#d1d9d5" } },
+                ],
+              }}
+            />
+          </div>
         </div>
+        <aside className="space-y-7">
+          <section>
+            <h3 className="section-title !text-[15px] mb-1">趋势雷达</h3>
+            <div>{TRENDS.slice(0, 4).map((t) => <TrendRow key={t.slug} trend={t} />)}</div>
+          </section>
+          <section className="card p-5">
+            <h3 className="section-title !text-[15px] mb-3">快捷入口</h3>
+            <div className="grid grid-cols-2 gap-2">
+              {[["情报中心", "/intel"], ["报告中心", "/reports"], ["财报中心", "/financials"], ["数据服务", "/data"]].map(([label, to]) => (
+                <a key={to} href={to} className="well rounded-[10px] px-3 py-2.5 text-[13px] text-ink-2 hover:text-accent-ink text-center">
+                  {label}
+                </a>
+              ))}
+            </div>
+          </section>
+        </aside>
       </div>
     </div>
   );

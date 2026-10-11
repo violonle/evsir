@@ -1,34 +1,34 @@
 import { NavLink, Outlet, useLocation } from "react-router";
 
-interface MenuItem { to: string; label: string; icon: string; end?: boolean }
+interface MenuItem { to: string; label: string; end?: boolean }
 const MENUS: { group: string; items: MenuItem[] }[] = [
   {
     group: "总览",
-    items: [{ to: "/", label: "工作台", icon: "◈", end: true }],
+    items: [{ to: "/", label: "工作台", end: true }],
   },
   {
     group: "情报",
     items: [
-      { to: "/intel", label: "情报中心", icon: "◉" },
-      { to: "/weekly", label: "周报", icon: "▤" },
-      { to: "/graph", label: "图谱 / 脉络", icon: "⬡" },
-      { to: "/trends", label: "趋势分析", icon: "📈" },
+      { to: "/intel", label: "情报中心" },
+      { to: "/reports", label: "报告中心" },
+      { to: "/graph", label: "图谱 / 脉络" },
+      { to: "/trends", label: "趋势 / 信号" },
     ],
   },
   {
     group: "研究",
     items: [
-      { to: "/financials", label: "财报分析", icon: "💹" },
-      { to: "/experts", label: "专家解读", icon: "🎙" },
-      { to: "/analyst", label: "AI 分析师", icon: "✦" },
+      { to: "/financials", label: "财报中心" },
+      { to: "/experts", label: "专家解读" },
+      { to: "/analyst", label: "AI 分析师" },
     ],
   },
   {
     group: "企业",
     items: [
-      { to: "/data", label: "数据服务", icon: "🔌" },
-      { to: "/org", label: "组织管理", icon: "🏢" },
-      { to: "/billing", label: "账单订阅", icon: "🧾" },
+      { to: "/data", label: "数据服务" },
+      { to: "/org", label: "组织管理" },
+      { to: "/billing", label: "账单订阅" },
     ],
   },
 ];
@@ -36,10 +36,10 @@ const MENUS: { group: string; items: MenuItem[] }[] = [
 const TITLES: Record<string, string> = {
   "/": "工作台",
   "/intel": "情报中心",
-  "/weekly": "周报",
+  "/reports": "报告中心",
   "/graph": "图谱 / 脉络",
-  "/trends": "趋势分析",
-  "/financials": "财报分析",
+  "/trends": "趋势 / 信号",
+  "/financials": "财报中心",
   "/experts": "专家解读",
   "/analyst": "AI 分析师",
   "/data": "数据服务",
@@ -51,21 +51,20 @@ export default function MainLayout() {
   const { pathname } = useLocation();
   return (
     <div className="flex min-h-screen">
-      <aside className="w-60 shrink-0 bg-ink-900 text-white flex flex-col fixed inset-y-0">
-        <div className="px-5 py-5 border-b border-white/10">
-          <div className="text-lg font-bold tracking-wide">
-            EVSir <span className="text-brand-500">Enterprise</span>
+      <aside className="w-56 shrink-0 bg-surface border-r border-line flex flex-col fixed inset-y-0 z-20">
+        <div className="px-5 pt-6 pb-4">
+          <div className="editorial-headline text-[22px] text-ink">
+            EVSir <span className="text-accent">Enterprise</span>
           </div>
-          <div className="text-xs text-slate-400 mt-1">企业情报平台 · 钻石版</div>
+          <div className="text-[11px] text-ink-4 mt-1 tracking-wide">企业情报平台</div>
         </div>
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        <nav className="flex-1 overflow-y-auto px-3 pb-4 space-y-5">
           {MENUS.map((g) => (
             <div key={g.group}>
-              <div className="px-3 mb-2 text-[11px] uppercase tracking-widest text-slate-500">{g.group}</div>
-              <div className="space-y-1">
+              <div className="px-3 mb-1.5 text-[10.5px] uppercase tracking-[0.12em] text-ink-4">{g.group}</div>
+              <div className="space-y-0.5">
                 {g.items.map((it) => (
-                  <NavLink key={it.to} to={it.to} end={it.end} className="navlink">
-                    <span className="w-5 text-center">{it.icon}</span>
+                  <NavLink key={it.to} to={it.to} end={it.end} className="sidenav-link">
                     {it.label}
                   </NavLink>
                 ))}
@@ -73,34 +72,36 @@ export default function MainLayout() {
             </div>
           ))}
         </nav>
-        <div className="p-4 border-t border-white/10">
+        <div className="p-4 border-t border-line-soft">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center text-[15px] font-semibold">
               演
             </div>
-            <div className="text-sm">
-              <div className="font-medium">演示企业</div>
-              <div className="text-xs text-slate-400">5 席位 · 钻石</div>
+            <div>
+              <div className="text-[13px] font-medium text-ink">演示企业</div>
+              <div className="text-[11px] text-ink-4">钻石版 · 5 席位</div>
             </div>
           </div>
         </div>
       </aside>
-      <div className="flex-1 ml-60 flex flex-col min-h-screen">
-        <header className="sticky top-0 z-10 bg-white/85 backdrop-blur border-b border-slate-200 px-8 py-4 flex items-center justify-between">
-          <h1 className="text-xl font-bold">{TITLES[pathname] ?? "工作台"}</h1>
+      <div className="flex-1 ml-56 flex flex-col min-h-screen min-w-0">
+        <header className="sticky top-0 z-10 bg-bg/90 backdrop-blur border-b border-line px-8 py-3.5 flex items-center justify-between">
+          <h1 className="editorial-headline text-[21px] text-ink">{TITLES[pathname] ?? "工作台"}</h1>
           <div className="flex items-center gap-3">
             <input
               placeholder="搜索情报、公司、专家…"
-              className="w-64 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm outline-none focus:border-brand-500"
+              className="field !w-64 !rounded-full !bg-surface"
             />
-            <button className="rounded-full bg-ink-900 text-white text-sm px-4 py-2 hover:bg-ink-700">
-              + 新建解读
-            </button>
+            <span className="badge bg-accent-soft text-accent-ink">钻石</span>
           </div>
         </header>
-        <main className="flex-1 p-8 max-w-[1400px] w-full mx-auto">
+        <main className="flex-1 px-8 py-6 max-w-[1240px] w-full mx-auto">
           <Outlet />
         </main>
+        <footer className="px-8 py-5 border-t border-line-soft text-[11.5px] text-ink-4 flex justify-between max-w-[1240px] w-full mx-auto">
+          <span>EVSir Enterprise · 企业情报平台</span>
+          <span>数据更新于 10 分钟前</span>
+        </footer>
       </div>
     </div>
   );

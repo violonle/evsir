@@ -1,45 +1,101 @@
-import { PageDesc, TierBadge } from "../components/ui";
-
-const ITEMS = [
-  { title: "欧盟拟对中国产电动车反补贴终裁税率微调，11月投票", source: "路透", cat: "政策", score: 89, tier: "diamond", reason: "出海欧洲最大政策变量落地前夜，直接决定2027年各品牌欧洲价格带。" },
-  { title: "比亚迪大汉EV上市，CLTC续航最高1008公里", source: "CarNewsChina", cat: "新车", score: 88, tier: "premium", reason: "旗舰轿车换代定义20-30万纯电轿车竞争基准。" },
-  { title: "宁德时代骁遥超级增混电池发布：纯电续航超400km", source: "IT之家", cat: "技术", score: 87, tier: "diamond", reason: "增程/插混电池代际跃升，抬高混动车型纯电续航基线。" },
-  { title: "南亚科再上调DRAM合约价，涨幅最高20%", source: "IT之家", cat: "供应链", score: 81, tier: "premium", reason: "存储涨价传导至座舱芯片与智驾域控BOM成本。" },
-  { title: "小鹏图灵AI芯片流片成功，单颗算力2250TOPS", source: "量子位", cat: "技术", score: 85, tier: "free", reason: "新势力自研大算力芯片进入量产前夜。" },
-];
+import { useState } from "react";
+import { CATEGORIES, CHANNELS, FEED, HOT, TRENDS, WATCHLIST, WATCH_TYPE_LABEL } from "../data/mock";
+import { FeedCard, HotStrip, TrendRow } from "../components/feed";
 
 export default function Intel() {
+  const [cat, setCat] = useState<string | null>(null);
+  const [channel, setChannel] = useState("all");
+  const [watch, setWatch] = useState(WATCHLIST);
+  const [newWatch, setNewWatch] = useState("");
+
+  const items = FEED.filter(
+    (it) => (!cat || it.category === cat) && (channel === "all" || it.channel === channel)
+  );
+
+  const addWatch = () => {
+    const name = newWatch.trim();
+    if (!name) return;
+    setWatch([...watch, { id: `w${Date.now()}`, name, type: "keyword" as const, updates: 0 }]);
+    setNewWatch("");
+  };
+
   return (
     <div>
-      <PageDesc>AI 实时评分情报流 · 钻石版可见全部 128 条</PageDesc>
-      <div className="flex gap-3 mb-6">
-        {["全部", "新车", "供应链", "政策", "技术", "市场"].map((c, i) => (
-          <button
-            key={c}
-            className={`px-4 py-1.5 rounded-full text-sm ${i === 0 ? "bg-ink-900 text-white" : "bg-white border border-slate-200 hover:border-brand-500"}`}
-          >
-            {c}
+      <div className="editorial-headline text-[26px] text-ink mb-4">精选</div>
+
+      {/* 渠道 + 分类：与 C 端一致 */}
+      <div className="flex items-center gap-2 mb-3">
+        {CHANNELS.map((c) => (
+          <button key={c.key} onClick={() => setChannel(c.key)}
+            className={`text-[13px] px-1 py-1 ${channel === c.key ? "font-bold text-ink border-b-2 border-accent" : "text-ink-4 hover:text-ink"}`}>
+            {c.label}
           </button>
         ))}
       </div>
-      <div className="space-y-4">
-        {ITEMS.map((it) => (
-          <article key={it.title} className="card p-5">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <div className="text-xs text-slate-400 flex items-center gap-2">
-                  {it.source} · {it.cat} <TierBadge tier={it.tier} />
-                </div>
-                <h3 className="font-bold mt-1">{it.title}</h3>
-                <p className="text-sm text-slate-500 mt-2">
-                  <span className="text-brand-600 font-medium">推荐理由：</span>
-                  {it.reason}
-                </p>
-              </div>
-              <div className="text-2xl font-bold text-brand-600 shrink-0">{it.score}</div>
-            </div>
-          </article>
+      <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
+        <button onClick={() => setCat(null)} className={`cat-tab ${cat === null ? "active" : ""}`}>全部</button>
+        {CATEGORIES.map((c) => (
+          <button key={c.key} onClick={() => setCat(c.key)} className={`cat-tab ${cat === c.key ? "active" : ""}`}>
+            {c.label}
+          </button>
         ))}
+      </div>
+
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_290px]">
+        <div className="min-w-0">
+          {!cat && channel === "all" && <HotStrip entries={HOT} />}
+          <div className="space-y-4">
+            {items.map((it) => <FeedCard key={it.id} item={it} />)}
+          </div>
+          {items.length === 0 && (
+            <div className="card p-10 text-center text-[13px] text-ink-4">该分类暂无情报</div>
+          )}
+        </div>
+
+        {/* 右 rail：趋势雷达 + 观察清单，与 C 端一致 */}
+        <aside className="hidden xl:block space-y-7">
+          <section>
+            <div className="flex items-center justify-between mb-1">
+              <h3 className="section-title !text-[15px]">趋势雷达</h3>
+              <span className="text-[12px] text-ink-4 hover:text-accent cursor-pointer">更多 →</span>
+            </div>
+            <div>{TRENDS.slice(0, 4).map((t) => <TrendRow key={t.slug} trend={t} />)}</div>
+          </section>
+
+          <section>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="section-title !text-[15px]">观察清单</h3>
+              <span className="text-[12px] text-ink-4 hover:text-accent cursor-pointer">管理 →</span>
+            </div>
+            <div className="card !rounded-[10px] p-3">
+              <ul className="divide-y divide-[var(--line-soft)]">
+                {watch.map((w) => (
+                  <li key={w.id} className="flex items-center gap-2 py-2 text-[13px]">
+                    <span className="badge bg-bg-sunk text-ink-3">{WATCH_TYPE_LABEL[w.type]}</span>
+                    <span className="font-medium text-ink truncate">{w.name}</span>
+                    {w.updates > 0 && <span className="ml-auto badge bg-hot-soft text-hot num">+{w.updates}</span>}
+                    <button
+                      onClick={() => setWatch(watch.filter((x) => x.id !== w.id))}
+                      className="text-ink-4 hover:text-hot text-[14px] ml-1"
+                      title="移除"
+                    >×</button>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex gap-2 mt-2">
+                <input
+                  value={newWatch}
+                  onChange={(e) => setNewWatch(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && addWatch()}
+                  placeholder="添加公司 / 关键词…"
+                  className="field !py-1.5 !text-[12.5px]"
+                />
+                <button onClick={addWatch} className="btn-primary !py-1.5 !px-3 !text-[12.5px] shrink-0">添加</button>
+              </div>
+            </div>
+            <p className="text-[11px] text-ink-4 mt-2">与 C 端主站观察清单同步，新增动态实时提醒</p>
+          </section>
+        </aside>
       </div>
     </div>
   );

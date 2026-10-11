@@ -2,7 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import MainLayout from "./layouts/MainLayout";
 import Dashboard from "./pages/Dashboard";
 import Intel from "./pages/Intel";
-import Weekly from "./pages/Weekly";
+import Reports from "./pages/Reports";
 import Graph from "./pages/Graph";
 import Trends from "./pages/Trends";
 import Financials from "./pages/Financials";
@@ -19,7 +19,7 @@ export default function App() {
         <Route element={<MainLayout />}>
           <Route index element={<Dashboard />} />
           <Route path="intel" element={<Intel />} />
-          <Route path="weekly" element={<Weekly />} />
+          <Route path="reports" element={<Reports />} />
           <Route path="graph" element={<Graph />} />
           <Route path="trends" element={<Trends />} />
           <Route path="financials" element={<Financials />} />
