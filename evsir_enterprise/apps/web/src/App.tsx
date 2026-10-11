@@ -6,7 +6,7 @@ import Reports from "./pages/Reports";
 import Graph from "./pages/Graph";
 import Trends from "./pages/Trends";
 import Financials from "./pages/Financials";
-import Experts from "./pages/Experts";
+import ExpertColumn from "./pages/ExpertColumn";
 import Analyst from "./pages/Analyst";
 import DataService from "./pages/DataService";
 import Org from "./pages/Org";
@@ -23,7 +23,7 @@ export default function App() {
           <Route path="graph" element={<Graph />} />
           <Route path="trends" element={<Trends />} />
           <Route path="financials" element={<Financials />} />
-          <Route path="experts" element={<Experts />} />
+          <Route path="column" element={<ExpertColumn />} />
           <Route path="analyst" element={<Analyst />} />
           <Route path="data" element={<DataService />} />
           <Route path="org" element={<Org />} />

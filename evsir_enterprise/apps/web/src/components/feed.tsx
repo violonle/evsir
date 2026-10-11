@@ -1,11 +1,11 @@
 import { useState } from "react";
 import type { FeedItem, HotEntry, Trend } from "../data/mock";
-import { CATEGORIES } from "../data/mock";
+import { B_CATEGORIES } from "../data/mock";
 
 /** C 端 FeedItem 风格的情报卡片 */
 export function FeedCard({ item }: { item: FeedItem }) {
   const [starred, setStarred] = useState(false);
-  const cat = CATEGORIES.find((c) => c.key === item.category)?.label;
+  const cat = B_CATEGORIES.find((c) => c.key === item.category)?.label;
   return (
     <article className="card card-hover px-5 pt-4 pb-4 animate-fade-up">
       <header className="flex items-center gap-2 text-[12.5px] text-ink-4">

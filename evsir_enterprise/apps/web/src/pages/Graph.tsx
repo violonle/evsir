@@ -1,90 +1,142 @@
 import { useState } from "react";
-import Chart from "../components/Chart";
+import GraphView, { GraphLegend, TYPE_NAMES } from "../components/GraphView";
+import { B_CATEGORIES, THREADS, THREAD_GROUP_LABEL } from "../data/mock";
 
-/* 图谱 / 脉络：与 C 端主站一致的实体关联网络 + 事件脉络 */
+/* 图谱 / 脉络：完整移植 C 端实现（d3 力导图 + 设定）
+   脉络节点带跳转链接，跳到源新闻 */
 
 const NODES = [
-  { name: "比亚迪", category: 0, value: 40 },
-  { name: "大汉EV", category: 1, value: 22 },
-  { name: "刀片电池", category: 2, value: 26 },
-  { name: "弗迪电池", category: 0, value: 18 },
-  { name: "宁德时代", category: 0, value: 34 },
-  { name: "骁遥电池", category: 2, value: 20 },
-  { name: "欧盟反补贴", category: 3, value: 24 },
-  { name: "特斯拉", category: 0, value: 30 },
-  { name: "小鹏", category: 0, value: 20 },
-  { name: "图灵芯片", category: 2, value: 16 },
+  { id: "byd", name: "比亚迪", type: "company" },
+  { id: "han-ev", name: "大汉EV", type: "product" },
+  { id: "blade2", name: "第二代刀片电池", type: "technology" },
+  { id: "findreams", name: "弗迪电池", type: "company" },
+  { id: "catl", name: "宁德时代", type: "company" },
+  { id: "xiaoyao", name: "骁遥电池", type: "technology" },
+  { id: "eu-case", name: "欧盟反补贴调查", type: "event" },
+  { id: "tesla", name: "特斯拉", type: "company" },
+  { id: "xp", name: "小鹏", type: "company" },
+  { id: "turing", name: "图灵AI芯片", type: "technology" },
+  { id: "musk", name: "马斯克", type: "person" },
 ];
 const LINKS = [
-  { source: "比亚迪", target: "大汉EV" }, { source: "比亚迪", target: "刀片电池" },
-  { source: "比亚迪", target: "弗迪电池" }, { source: "宁德时代", target: "骁遥电池" },
-  { source: "欧盟反补贴", target: "比亚迪" }, { source: "欧盟反补贴", target: "特斯拉" },
-  { source: "小鹏", target: "图灵芯片" }, { source: "大汉EV", target: "刀片电池" },
-  { source: "比亚迪", target: "宁德时代" },
+  { source: "byd", target: "han-ev", confidence: 0.95 },
+  { source: "byd", target: "blade2", confidence: 0.9 },
+  { source: "byd", target: "findreams", confidence: 0.85 },
+  { source: "catl", target: "xiaoyao", confidence: 0.95 },
+  { source: "eu-case", target: "byd", confidence: 0.8 },
+  { source: "eu-case", target: "tesla", confidence: 0.7 },
+  { source: "xp", target: "turing", confidence: 0.9 },
+  { source: "han-ev", target: "blade2", confidence: 0.85 },
+  { source: "byd", target: "catl", confidence: 0.6 },
+  { source: "musk", target: "tesla", confidence: 0.95 },
 ];
 
-const THREADS = [
-  { title: "欧盟对华电动车反补贴调查", steps: ["2024-10 初裁加征关税", "2025-07 终裁投票推迟", "2026-10 终裁税率微调", "2026-11 终裁投票"], count: 48 },
-  { title: "比亚迪大汉系列换代", steps: ["2026-06 谍照曝光", "2026-09 工信部申报", "2026-10-11 正式上市"], count: 21 },
-  { title: "固态电池量产竞赛", steps: ["2026-03 丰田公布时间表", "2026-08 宁德凝聚态装车", "2026-10 骁遥电池发布"], count: 35 },
-];
+const ENTITY_TYPES = ["all", "company", "product", "technology", "person", "event"] as const;
+
+function GraphPanel() {
+  const [category, setCategory] = useState("all");
+  const [type, setType] = useState<string>("all");
+  const [selected, setSelected] = useState<string | null>(null);
+  const sel = NODES.find((n) => n.id === selected);
+
+  return (
+    <div className="pb-10">
+      <div className="flex gap-2 overflow-x-auto pb-1 mt-1">
+        {[{ key: "all", label: "全部" }, ...B_CATEGORIES].map((c) => (
+          <button key={c.key} onClick={() => setCategory(c.key)}
+            className={`shrink-0 border px-3 py-1.5 text-[12px] font-medium transition rounded-full ${category === c.key ? "border-accent bg-accent-soft text-ink" : "border-line bg-surface text-ink-3 hover:border-line-strong hover:text-ink"}`}>
+            {c.label}
+          </button>
+        ))}
+      </div>
+      <GraphLegend activeType={type} onSelect={setType} />
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-ink-4">
+        <span>节点数：{NODES.length} <span className="mx-1.5 text-line-strong">|</span> 关系数：{LINKS.length}</span>
+        <span>拖动节点调整位置 · 滚轮缩放 · 点击节点查看实体与证据</span>
+      </div>
+      <div className="mt-4 overflow-hidden border border-line bg-bg-sunk">
+        <GraphView
+          data={{ nodes: NODES, links: LINKS }}
+          activeType={type}
+          onNodeClick={(n) => setSelected(n.id)}
+          height={620}
+        />
+      </div>
+      {sel && (
+        <div className="card p-5 mt-4 animate-fade-up">
+          <div className="flex items-center gap-2">
+            <span className="badge bg-bg-sunk text-ink-3">{TYPE_NAMES[sel.type]}</span>
+            <h3 className="font-bold text-[16px]">{sel.name}</h3>
+            <button onClick={() => setSelected(null)} className="ml-auto text-ink-4 hover:text-ink">✕</button>
+          </div>
+          <p className="text-[13px] text-ink-3 mt-2">该实体的关联情报与共同报道证据将在 API 对接后展示。</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ThreadsPanel() {
+  const [open, setOpen] = useState<string | null>(THREADS[0].slug);
+  return (
+    <div className="pb-10">
+      <p className="text-[12.5px] text-ink-4 mb-4">围绕企业、产品与技术，按时间追踪已发布精选信号 · 每个节点均可跳转源新闻</p>
+      <div className="divide-y divide-line border-y border-line">
+        {THREADS.map((th) => {
+          const isOpen = open === th.slug;
+          return (
+            <div key={th.slug} className="py-5">
+              <button onClick={() => setOpen(isOpen ? null : th.slug)} className="w-full text-left group">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-[17px] font-semibold text-ink group-hover:text-accent">{th.name}</h2>
+                      <span className="border border-line px-1.5 py-0.5 text-[10px] text-ink-4">{THREAD_GROUP_LABEL[th.group]}</span>
+                    </div>
+                    <p className="mt-1 text-[12px] text-ink-3">{th.description}</p>
+                  </div>
+                  <span className="shrink-0 bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent">{th.itemCount} 篇</span>
+                </div>
+              </button>
+              {isOpen && (
+                <ol className="mt-4 animate-fade-up">
+                  {th.nodes.map((n, i) => (
+                    <li key={n.title} className="relative grid grid-cols-[78px_16px_minmax(0,1fr)] gap-x-2 border-b border-line-soft py-4 last:border-b-0">
+                      <time className="num pt-0.5 text-[11px] text-ink-4">{n.date.slice(5)}</time>
+                      <span aria-hidden="true" className="relative flex justify-center">
+                        <span className="absolute bottom-[-17px] top-2 w-px bg-line-strong" />
+                        <span className={`relative mt-1 size-2 ${i === 0 ? "bg-accent" : "bg-line-strong"}`} />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[10.5px] text-ink-4">{n.source}</div>
+                        {/* 节点跳转到源新闻 */}
+                        <a href={n.sourceUrl} target="_blank" rel="noopener noreferrer"
+                          className="mt-1 block text-[14px] font-semibold text-ink hover:text-accent">
+                          {n.title} <span className="text-[11px] font-normal text-ink-4">↗ 源新闻</span>
+                        </a>
+                        <p className="mt-1 text-[12.5px] text-ink-3">{n.summary}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export default function Graph() {
   const [tab, setTab] = useState<"graph" | "threads">("graph");
   return (
     <div>
-      <p className="text-[13px] text-ink-4 mb-5">实体关联网络与事件发展脉络 · 后端实体图谱 API 驱动</p>
-      <div className="flex gap-2 mb-6">
+      <div className="flex gap-2 mb-5">
         <button onClick={() => setTab("graph")} className={`cat-tab ${tab === "graph" ? "active" : ""}`}>实体图谱</button>
         <button onClick={() => setTab("threads")} className={`cat-tab ${tab === "threads" ? "active" : ""}`}>新闻脉络</button>
       </div>
-
-      {tab === "graph" ? (
-        <div className="card p-5">
-          <Chart
-            height={480}
-            option={{
-              tooltip: {},
-              legend: { data: ["公司", "产品", "技术", "事件"], bottom: 0, textStyle: { fontSize: 12 } },
-              series: [{
-                type: "graph", layout: "force",
-                categories: [{ name: "公司" }, { name: "产品" }, { name: "技术" }, { name: "事件" }],
-                data: NODES.map((n) => ({ ...n, symbolSize: n.value })),
-                links: LINKS,
-                roam: true,
-                label: { show: true, fontSize: 12 },
-                force: { repulsion: 220, edgeLength: 120 },
-                lineStyle: { color: "#d1d9d5" },
-                itemStyle: { color: "#176b75" },
-                emphasis: { focus: "adjacency" },
-              }],
-            }}
-          />
-          <p className="text-[11.5px] text-ink-4 mt-2">可拖拽 / 缩放 · 点击节点下钻关联情报</p>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {THREADS.map((th) => (
-            <div key={th.title} className="card card-hover p-5 cursor-pointer">
-              <div className="flex items-center justify-between">
-                <h3 className="font-bold text-[15px]">{th.title}</h3>
-                <span className="badge bg-bg-sunk text-ink-3 num">{th.count} 条相关</span>
-              </div>
-              <div className="mt-4 flex items-center">
-                {th.steps.map((s, i) => (
-                  <div key={s} className="flex items-center flex-1 last:flex-none">
-                    <div className="flex flex-col items-center text-center">
-                      <span className="w-2.5 h-2.5 rounded-full bg-accent" />
-                      <span className="text-[11.5px] text-ink-3 mt-1.5 whitespace-nowrap">{s}</span>
-                    </div>
-                    {i < th.steps.length - 1 && <div className="flex-1 h-px bg-line-strong mx-2 mb-6" />}
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      {tab === "graph" ? <GraphPanel /> : <ThreadsPanel />}
     </div>
   );
 }

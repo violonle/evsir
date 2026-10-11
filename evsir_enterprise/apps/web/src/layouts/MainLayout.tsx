@@ -19,7 +19,7 @@ const MENUS: { group: string; items: MenuItem[] }[] = [
     group: "研究",
     items: [
       { to: "/financials", label: "财报中心" },
-      { to: "/experts", label: "专家解读" },
+      { to: "/column", label: "专家专栏" },
       { to: "/analyst", label: "AI 分析师" },
     ],
   },
@@ -40,7 +40,7 @@ const TITLES: Record<string, string> = {
   "/graph": "图谱 / 脉络",
   "/trends": "趋势 / 信号",
   "/financials": "财报中心",
-  "/experts": "专家解读",
+  "/column": "专家专栏",
   "/analyst": "AI 分析师",
   "/data": "数据服务",
   "/org": "组织管理",

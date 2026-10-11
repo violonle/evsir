@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CATEGORIES, CHANNELS, FEED, HOT, TRENDS, WATCHLIST, WATCH_TYPE_LABEL } from "../data/mock";
+import { B_CATEGORIES, CHANNELS, FEED, HOT, TRENDS, WATCHLIST, WATCH_TYPE_LABEL } from "../data/mock";
 import { FeedCard, HotStrip, TrendRow } from "../components/feed";
 
 export default function Intel() {
@@ -34,7 +34,7 @@ export default function Intel() {
       </div>
       <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
         <button onClick={() => setCat(null)} className={`cat-tab ${cat === null ? "active" : ""}`}>全部</button>
-        {CATEGORIES.map((c) => (
+        {B_CATEGORIES.map((c) => (
           <button key={c.key} onClick={() => setCat(c.key)} className={`cat-tab ${cat === c.key ? "active" : ""}`}>
             {c.label}
           </button>
