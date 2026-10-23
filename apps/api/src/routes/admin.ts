@@ -6,7 +6,7 @@ import { FEATURES } from "@evsir/industry/features";
 import { actorOf } from "@evsir/backend/admin/auth";
 
 import { importSelectBenchRun, listSelectBenchRuns, selectBenchRun } from "@evsir/backend/admin/selectbench";
-import { modelsOverview, switchModel } from "@evsir/backend/admin/models";
+import { modelsOverview, switchModel, batchAssignModelCapabilities } from "@evsir/backend/admin/models";
 import { createCatalogModel, createModelProvider, deleteCatalogModel, deleteModelProvider, modelCatalogOverview, updateCatalogModel, updateModelProvider } from "@evsir/backend/admin/model-catalog";
 
 import { contentChain, detachFromFact, listContent, mergeStories, overrideFields, rerun, setManualFeatured, setManualHeadline, setSeoIndexed, setVisibility } from "@evsir/backend/admin/content";
@@ -190,6 +190,10 @@ export function registerAdmin(app: FastifyInstance) {
   app.post("/api/admin/model-catalog/models", adminHandler(async (req, _reply, admin) => createCatalogModel(body(req), actorOf(admin))));
   app.patch("/api/admin/model-catalog/models/:id", adminHandler(async (req, reply, admin) => orNotFound(req, reply, await updateCatalogModel(param(req, "id"), body(req), actorOf(admin)))));
   app.delete("/api/admin/model-catalog/models/:id", adminHandler(async (req, reply, admin) => orNotFound(req, reply, await deleteCatalogModel(param(req, "id"), String(body<{ reason?: string }>(req).reason ?? ""), actorOf(admin)))));
+  app.post("/api/admin/models/batch-assign", adminHandler(async (req, _reply, admin) => {
+    const b = body<{ model: string; capabilities: string[]; reason: string }>(req);
+    return batchAssignModelCapabilities(String(b.model ?? ""), Array.isArray(b.capabilities) ? b.capabilities : [], String(b.reason ?? ""), actorOf(admin));
+  }));
   app.post("/api/admin/models/:capability", adminHandler(async (req, _reply, admin) => {
     const b = body<{ model: string | null; reason: string }>(req);
     return switchModel(param(req, "capability"), b.model ?? null, String(b.reason ?? ""), actorOf(admin));

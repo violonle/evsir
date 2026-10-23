@@ -54,3 +54,13 @@ export const IconGauge = (p: P) => (<Svg {...p}><path d="M4.1 17.5a9 9 0 1115.8 
 export const IconPhone = (p: P) => (<Svg {...p}><rect x="6" y="2.5" width="12" height="19" rx="2" /><path d="M10.5 18.5h3" /></Svg>);
 export const IconBrain = (p: P) => (<Svg {...p}><path d="M12 5.3a3.3 3.3 0 00-6.3 1.3 3.6 3.6 0 00-1 6.5 3.4 3.4 0 003 5.7 3.3 3.3 0 004.3 1.7zM12 5.3a3.3 3.3 0 016.3 1.3 3.6 3.6 0 011 6.5 3.4 3.4 0 01-3 5.7 3.3 3.3 0 01-4.3 1.7z" /><path d="M8.2 8.2c1.5 0 2.3 1 2.3 2.3M7.5 15c1.4 0 2.6.8 3 2M15.8 8.2c-1.5 0-2.3 1-2.3 2.3M16.5 15c-1.4 0-2.6.8-3 2M12 5.3v15.2" /></Svg>);
 export const IconSparkles = (p: P) => (<Svg {...p}><path d="M12 3l1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7zM5 2l.5 1.5L7 4l-1.5.5L5 6l-.5-1.5L3 4l1.5-.5z" /></Svg>);
+export const IconPanelLeft = (p: P) => (<Svg {...p}><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18" /></Svg>);
+export const IconPanelLeftClose = (p: P) => (<Svg {...p}><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M14 9l-3 3 3 3" /></Svg>);
+export const IconPanelLeftOpen = (p: P) => (<Svg {...p}><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M13 15l3-3-3-3" /></Svg>);
+export const IconCommand = (p: P) => (<Svg {...p}><path d="M18 3a3 3 0 00-3 3v12a3 3 0 003 3 3 3 0 003-3 3 3 0 00-3-3H6a3 3 0 00-3 3 3 3 0 003 3 3 3 0 003-3V6a3 3 0 00-3-3 3 3 0 00-3 3 3 3 0 003 3h12a3 3 0 003-3 3 3 0 00-3-3z" /></Svg>);
+export const IconBell = (p: P) => (<Svg {...p}><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" /></Svg>);
+export const IconSliders = (p: P) => (<Svg {...p}><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" /></Svg>);
+export const IconShield = (p: P) => (<Svg {...p}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></Svg>);
+export const IconActivity = (p: P) => (<Svg {...p}><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" /></Svg>);
+export const IconChevronLeft = (p: P) => (<Svg {...p}><path d="M15 18l-6-6 6-6" /></Svg>);
+

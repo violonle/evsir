@@ -55,17 +55,37 @@ function decodeResponseBody(bytes: ArrayBuffer): string {
 
 function extractJson(text: string): unknown {
   let t = text.trim();
-  const fence = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(t);
+  const fence = /```(?:json)?\s*([\s\S]*?)\s*```/i.exec(t);
   if (fence) t = fence[1]!;
   const start = t.indexOf("{");
   const end = t.lastIndexOf("}");
   if (start === -1 || end === -1) throw new ModelOutputError("No JSON object in model output");
   const body = t.slice(start, end + 1);
-  try {
-    return JSON.parse(body);
-  } catch {
-    return JSON.parse(escapeControlCharsInStrings(body));
+
+  // 1. Direct parse & control chars escaping
+  try { return JSON.parse(body); } catch {}
+  try { return JSON.parse(escapeControlCharsInStrings(body)); } catch {}
+
+  // 2. Fix invalid backslash escapes
+  const unescaped = body.replace(/\\([^"\\\/bfnrtu])/g, "$1");
+  try { return JSON.parse(unescaped); } catch {}
+  try { return JSON.parse(escapeControlCharsInStrings(unescaped)); } catch {}
+
+  // 3. Search backwards for any valid JSON substring
+  let rBrace = t.lastIndexOf("}");
+  while (rBrace !== -1) {
+    let lBrace = t.lastIndexOf("{", rBrace);
+    while (lBrace !== -1) {
+      const sub = t.slice(lBrace, rBrace + 1);
+      try { return JSON.parse(sub); } catch {}
+      try { return JSON.parse(escapeControlCharsInStrings(sub)); } catch {}
+      try { return JSON.parse(sub.replace(/\\([^"\\\/bfnrtu])/g, "$1")); } catch {}
+      lBrace = t.lastIndexOf("{", lBrace - 1);
+    }
+    rBrace = t.lastIndexOf("}", rBrace - 1);
   }
+
+  return JSON.parse(escapeControlCharsInStrings(body));
 }
 
 /** Models sometimes emit raw newlines or tabs inside JSON strings (multi-line posts); escape only those. */
@@ -103,6 +123,7 @@ export async function chatJson<S extends z.ZodType>(opts: ChatJsonOptions<S>): P
   const maxTokens = Math.max(opts.maxTokens ?? 1500, 512) + spec.maxTokenBonus;
   const extra = { ...(spec.extra ?? {}), ...(opts.extra ?? {}) };
   const userText = typeof opts.user === "string" ? opts.user : JSON.stringify(opts.user);
+  const isKimi = spec.model.toLowerCase().includes("kimi");
   const body: Record<string, unknown> = {
     model: spec.model,
     messages: [
@@ -111,7 +132,7 @@ export async function chatJson<S extends z.ZodType>(opts: ChatJsonOptions<S>): P
       // Multimodal parts go through as parts; plain objects are sent as JSON text.
       { role: "user", content: typeof opts.user === "string" || Array.isArray(opts.user) ? opts.user : userText },
     ],
-    temperature,
+    ...(isKimi ? {} : { temperature }),
     max_tokens: maxTokens,
     ...(spec.jsonMode && opts.json !== false ? { response_format: { type: "json_object" } } : {}),
     ...extra,
@@ -128,23 +149,41 @@ export async function chatJson<S extends z.ZodType>(opts: ChatJsonOptions<S>): P
       attemptTag: opts.attemptTag,
     },
     async () => {
-      const started = Date.now();
-      let res: Response;
-      try {
-        res = await fetch(`${spec.baseUrl.replace(/\/$/, "")}/chat/completions`, {
-          method: "POST",
-          headers: { "content-type": "application/json", authorization: `Bearer ${spec.apiKey}` },
-          body: JSON.stringify(body),
-          signal: AbortSignal.timeout(opts.timeoutMs ?? 120_000),
-        });
-      } catch (error) {
-        if (isConnectFailure(error)) throw new ProviderRejectedError(`connect failed: ${String(error)}`, null, true);
-        throw error;
+      let started = Date.now();
+      let res: Response | null = null;
+      let text = "";
+      for (let attempt = 0; attempt < 4; attempt++) {
+        started = Date.now();
+        try {
+          res = await fetch(`${spec.baseUrl.replace(/\/$/, "")}/chat/completions`, {
+            method: "POST",
+            headers: { "content-type": "application/json", authorization: `Bearer ${spec.apiKey}` },
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(opts.timeoutMs ?? 120_000),
+          });
+          text = decodeResponseBody(await res.arrayBuffer());
+          if (res.status === 400 && "temperature" in body) {
+            delete body.temperature;
+            continue;
+          }
+          if (res.status === 429 && attempt < 3) {
+            await new Promise((r) => setTimeout(r, (attempt + 1) * 2500));
+            continue;
+          }
+          break;
+        } catch (error) {
+          if (attempt < 3 && isConnectFailure(error)) {
+            await new Promise((r) => setTimeout(r, 1500));
+            continue;
+          }
+          if (isConnectFailure(error)) throw new ProviderRejectedError(`connect failed: ${String(error)}`, null, true);
+          throw error;
+        }
       }
-      const text = decodeResponseBody(await res.arrayBuffer());
-      if (!res.ok) {
-        const retryable = res.status === 429 || res.status >= 500;
-        throw new ProviderRejectedError(`HTTP ${res.status}: ${text.slice(0, 500)}`, res.status, retryable);
+      if (!res || !res.ok) {
+        const status = res?.status ?? 500;
+        const retryable = status === 429 || status >= 500;
+        throw new ProviderRejectedError(`HTTP ${status}: ${text.slice(0, 500)}`, status, retryable);
       }
       let json: Record<string, unknown>;
       try {

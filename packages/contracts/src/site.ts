@@ -376,6 +376,8 @@ export interface ReportIndexEntry {
   title: string | null;
   generatedAt: string;
   count: number;
+  /** First available image from this issue, used by report archive cards. */
+  thumbnail?: MediaView;
 }
 
 /** Figures and samples for the about page (site-only; not part of v1). */

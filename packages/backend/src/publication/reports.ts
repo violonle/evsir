@@ -64,7 +64,7 @@ export async function unavailableIds(ids: string[]): Promise<Set<string>> {
 export async function reportIndexRows(kind: ReportKind, limit: number) {
   return sql<{ key: string; content: Record<string, any>; generated_at: Date }[]>`
     SELECT key, generated_at, jsonb_build_object(
-      'lead', content->'lead', 'headline', content->'headline', 'title', content->'title',
+      'lead', content->'lead', 'headline', content->'headline', 'title', content->'title', 'highlights', content->'highlights',
       CASE WHEN kind = 'daily' THEN 'sections' ELSE 'themes' END,
       jsonb_build_array(jsonb_build_object(CASE WHEN kind = 'daily' THEN 'items' ELSE 'storyRefs' END,
         (SELECT coalesce(jsonb_agg(jsonb_build_object('itemId', item->'itemId', 'title', item->'title') ORDER BY ord), '[]'::jsonb)
@@ -292,6 +292,34 @@ export async function listReports(kind: ReportKind, limit = INDEX_LIMIT): Promis
   const rows = index.rows.slice(0, limit);
   const shape = kind === "daily" ? "daily" : "periodic";
   const gone = index.gone;
+  const candidates = new Map<string, string[]>();
+  for (const r of rows) {
+    const items = kind === "daily" ? (r.content.sections ?? []).flatMap((s: any) => s.items ?? []) : (r.content.themes ?? []).flatMap((t: any) => t.storyRefs ?? []);
+    const citations: ReportCitation[] = items.map((item: any) => ({ itemId: item.itemId ?? null, title: String(item.title ?? "") } as ReportCitation));
+    const lead = kind === "daily" ? leadItemOf(r.content.lead?.title, [], citations) : undefined;
+    const highlightIds = Array.isArray(r.content.highlights) ? r.content.highlights as string[] : [];
+    const preferred = [
+      ...(lead?.itemId ? [lead.itemId] : []),
+      ...highlightIds,
+      ...citations.map((item) => item.itemId).filter((id): id is string => !!id),
+    ];
+    candidates.set(r.key, [...new Set(preferred)].slice(0, 8));
+  }
+  const imageIds = [...new Set([...candidates.values()].flat())];
+  const [available, imageRows] = await Promise.all([availability(imageIds), fetchItemsByIds(imageIds)]);
+  const thumbnailByKey = new Map<string, MediaView>();
+  for (const [key, ids] of candidates) {
+    for (const id of ids) {
+      const access = available.get(id);
+      if (access && !access.available) continue;
+      const row = imageRows.get(id);
+      const thumbnail = row ? reportThumbnail(row) : null;
+      if (thumbnail) {
+        thumbnailByKey.set(key, thumbnail);
+        break;
+      }
+    }
+  }
   return rows.map((r) => {
     const items = kind === "daily" ? (r.content.sections ?? []).flatMap((s: any) => s.items ?? []) : (r.content.themes ?? []).flatMap((t: any) => t.storyRefs ?? []);
     return {
@@ -299,6 +327,7 @@ export async function listReports(kind: ReportKind, limit = INDEX_LIMIT): Promis
       title: reportHeadline(r.content, shape, gone),
       generatedAt: r.generated_at.toISOString(),
       count: items.length,
+      ...(thumbnailByKey.has(r.key) ? { thumbnail: thumbnailByKey.get(r.key)! } : {}),
     };
   });
 }

@@ -113,3 +113,41 @@ export async function switchModel(capability: string, model: string | null, reas
   await audit(actor, "models.switch", `capability:${capability}`, reason, before ?? null, after ?? null);
   return { capability, before, after };
 }
+
+/** Batch assigns a set of capabilities to a specified registered model. */
+export async function batchAssignModelCapabilities(modelKey: string, capabilities: string[], reason: string, actor: string) {
+  if (!reason.trim()) throw Object.assign(new Error("a reason is required"), { statusCode: 400 });
+  const spec = await getRuntimeModel(modelKey);
+  if (!spec) throw Object.assign(new Error("unknown or inactive model"), { statusCode: 400 });
+  if (!spec.configured) throw Object.assign(new Error("model provider is not configured"), { statusCode: 400 });
+
+  const allCaps = CAPABILITIES as Record<string, Capability>;
+  const beforeSources = await modelSources();
+  const results = [];
+
+  for (const [capKey, cap] of Object.entries(allCaps)) {
+    const shouldHave = capabilities.includes(capKey);
+    const currentModel = beforeSources[capKey]?.model;
+    const isCurrentlyAssigned = currentModel === modelKey;
+
+    if (shouldHave && !isCurrentlyAssigned) {
+      if (cap.vision && !spec.vision) {
+        throw Object.assign(new Error(`能力「${cap.label}」需要视觉多模态模型`), { statusCode: 400 });
+      }
+      await sql`INSERT INTO settings (key, value, updated_by) VALUES (${`models.${capKey}`}, ${sql.json({ model: modelKey })}, ${actor})
+                ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = now()`;
+      results.push({ capability: capKey, assigned: true });
+    } else if (!shouldHave && isCurrentlyAssigned) {
+      // 移除该模型在该能力上的覆盖，恢复默认
+      await sql`DELETE FROM settings WHERE key = ${`models.${capKey}`}`;
+      results.push({ capability: capKey, assigned: false });
+    }
+  }
+
+  invalidateModelCache();
+  invalidateModelCatalogCache();
+  const afterSources = await modelSources();
+  await audit(actor, "models.batch_assign", `model:${modelKey}`, reason, beforeSources, afterSources);
+  return { model: modelKey, results, after: afterSources };
+}
+

@@ -44,7 +44,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     hotTopics: insightsResult?.hotTopics ?? [],
     insightUnavailable: !insightsResult,
     filters: { channel, category, tag, topic: null },
-  }, { headers: releaseBoundCache(data.refreshAt, 15, Date.now(), upstream) });
+  }, { headers: releaseBoundCache(data.refreshAt, 30, Date.now(), upstream) });
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {

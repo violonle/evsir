@@ -7,8 +7,10 @@ import { hashReaderPassword } from "@evsir/backend/accounts/auth";
 import { sql } from "@evsir/backend/db";
 import { effectivePlan, planAtLeast } from "@evsir/backend/enterprise/tiers";
 import { loadTimeline } from "@evsir/backend/publication/timeline";
-import { loadHotStrip } from "@evsir/backend/events/hot-read";
-import { listTrends } from "@evsir/backend/intelligence/trends";
+import { loadHot, resolveStory, loadStoryDetail } from "@evsir/backend/publication/stories";
+import { loadWatchlistActivity } from "@evsir/backend/publication/watchlists";
+import { loadNegativeHotNews } from "@evsir/backend/publication/negativeNews";
+import { listTrends, loadTrend } from "@evsir/backend/intelligence/trends";
 import { listGraphEntities, loadEntityGraph, loadGraphNetwork } from "@evsir/backend/intelligence/graph";
 import { listThreads, loadThread } from "@evsir/backend/intelligence/threads";
 import { listReports, loadReport, type ReportKind } from "@evsir/backend/publication/reports";
@@ -40,6 +42,28 @@ function b2bHandler(fn: Handler): Handler {
       return sendProblem(req, reply, { status: 503, code: "temporarily_unavailable", detail: "temporarily unavailable" });
     }
   };
+}
+
+function requireEnterpriseCsrf(req: FastifyRequest, reply: FastifyReply, csrf: string): boolean {
+  const origin = req.headers.origin;
+  const fetchSite = req.headers["sec-fetch-site"];
+  let sameOrigin = fetchSite !== "cross-site";
+  if (sameOrigin && origin) {
+    try {
+      sameOrigin = new URL(origin).origin === new URL(`${req.protocol}://${req.headers.host}`).origin;
+    } catch {
+      sameOrigin = false;
+    }
+  }
+  if (!sameOrigin) {
+    sendProblem(req, reply, { status: 403, code: "cross_origin", detail: "This request must come from this site." });
+    return false;
+  }
+  if (req.headers["x-csrf-token"] !== csrf) {
+    sendProblem(req, reply, { status: 403, code: "csrf_failed", detail: "Refresh the page and try again." });
+    return false;
+  }
+  return true;
 }
 
 async function enterprisePlanOf(req: FastifyRequest) {
@@ -104,6 +128,7 @@ export function registerB2b(app: FastifyInstance) {
         email: user.email,
         displayName: user.displayName,
         plan: user.plan,
+        csrf: user.csrf,
         org: org ? { id: org.org_id, name: org.org_name, role: org.role } : null,
       },
     };
@@ -157,11 +182,102 @@ export function registerB2b(app: FastifyInstance) {
     return { ...pages[0], cards, filters: { ...pages[0].filters, category: null } };
   }));
 
-  // ---- 热点 ----
-  app.get("/api/b2b/hot", b2bHandler(async () => loadHotStrip()));
+  // ---- 热点榜与事件详情：复用 C 端公开事件读取层 ----
+  app.get("/api/b2b/hot", b2bHandler(async () => loadHot()));
+
+  app.get("/api/b2b/negative-news", b2bHandler(async (_req, reply) => {
+    reply.header("Cache-Control", "public, max-age=30");
+    return loadNegativeHotNews(5);
+  }));
+
+  app.get("/api/b2b/stories/:publicId", b2bHandler(async (req, reply) => {
+    const { publicId } = req.params as { publicId: string };
+    let resolved = await resolveStory(publicId);
+    if (resolved.kind === "merged") resolved = await resolveStory(resolved.target);
+    if (resolved.kind !== "found") {
+      return sendProblem(req, reply, { status: 404, code: "not_found", detail: "story not found" });
+    }
+    const story = await loadStoryDetail(resolved.storyId);
+    if (!story) return sendProblem(req, reply, { status: 404, code: "not_found", detail: "story not public" });
+    return story;
+  }));
+
+  // ---- 企业用户舆情中心 ----
+  app.get("/api/b2b/watchlists", b2bHandler(async (req, reply) => {
+    reply.header("Cache-Control", "no-store");
+    const user = await enterprisePrincipal(req.headers.cookie);
+    if (!user) return sendProblem(req, reply, { status: 401, code: "unauthorized", detail: "请先登录企业账户" });
+    const rows = await sql<{ id: number; kind: "entity" | "topic" | "keyword"; term: string; created_at: Date }[]>`
+      SELECT id, kind, term, created_at FROM enterprise_watchlist_items
+      WHERE user_id = ${user.id} ORDER BY created_at DESC`;
+    const watchlists = await Promise.all(rows.map(async (item) => ({
+      id: item.id,
+      kind: item.kind,
+      term: item.term,
+      createdAt: item.created_at.toISOString(),
+      ...await loadWatchlistActivity(item.term),
+    })));
+    return { watchlists, plan: user.plan, limit: user.plan === "free" ? 20 : null };
+  }));
+
+  app.post("/api/b2b/watchlists", b2bHandler(async (req, reply) => {
+    reply.header("Cache-Control", "no-store");
+    const user = await enterprisePrincipal(req.headers.cookie);
+    if (!user) return sendProblem(req, reply, { status: 401, code: "unauthorized", detail: "请先登录企业账户" });
+    if (!requireEnterpriseCsrf(req, reply, user.csrf)) return;
+    const body = req.body && typeof req.body === "object" ? req.body as { kind?: unknown; term?: unknown } : {};
+    const kind = body.kind;
+    const term = typeof body.term === "string" ? body.term.trim().replace(/\s+/g, " ") : "";
+    if (kind !== "entity" && kind !== "topic" && kind !== "keyword") {
+      return sendProblem(req, reply, { status: 400, code: "invalid_watchlist_kind", detail: "请选择公司 / 主体、话题或关键词" });
+    }
+    if (term.length < 2 || term.length > 80) {
+      return sendProblem(req, reply, { status: 400, code: "invalid_watchlist_term", detail: "监控词需为 2–80 个字符" });
+    }
+    const limit = user.plan === "free" ? 20 : null;
+    const result = await sql.begin(async (tx) => {
+      const [existing] = await tx<{ id: number }[]>`
+        SELECT id FROM enterprise_watchlist_items WHERE user_id = ${user.id} AND kind = ${kind} AND term = ${term}`;
+      if (existing) return { kind: "duplicate" as const };
+      if (limit !== null) {
+        await tx`SELECT id FROM enterprise_users WHERE id = ${user.id} FOR UPDATE`;
+        const [count] = await tx<{ count: number }[]>`
+          SELECT count(*)::int AS count FROM enterprise_watchlist_items WHERE user_id = ${user.id}`;
+        if (Number(count?.count ?? 0) >= limit) return { kind: "limit" as const };
+      }
+      const [created] = await tx<{ id: number }[]>`
+        INSERT INTO enterprise_watchlist_items (user_id, kind, term) VALUES (${user.id}, ${kind}, ${term})
+        ON CONFLICT (user_id, kind, term) DO NOTHING RETURNING id`;
+      return created ? { kind: "created" as const, id: created.id } : { kind: "duplicate" as const };
+    });
+    if (result.kind === "duplicate") return sendProblem(req, reply, { status: 409, code: "watchlist_duplicate", detail: "这项舆情已经在清单中" });
+    if (result.kind === "limit") return sendProblem(req, reply, { status: 409, code: "watchlist_limit", detail: `免费账户最多保存 ${limit} 项` });
+    return reply.code(201).send({ id: result.id });
+  }));
+
+  app.delete("/api/b2b/watchlists/:id", b2bHandler(async (req, reply) => {
+    reply.header("Cache-Control", "no-store");
+    const user = await enterprisePrincipal(req.headers.cookie);
+    if (!user) return sendProblem(req, reply, { status: 401, code: "unauthorized", detail: "请先登录企业账户" });
+    if (!requireEnterpriseCsrf(req, reply, user.csrf)) return;
+    const { id } = req.params as { id: string };
+    if (!/^\d+$/.test(id)) return sendProblem(req, reply, { status: 400, code: "invalid_id", detail: "无效的舆情编号" });
+    await sql`DELETE FROM enterprise_watchlist_items WHERE id = ${Number(id)} AND user_id = ${user.id}`;
+    return { success: true };
+  }));
 
   // ---- 趋势 ----
   app.get("/api/b2b/trends", b2bHandler(async () => listTrends()));
+
+  app.get("/api/b2b/trends/:slug", b2bHandler(async (req, reply) => {
+    const slug = (req.params as { slug: string }).slug;
+    if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(slug)) {
+      return sendProblem(req, reply, { status: 404, code: "not_found", detail: "trend not found" });
+    }
+    const trend = await loadTrend(slug);
+    if (!trend) return sendProblem(req, reply, { status: 404, code: "not_found", detail: "trend not found" });
+    return trend;
+  }));
 
   // ---- 图谱（premium+）----
   app.get("/api/b2b/graph/network", b2bHandler(async (req, reply) => {
@@ -210,15 +326,19 @@ export function registerB2b(app: FastifyInstance) {
     return data;
   }));
 
-  // ---- 报告：最新一期 + 导航 ----
-  app.get("/api/b2b/reports/:kind/latest", b2bHandler(async (req, reply) => {
+  // ---- 定期报告：当前一期或指定期次 + 归档索引 ----
+  app.get("/api/b2b/reports/:kind", b2bHandler(async (req, reply) => {
     const kind = (req.params as { kind: string }).kind as ReportKind;
     if (!["daily", "weekly", "monthly"].includes(kind)) {
       return sendProblem(req, reply, { status: 400, code: "invalid_request", detail: "unknown kind" });
     }
+    const query = req.query as Record<string, string>;
     const index = await listReports(kind, 30);
-    const latest = index[0];
-    const report = latest ? await loadReport(kind, latest.key) : null;
+    const key = query.key ?? index[0]?.key;
+    const report = key ? await loadReport(kind, key) : null;
+    if (query.key && !report) {
+      return sendProblem(req, reply, { status: 404, code: "not_found", detail: "report not found" });
+    }
     return { kind, report, index };
   }));
 
@@ -257,6 +377,14 @@ export function registerB2b(app: FastifyInstance) {
   // ---- 定制方案 ----
   app.post("/api/b2b/custom-plans", b2bHandler(async (req, reply) => {
     const { user } = await enterprisePlanOf(req);
+    if (!user) {
+      return sendProblem(req, reply, { status: 401, code: "unauthorized", detail: "请先登录" });
+    }
+    // 企业用户仅管理员（owner/admin）可创建定制方案；个人用户可自行创建
+    const [membership] = await sql<{ role: string }[]>`SELECT role FROM organization_members WHERE user_id = ${user.id} LIMIT 1`;
+    if (membership && membership.role !== "owner" && membership.role !== "admin") {
+      return sendProblem(req, reply, { status: 403, code: "forbidden", detail: "仅企业管理员可创建定制方案" });
+    }
     const body = req.body as {
       title?: string; keywords?: string[]; sources?: string[];
       updateCycle?: "realtime" | "daily" | "weekly"; wishlist?: string | null;
@@ -265,7 +393,7 @@ export function registerB2b(app: FastifyInstance) {
       return sendProblem(req, reply, { status: 400, code: "invalid_request", detail: "标题和关键字必填" });
     }
     const plan = await createCustomPlan({
-      readerId: user?.id ?? null,
+      readerId: user.id,
       title: body.title.trim(),
       keywords: body.keywords.map((k) => k.trim()).filter(Boolean).slice(0, 20),
       sources: (body.sources ?? []).map((s) => s.trim()).filter(Boolean).slice(0, 20),
