@@ -45,8 +45,8 @@ export const ANALYZE_PROMPT_VERSION = Object.values(PROMPT_VERSIONS).join("+");
 
 // ── Scoring ───────────────────────────────────────────────────────────────────────────────
 
-/** EVSir keeps two independent scoring calls; each returns four score dimensions. */
-export const SCORE_CALLS = 2;
+/** EVSir keeps score calls; default 1 to avoid TPM exhaustion on community models like Xing4.0 */
+export const SCORE_CALLS = Number(process.env.SCORE_CALLS || 1);
 
 /** Unselected items above this mean are written like selected ones. */
 export const UNDERSTAND_FLOOR = SELECTION.understandFloor;
@@ -416,26 +416,17 @@ export async function runAnalysis(a: AnalyzeInputArticle, opts: StepOpts & { sta
     return { selectionPolicy, sourceTier: a.source.tier, publishStatus, prefilter, scores, writing: null, structure: null };
   }
   const vocabulary = await loadEditorialVocabulary();
-  // The structure step needs nothing from the scores: it runs beside them.
-  const structure = runStructure(a, opts, vocabulary).then((value) => ({ value }), (error: unknown) => ({ error }));
-  try {
-    const scores = await runScores(a, selectionPolicy, opts);
-    const score = scores.overallScore;
-    const publishStatus = score === null
-      ? "pending_review"
-      : score >= selectionPolicy.autoPublishScore
-        ? "published"
-        : score >= selectionPolicy.reviewFloor ? "pending_review" : "draft";
-    const near = score !== null && (score >= selectionPolicy.autoPublishScore || score > UNDERSTAND_FLOOR);
-    const writing = (near ? await runUnderstand(a, opts, vocabulary) : null) ?? (await runSummarize(a, opts, vocabulary));
-    const s = await structure;
-    if ("error" in s) throw s.error;
-    return { selectionPolicy, sourceTier: a.source.tier, publishStatus, prefilter, scores, writing, structure: s.value };
-  } finally {
-    // A score/writing error or deploy must not let the job finish while a paid structure request
-    // still owns a response. It settles and stores its receipt before shutdown can close the DB.
-    await structure;
-  }
+  const scores = await runScores(a, selectionPolicy, opts);
+  const score = scores.overallScore;
+  const publishStatus = score === null
+    ? "pending_review"
+    : score >= selectionPolicy.autoPublishScore
+      ? "published"
+      : score >= selectionPolicy.reviewFloor ? "pending_review" : "draft";
+  const structureValue = await runStructure(a, opts, vocabulary);
+  const near = score !== null && (score >= selectionPolicy.autoPublishScore || score > UNDERSTAND_FLOOR);
+  const writing = (near ? await runUnderstand(a, opts, vocabulary) : null) ?? (await runSummarize(a, opts, vocabulary));
+  return { selectionPolicy, sourceTier: a.source.tier, publishStatus, prefilter, scores, writing, structure: structureValue };
 }
 
 /** One judgement from the steps: the selection rule, the reader-facing copy and the structure. */

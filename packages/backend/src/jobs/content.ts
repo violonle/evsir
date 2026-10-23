@@ -157,9 +157,9 @@ async function afterFailure(articleId: string, error: unknown): Promise<{ state:
   return { state: "retrying", retryAt };
 }
 
-export async function registerContentJobs(boss: PgBoss, concurrency = Number(process.env.ANALYZE_CONCURRENCY || 6)) {
+export async function registerContentJobs(boss: PgBoss, concurrency = Number(process.env.ANALYZE_CONCURRENCY || 1)) {
   await ensureQueue(QUEUES.analyze);
-  await boss.work<{ articleId: string; attemptTag?: string }>(QUEUES.analyze, { localConcurrency: concurrency, pollingIntervalSeconds: 2 }, async ([job]) => {
+  await boss.work<{ articleId: string; attemptTag?: string }>(QUEUES.analyze, { localConcurrency: concurrency, pollingIntervalSeconds: 5 }, async ([job]) => {
     if (!job) return;
     const { articleId, attemptTag } = job.data;
     try {
@@ -167,8 +167,10 @@ export async function registerContentJobs(boss: PgBoss, concurrency = Number(pro
       if (result.state !== "unknown-receipt") {
         await sql`UPDATE articles SET processing_attempts = 0, processing_retry_at = NULL, processing_queued_at = NULL WHERE id = ${articleId}`;
       }
+      await new Promise((r) => setTimeout(r, 4000));
       return result;
     } catch (error) {
+      await new Promise((r) => setTimeout(r, 10000));
       return afterFailure(articleId, error);
     }
   });

@@ -113,6 +113,28 @@ function isConnectFailure(error: unknown): boolean {
   return ["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "UND_ERR_CONNECT_TIMEOUT", "ECONNRESET_BEFORE_SEND", "CERT_HAS_EXPIRED"].includes(code ?? "");
 }
 
+// 全局单发限流队列：保证进程内向大模型发起的请求绝对严格串行，且每次请求之间强制冷却
+let requestQueueTail: Promise<void> = Promise.resolve();
+const MIN_REQUEST_INTERVAL_MS = Number(process.env.LLM_REQUEST_INTERVAL_MS || 3500);
+
+async function withGlobalLlmLock<T>(fn: () => Promise<T>): Promise<T> {
+  let releaseSlot: () => void = () => {};
+  const currentSlot = new Promise<void>((resolve) => {
+    releaseSlot = resolve;
+  });
+
+  const previousTail = requestQueueTail;
+  requestQueueTail = currentSlot;
+
+  await previousTail;
+
+  try {
+    return await fn();
+  } finally {
+    setTimeout(releaseSlot, MIN_REQUEST_INTERVAL_MS);
+  }
+}
+
 export async function chatJson<S extends z.ZodType>(opts: ChatJsonOptions<S>): Promise<ChatJsonResult<z.infer<S>>> {
   if (!config.modelCallsEnabled) throw new Error("Model calls are disabled (MODEL_CALLS_ENABLED=false)");
   const spec = await getRuntimeModel(opts.model);
@@ -149,55 +171,59 @@ export async function chatJson<S extends z.ZodType>(opts: ChatJsonOptions<S>): P
       attemptTag: opts.attemptTag,
     },
     async () => {
-      let started = Date.now();
-      let res: Response | null = null;
-      let text = "";
-      for (let attempt = 0; attempt < 4; attempt++) {
-        started = Date.now();
-        try {
-          res = await fetch(`${spec.baseUrl.replace(/\/$/, "")}/chat/completions`, {
-            method: "POST",
-            headers: { "content-type": "application/json", authorization: `Bearer ${spec.apiKey}` },
-            body: JSON.stringify(body),
-            signal: AbortSignal.timeout(opts.timeoutMs ?? 120_000),
-          });
-          text = decodeResponseBody(await res.arrayBuffer());
-          if (res.status === 400 && "temperature" in body) {
-            delete body.temperature;
-            continue;
+      return await withGlobalLlmLock(async () => {
+        let started = Date.now();
+        let res: Response | null = null;
+        let text = "";
+        for (let attempt = 0; attempt < 6; attempt++) {
+          started = Date.now();
+          try {
+            res = await fetch(`${spec.baseUrl.replace(/\/$/, "")}/chat/completions`, {
+              method: "POST",
+              headers: { "content-type": "application/json", authorization: `Bearer ${spec.apiKey}` },
+              body: JSON.stringify(body),
+              signal: AbortSignal.timeout(opts.timeoutMs ?? 120_000),
+            });
+            text = decodeResponseBody(await res.arrayBuffer());
+            if (res.status === 400 && "temperature" in body) {
+              delete body.temperature;
+              continue;
+            }
+            if (res.status === 429 && attempt < 5) {
+              const waitMs = (attempt + 1) * 20_000;
+              console.warn(`[RateLimit 429] ${spec.model} TPM limit hit, backing off ${waitMs / 1000}s for sliding window (attempt ${attempt + 1}/5)...`);
+              await new Promise((r) => setTimeout(r, waitMs));
+              continue;
+            }
+            break;
+          } catch (error) {
+            if (attempt < 5 && isConnectFailure(error)) {
+              await new Promise((r) => setTimeout(r, 2000));
+              continue;
+            }
+            if (isConnectFailure(error)) throw new ProviderRejectedError(`connect failed: ${String(error)}`, null, true);
+            throw error;
           }
-          if (res.status === 429 && attempt < 3) {
-            await new Promise((r) => setTimeout(r, (attempt + 1) * 2500));
-            continue;
-          }
-          break;
-        } catch (error) {
-          if (attempt < 3 && isConnectFailure(error)) {
-            await new Promise((r) => setTimeout(r, 1500));
-            continue;
-          }
-          if (isConnectFailure(error)) throw new ProviderRejectedError(`connect failed: ${String(error)}`, null, true);
-          throw error;
         }
-      }
-      if (!res || !res.ok) {
-        const status = res?.status ?? 500;
-        const retryable = status === 429 || status >= 500;
-        throw new ProviderRejectedError(`HTTP ${status}: ${text.slice(0, 500)}`, status, retryable);
-      }
-      let json: Record<string, unknown>;
-      try {
-        json = JSON.parse(text);
-      } catch {
-        json = { unparsable: text.slice(0, 20000) };
-      }
-      const usage = (json.usage as Record<string, unknown> | undefined) ?? null;
-      return {
-        response: { ...json, _latencyMs: Date.now() - started },
-        requestId: (json.id as string | undefined) ?? res.headers.get("x-request-id"),
-        usage,
-        cost: null,
-      };
+        if (!res || !res.ok) {
+          const status = res?.status ?? 500;
+          const retryable = status === 429 || status >= 500;
+          throw new ProviderRejectedError(`HTTP ${status}: ${text.slice(0, 500)}`, status, retryable);
+        }
+        let json: Record<string, unknown>;
+        try {
+          json = JSON.parse(text);
+        } catch {
+          json = { unparsable: text.slice(0, 20000) };
+        }
+        const usage = (json.usage as Record<string, unknown> | undefined) ?? null;
+        return {
+          response: { ...json, _latencyMs: Date.now() - started },
+          requestId: (json.id as string | undefined) ?? res.headers.get("x-request-id"),
+          usage,
+          cost: null,
+        };
+      });
     },
   );
 

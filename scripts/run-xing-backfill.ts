@@ -46,13 +46,13 @@ async function run() {
     } catch (err: any) {
       console.warn(`[${count}/${articles.length}] [ERR] ${item.title.slice(0, 20)}: ${err?.message || err}`);
       if (err?.message?.includes("429")) {
-        console.log("  >>> 检测到限频，等待 4 秒...");
-        await sleep(4000);
+        console.log("  >>> 检测到 TPM 限频，暂停 15 秒等待 Token 窗口刷新...");
+        await sleep(15000);
       }
     }
 
-    // 每次处理休眠 800ms
-    await sleep(800);
+    // 每次处理休眠 4 秒，确保每分钟累计请求 Token 远离上限
+    await sleep(4000);
 
     // 阶段性对齐时间戳
     if (count % 25 === 0 || count === articles.length) {
