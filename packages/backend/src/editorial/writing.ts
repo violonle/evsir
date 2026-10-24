@@ -8,16 +8,59 @@ import { promptText } from "./prompts.ts";
 import type { EditorialVocabulary, IdentityLexiconEntry } from "./vocabulary.ts";
 
 export const PREFILTER_SYSTEM = promptText("prefilter");
-export function understandSystem(vocabulary: EditorialVocabulary) {
+
+// 头部常用核心实体白名单（在匹配实体少于阈值时适当补充，避免大厂漏选，同时将总数严格限制在 40 个内）
+export const TOP_ENTITY_IDS = [
+  "tesla", "byd", "nio", "xpeng", "li-auto", "huawei", "xiaomi", "catl",
+  "geely", "changan", "gac", "saic", "dongfeng", "cherish", "great-wall",
+  "toyota", "volkswagen", "bmw", "mercedes-benz", "audi", "porsche",
+  "horizon-robotics", "momenta", "pony-ai", "weRide", "baidu-apollo"
+];
+
+/**
+ * 智能实体候选筛选：
+ * 绝不向大模型全量倾倒 3,000+ 个实体（12万 Tokens），而是根据文章文本正则匹配出真正出现的候选实体（通常 5~30 个）。
+ */
+export function resolveCandidateEntities(
+  texts: Array<string | null | undefined>,
+  vocabulary: EditorialVocabulary,
+  maxCandidates = 40,
+): { entityTags: string[]; entitiesStr: string; entityIds: string[] } {
+  const matchedIds = new Set(matchEntityIds(texts, vocabulary.identityLexicon));
+
+  for (const topId of TOP_ENTITY_IDS) {
+    if (topId in vocabulary.entities && matchedIds.size < maxCandidates) {
+      matchedIds.add(topId);
+    }
+  }
+
+  let targetEntities = [...matchedIds]
+    .filter((id) => id in vocabulary.entities)
+    .map((id) => [id, vocabulary.entities[id]!] as const);
+
+  if (targetEntities.length === 0) {
+    targetEntities = Object.entries(vocabulary.entities).slice(0, 30) as any;
+  }
+
+  const entityTags = [...new Set(targetEntities.map(([, e]) => e.name || e.displayTag).filter(Boolean))];
+  const entitiesStr = targetEntities.map(([id, entity]) => `${id}（${entity.aliases.slice(0, 3).join("/")}）`).join("，");
+  const entityIds = targetEntities.map(([id]) => id);
+
+  return { entityTags, entitiesStr, entityIds };
+}
+
+export function understandSystem(vocabulary: EditorialVocabulary, a?: AnalyzeInputArticle) {
+  const texts = a ? [a.title, a.bodyText, a.excerpt, a.source?.name, a.xPost?.text, a.xPost?.quoted?.text] : [];
+  const { entityTags } = resolveCandidateEntities(texts, vocabulary, 40);
   return promptText("understand", {
     categoryTags: CATEGORY_TAGS.join("、"),
-    topicTags: vocabulary.topicTags.join("、"),
-    entityTags: vocabulary.entityTags.join("、"),
+    topicTags: vocabulary.topicTags.slice(0, 50).join("、"),
+    entityTags: entityTags.join("、"),
   });
 }
 
-/** A body longer than this is cut (whole bodies are sent; a few run past the context). */
-export const MAX_BODY_CHARS = 60_000;
+/** A body longer than this is cut (max 8000 chars is plenty for news analysis and avoids blowing token limits). */
+export const MAX_BODY_CHARS = 8_000;
 const capBody = (s: string) => (s.length > MAX_BODY_CHARS ? s.slice(0, MAX_BODY_CHARS) : s);
 
 // ── Text helpers ─────────────────────────────────────────────────────────────────────────────

@@ -25,7 +25,7 @@ import { shutdownSignal } from "../jobs/queue.ts";
 import { GRAPH_ENTITY_TYPES, graphEntityId, normalizeGraphEntities, type GraphEntityCandidate } from "../intelligence/entities.ts";
 import {
   buildArticlePrompt, buildLongTweetPrompt, buildShortTweetPrompt, finalizeCopy, isShortTweetInput, looksZh, MAX_BODY_CHARS, missingEvidence,
-  needsShortTweetTranslation, parseTranslateOutput, PREFILTER_SYSTEM, prefilterUser, translateInputOf, understandSystem, understandUser,
+  needsShortTweetTranslation, parseTranslateOutput, PREFILTER_SYSTEM, prefilterUser, resolveCandidateEntities, translateInputOf, understandSystem, understandUser,
   type IdentityGuard,
 } from "./writing.ts";
 import { CATEGORY_BY_ITEM_TYPE, CATEGORY_GUIDE, CATEGORY_TAGS, ITEM_TYPES, loadEditorialVocabulary, normalizeTags, type EditorialVocabulary } from "./vocabulary.ts";
@@ -163,15 +163,18 @@ const SummarizeSchema = z.object({ titleZh: z.string(), summaryZh: z.string(), b
 
 const ZH_COUNT = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
 
-/** The structure step's prompt uses the admin-managed tag and entity catalogues. */
-function structureSystem(vocabulary: EditorialVocabulary) {
+/** The structure step's prompt uses matched candidate entities from the article to keep token usage minimal. */
+function structureSystem(vocabulary: EditorialVocabulary, a?: AnalyzeInputArticle) {
+  const texts = a ? [a.title, a.bodyText, a.excerpt, a.source?.name, a.xPost?.text, a.xPost?.quoted?.text] : [];
+  const { entityTags, entitiesStr } = resolveCandidateEntities(texts, vocabulary, 40);
+
   return promptText("structure", {
     categoryCount: ZH_COUNT[CATEGORIES.length] ?? String(CATEGORIES.length),
     categoryGuide: CATEGORY_GUIDE,
     categoryTags: CATEGORY_TAGS.join("、"),
-    topicTags: vocabulary.topicTags.join("、"),
-    entityTags: vocabulary.entityTags.join("、"),
-    entities: Object.entries(vocabulary.entities).map(([id, entity]) => `${id}（${entity.aliases.slice(0, 3).join("/")}）`).join("，"),
+    topicTags: vocabulary.topicTags.slice(0, 50).join("、"),
+    entityTags: entityTags.join("、"),
+    entities: entitiesStr,
   });
 }
 
@@ -294,7 +297,7 @@ async function runStructure(a: AnalyzeInputArticle, opts: StepOpts, vocabulary: 
     purpose: "structure_article",
     subject: subjectOf(a),
     promptVersion: PROMPT_VERSIONS.structure,
-    system: structureSystem(vocabulary),
+    system: structureSystem(vocabulary, a),
     user: buildMaterial(a),
     schema: StructureSchema,
     temperature: 0.2,
@@ -326,7 +329,7 @@ async function runUnderstand(a: AnalyzeInputArticle, opts: StepOpts, vocabulary:
   const call = (image: ContentPart | null) => {
     checkAnalysisRunning();
     return chatJson({
-      model, purpose: "understand_article", subject: subjectOf(a), promptVersion: PROMPT_VERSIONS.understand, system: understandSystem(vocabulary),
+      model, purpose: "understand_article", subject: subjectOf(a), promptVersion: PROMPT_VERSIONS.understand, system: understandSystem(vocabulary, a),
       user: image ? [{ type: "text", text }, image] : text, schema: UnderstandSchema, temperature: 0.2, maxTokens: 16_384,
       timeoutMs: 180_000, attemptTag: tagged(opts.attemptTag, "understand"),
     });
