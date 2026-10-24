@@ -151,6 +151,16 @@ export async function computeHotRanking(at = new Date()): Promise<{ id: number; 
         .slice(0, 40).map(({ name, kind, tier }) => ({ name, kind, tier })),
     });
   }
+
+  // 防空兜底保护：当实时 48 小时信号暂时不足时，优雅保留上一期有效热点，杜绝前台展示“暂时没有热点”
+  if (entries.length === 0) {
+    const [latestValid] = await sql<{ entries: HotEntry[] }[]>`
+      SELECT entries FROM hot_rankings WHERE published AND jsonb_array_length(entries) > 0 ORDER BY computed_at DESC LIMIT 1`;
+    if (latestValid && Array.isArray(latestValid.entries) && latestValid.entries.length > 0) {
+      entries.push(...latestValid.entries);
+    }
+  }
+
   const [row] = await sql<{ id: number }[]>`
     INSERT INTO hot_rankings (computed_at, rule_version, entries, evidence, published)
     VALUES (${at}, ${HOT_RULE_VERSION}, ${sql.json(entries as never)},
