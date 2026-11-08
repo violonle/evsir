@@ -66,7 +66,7 @@ export function HomeWatchlistPanel() {
   return (
     <ul>
       {items.map((item) => (
-        <li key={item.id} className="flex items-center justify-between gap-3 border-b border-line-soft py-2 text-[12.5px]">
+        <li key={item.id} className="flex items-center justify-between gap-3 py-2 text-[12.5px]">
           <span className="truncate text-ink-2">{item.term}</span>
           <span className="shrink-0 text-[10.5px] text-ink-4">{kindLabels[item.kind]}</span>
         </li>

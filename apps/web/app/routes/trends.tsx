@@ -35,18 +35,18 @@ export default function TrendsPage() {
         <p className="text-[11px] font-semibold tracking-[0.16em] text-accent">行业洞察 / 03</p>
         <h1 className="editorial-headline mt-2 text-[28px] leading-tight text-ink sm:text-[32px]">行业趋势</h1>
         <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-ink-3">以已发布精选动态为依据，比较最近 7 日与前 7 日的主题活跃度。这里的走势表示报道量变化，不代表市场预测。</p>
-        <nav className="mt-5 flex gap-2 border-b border-line text-[12.5px]" aria-label="趋势视图">
-          <Link to="/trending" className="border-b-2 border-transparent px-3 pb-2 text-ink-3 hover:text-ink">热门信号</Link>
-          <Link to="/trends" aria-current="page" className="border-b-2 border-accent px-3 pb-2 font-semibold text-ink">主题趋势</Link>
+        <nav className="mt-5 inline-flex flex-wrap gap-1 rounded-full bg-bg-sunk p-1 text-[12.5px]" aria-label="趋势视图">
+          <Link to="/trending" className="rounded-full px-4 py-2 text-ink-3 transition-colors hover:text-ink">热门信号</Link>
+          <Link to="/trends" aria-current="page" className="rounded-full bg-surface px-4 py-2 font-semibold text-accent shadow-sm">主题趋势</Link>
         </nav>
       </header>
       {trends.length === 0 ? (
-        <div className="mt-4 border-x border-b border-line bg-surface"><EmptyState title="趋势数据正在积累">精选动态发布后会形成主题日序列和变化方向。</EmptyState></div>
+        <div className="mt-4 overflow-hidden rounded-panel bg-bg-sunk/60"><EmptyState title="趋势数据正在积累">精选动态发布后会形成主题日序列和变化方向。</EmptyState></div>
       ) : (
-        <ol className="mt-4 divide-y divide-line border-b border-line">
+        <ol className="mt-4 space-y-3">
           {trends.map((trend, index) => (
-            <li key={trend.slug}>
-              <Link to={`/trends/${trend.slug}`} className="group grid grid-cols-[32px_minmax(0,1fr)_90px] items-center gap-3 py-4 sm:grid-cols-[40px_minmax(0,1fr)_120px_100px] sm:gap-4">
+            <li key={trend.slug} className="overflow-hidden rounded-panel bg-bg-sunk/60 transition-colors hover:bg-accent-soft">
+              <Link to={`/trends/${trend.slug}`} className="group grid grid-cols-[32px_minmax(0,1fr)_90px] items-center gap-3 px-4 py-4 sm:grid-cols-[40px_minmax(0,1fr)_120px_100px] sm:gap-4">
                 <span className={`mono text-[13px] ${index < 3 ? "text-accent" : "text-ink-4"}`}>{String(index + 1).padStart(2, "0")}</span>
                 <span className="min-w-0">
                   <span className="block truncate text-[15px] font-semibold text-ink group-hover:text-accent">{trend.name}</span>

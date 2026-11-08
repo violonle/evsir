@@ -375,15 +375,15 @@ function FrontPage({ report, pages, leadStory, count }: { report: ReportDetail; 
 
       <aside className={`min-w-0 ${daily ? "" : "border-t border-line"} pt-7 ${daily ? "pb-3 @[880px]:pb-3" : "pb-7 @[880px]:pb-10"} @[880px]:border-l @[880px]:border-t-0 @[880px]:border-line @[880px]:pt-10 @[880px]:pl-8`}>
         {hasDailyRailTabs && (
-          <nav role="tablist" aria-label="日报栏目" className="flex gap-2 border-b border-line text-[14px]">
+          <nav role="tablist" aria-label="日报栏目" className="inline-flex flex-wrap gap-1 rounded-full bg-bg-sunk p-1 text-[14px]">
             <button type="button" id={`${dailyRailId}-highlights`} role="tab" aria-selected={activeDailyRailTab === "highlights"}
               aria-controls={`${dailyRailId}-panel-highlights`} onClick={() => setDailyRailTab("highlights")}
-              className={`border-b-2 px-3 pb-2 ${activeDailyRailTab === "highlights" ? "border-accent text-ink" : "border-transparent text-ink-3 hover:text-ink"}`}>
+              className={`rounded-full px-4 py-2 ${activeDailyRailTab === "highlights" ? "bg-surface font-semibold text-accent shadow-sm" : "text-ink-3 hover:text-ink"}`}>
               今日看点
             </button>
             <button type="button" id={`${dailyRailId}-index`} role="tab" aria-selected={activeDailyRailTab === "index"}
               aria-controls={`${dailyRailId}-panel-index`} onClick={() => setDailyRailTab("index")}
-              className={`border-b-2 px-3 pb-2 ${activeDailyRailTab === "index" ? "border-accent text-ink" : "border-transparent text-ink-3 hover:text-ink"}`}>
+              className={`rounded-full px-4 py-2 ${activeDailyRailTab === "index" ? "bg-surface font-semibold text-accent shadow-sm" : "text-ink-3 hover:text-ink"}`}>
               本期版面
             </button>
           </nav>

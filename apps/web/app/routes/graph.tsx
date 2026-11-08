@@ -69,7 +69,7 @@ export default function GraphPage() {
       <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto pb-1">
         {(["all", ...CATEGORY_KEYS] as const).map((key) => {
           const label = key === "all" ? "全部" : CATEGORY_LABELS[key];
-          return <Link key={key} to={getHref({ category: key })} className={`shrink-0 border px-3 py-1.5 text-[12px] font-medium transition ${category === key ? "border-accent bg-accent-soft text-ink" : "border-line bg-surface text-ink-3 hover:border-line-strong hover:text-ink"}`}>{label}</Link>;
+          return <Link key={key} to={getHref({ category: key })} className={`shrink-0 rounded-control border px-3 py-1.5 text-[12px] font-medium transition ${category === key ? "border-accent bg-accent-soft text-ink" : "border-line bg-surface text-ink-3 hover:border-line-strong hover:text-ink"}`}>{label}</Link>;
         })}
       </div>
 
@@ -80,7 +80,7 @@ export default function GraphPage() {
         <span>拖动节点调整位置 · 滚轮缩放 · 点击节点查看实体与证据</span>
       </div>
 
-      <div className="mt-4 overflow-hidden border border-line bg-bg-sunk">
+      <div className="mt-4 overflow-hidden rounded-panel bg-bg-sunk">
         {entities.length === 0 ? (
           <div className="bg-surface"><EmptyState title="图谱正在等待精选动态">实体和同篇关系会从已发布精选信号自动索引；后台也可按需重建索引。</EmptyState></div>
         ) : (

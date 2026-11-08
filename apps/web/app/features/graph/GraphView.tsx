@@ -16,10 +16,10 @@ interface GraphViewProps {
 
 const TYPE_COLORS: Record<string, string> = {
   company: "var(--graph-company, #1a1a1a)",
-  product: "#3b82f6",
-  technology: "#8b5cf6",
-  person: "#f59e0b",
-  event: "#ec4899",
+  product: "var(--accent, #2455d9)",
+  technology: "#7998e6",
+  person: "#ec9521",
+  event: "#173fab",
 };
 
 const TYPE_NAMES: Record<string, string> = {
@@ -76,7 +76,7 @@ export default function GraphView({ data, onNodeClick, height = 600, activeType 
       .attr("height", height)
       .attr("viewBox", [0, 0, width, height])
       .style("background", "var(--muted-soft, #f8fafc)")
-      .style("border-radius", "0");
+      .style("border-radius", "10px");
 
     svg
       .append("defs")
@@ -327,7 +327,7 @@ export default function GraphView({ data, onNodeClick, height = 600, activeType 
       {showSingles && (
         <button
           onClick={() => setShowSingles(false)}
-          className="absolute top-3 right-3 z-10 rounded-md bg-[var(--foreground)] px-3 py-1.5 text-xs text-[var(--background)]"
+          className="absolute top-3 right-3 z-10 rounded-md bg-hot px-3 py-1.5 text-xs text-[#231306]"
         >
           返回关联图谱
         </button>
@@ -365,14 +365,14 @@ export function GraphLegend({
         <Link
           key={type}
           to={buildHref(type)}
-          className={`flex items-center gap-1.5 border px-2.5 py-1.5 font-medium transition ${
+          className={`flex items-center gap-1.5 rounded-control border px-2.5 py-1.5 font-medium transition ${
             activeType === type
               ? "border-accent bg-accent-soft text-ink"
               : "border-line bg-surface text-ink-3 hover:border-line-strong hover:text-ink"
           }`}
         >
           <span
-            className={`inline-block h-2.5 w-2.5 ${
+            className={`inline-block h-2.5 w-2.5 rounded-full ${
               activeType === type ? "ring-1 ring-ink/40" : ""
             }`}
             style={{ background: color }}

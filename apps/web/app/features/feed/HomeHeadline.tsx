@@ -28,7 +28,7 @@ export function HomeHeadline({ item }: { item: HomeHeadlineData }) {
   return (
     <article className="mb-7 border-b border-line pb-6 sm:mb-9 sm:pb-8" data-home-headline={item.id}>
       <header className="mb-3 flex min-w-0 items-center gap-2 text-[12px] text-ink-4 sm:mb-5">
-        <span className="shrink-0 bg-ink px-2 py-1 text-[10.5px] font-bold tracking-[0.12em] text-bg">头条</span>
+        <span className="shrink-0 rounded-control bg-hot px-2 py-1 text-[10.5px] font-bold tracking-[0.12em] text-[#231306]">头条</span>
         <SourceLine item={item} className="text-ink-3" />
         <span className="shrink-0">·</span>
         <time className="shrink-0 whitespace-nowrap" dateTime={item.publishedAt ?? item.timelineAt}>
@@ -67,20 +67,20 @@ export function HomeHeadline({ item }: { item: HomeHeadlineData }) {
           </div>
         </div>
 
-        <aside className="hidden self-stretch flex-col items-center justify-center border-l border-line pl-5 text-center lg:flex">
+        <aside className="hidden self-stretch flex-col items-center justify-center rounded-panel bg-accent-softer px-5 text-center lg:flex">
           <div className="text-[8px] font-semibold tracking-[0.1em] text-ink-4 sm:text-[10px] xl:text-[11px]">信号评分</div>
-          <div className="num mt-2 text-[38px] font-bold leading-none text-ok xl:text-[48px]">{item.score === null ? "—" : Math.round(item.score)}</div>
+          <div className="num mt-2 text-[38px] font-bold leading-none text-accent xl:text-[48px]">{item.score === null ? "—" : Math.round(item.score)}</div>
           <div className="mt-1.5 text-[12px] font-medium text-ink-3">{scoreLabel(item.score)}</div>
           <Link to={`/items/${encodeURIComponent(item.id)}`} className="mt-3 hidden items-center gap-1.5 text-[11px] font-semibold text-ink hover:text-accent sm:inline-flex xl:mt-5 xl:text-[12px]">查看详情 <span aria-hidden="true">→</span></Link>
         </aside>
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-7 sm:gap-4">
-        <section className="min-w-0 bg-accent-soft p-3 sm:p-5">
+        <section className="min-w-0 rounded-[18px] bg-accent-soft p-3 sm:p-5">
           <h2 className="text-[11px] font-semibold tracking-[0.15em] text-ink-3">为何重要</h2>
           <p className="mt-1.5 break-words text-[12px] leading-5 text-ink sm:text-[14px] sm:leading-6">{why}</p>
         </section>
-        <section className="min-w-0 bg-bg-sunk p-3 sm:p-5">
+        <section className="min-w-0 rounded-[18px] bg-bg-sunk p-3 sm:p-5">
           <h2 className="text-[11px] font-semibold tracking-[0.15em] text-ink-3">动量备注</h2>
           <p className="mt-1.5 break-words text-[12px] leading-5 text-ink sm:text-[14px] sm:leading-6">{momentumNote}</p>
         </section>

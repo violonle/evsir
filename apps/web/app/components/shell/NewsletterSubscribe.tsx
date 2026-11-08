@@ -26,11 +26,11 @@ export function NewsletterSubscribe() {
   }
 
   return (
-    <section className="mt-5 border-t border-line-soft pt-4" aria-label="邮件订阅">
+    <section className="pt-1" aria-label="邮件订阅">
       <div className="text-[11px] text-ink-3">邮件简报</div>
       <form onSubmit={submit} className="mt-2 flex max-w-[420px] gap-2">
         <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} placeholder="输入邮箱，订阅邮件简报" aria-label="订阅邮箱" className="min-w-0 flex-1 rounded-control border border-line bg-bg px-3 py-2 text-[12px] text-ink outline-none placeholder:text-ink-4 focus:border-accent" />
-        <button type="submit" disabled={busy} className="rounded-control bg-ink px-3 py-2 text-[12px] font-medium text-bg transition-colors hover:opacity-85 disabled:opacity-60 dark:bg-surface dark:text-ink dark:hover:bg-surface-2">{busy ? "提交中…" : "订阅"}</button>
+        <button type="submit" disabled={busy} className="rounded-control bg-hot px-3 py-2 text-[12px] font-medium text-[#231306] transition-colors hover:opacity-85 disabled:opacity-60">{busy ? "提交中…" : "订阅"}</button>
       </form>
       {message && <p role={error ? "alert" : "status"} className={`mt-2 text-[11px] ${error ? "text-hot" : "text-ink-4"}`}>{message}</p>}
     </section>

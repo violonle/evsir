@@ -1,3 +1,8 @@
+/** Supplied EVSir logo; inverted in dark mode to preserve contrast. */
+export function BrandLogo({ className = "" }: { className?: string }) {
+  return <img src="/evsir-logo.png" width={1648} height={509} alt="EVSir 科技·智能·出行" className={`brand-logo block h-auto ${className}`} />;
+}
+
 // EVSir wordmark with a smaller, muted version suffix, plus the small ring used as a loader.
 export function Wordmark({ size = 22, className = "" }: { size?: number; className?: string }) {
   return (

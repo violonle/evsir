@@ -83,14 +83,14 @@ export function AnalystConsole() {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleSubmit} className="border-y border-line py-5">
+      <form onSubmit={handleSubmit} className="rounded-panel bg-bg-sunk/60 p-5">
         <textarea
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           rows={4}
           maxLength={2000}
           placeholder="如果自动驾驶供应商在中国市场整合，会带来哪些变化？"
-          className="w-full resize-none border border-line bg-bg px-4 py-3 text-[13px] leading-6 text-ink placeholder:text-ink-4 focus:border-accent focus:outline-none"
+          className="w-full resize-none rounded-control border border-line bg-bg px-4 py-3 text-[13px] leading-6 text-ink placeholder:text-ink-4 focus:border-accent focus:outline-none"
         />
         <div className="mt-3 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <p className="text-[11.5px] text-ink-4">
@@ -99,7 +99,7 @@ export function AnalystConsole() {
           <button
             type="submit"
             disabled={!sessionReady || loading || query.trim().length < 3}
-            className="inline-flex h-10 items-center justify-center bg-ink px-4 text-[13px] font-medium text-bg transition hover:opacity-90 disabled:cursor-default disabled:opacity-50"
+            className="inline-flex h-10 items-center justify-center rounded-control bg-hot px-4 text-[13px] font-medium text-[#231306] transition hover:opacity-90 disabled:cursor-default disabled:opacity-50"
           >
             {loading ? "分析中" : "向分析师提问"}
           </button>
@@ -109,9 +109,9 @@ export function AnalystConsole() {
       {message && <p role="alert" className="text-[12.5px] text-hot">{message}</p>}
 
       {history.length > 0 && (
-        <section className="border border-line bg-surface p-5">
+        <section className="rounded-panel bg-bg-sunk/60 p-5">
           <h2 className="text-[11px] font-semibold tracking-[0.14em] text-ink-4">近期查询</h2>
-          <div className="mt-3 divide-y divide-line">
+          <div className="mt-3 space-y-2">
             {history.slice(0, 5).map((item) => (
               <button
                 key={item.id}
@@ -133,7 +133,7 @@ export function AnalystConsole() {
 
       {result && (
         <section className="space-y-4">
-          <article className="border border-line bg-surface p-5">
+          <article className="rounded-panel bg-bg-sunk/60 p-5">
             <h2 className="text-[11px] font-semibold tracking-[0.14em] text-ink-4">分析报告</h2>
             <pre className="mt-3 whitespace-pre-wrap font-sans text-[13px] leading-7 text-ink">{result.answer}</pre>
           </article>
@@ -168,7 +168,7 @@ export function AnalystConsole() {
 function CitationCard({ title, empty, children }: { title: string; empty: string; children: ReactNode }) {
   const hasChildren = Array.isArray(children) ? children.length > 0 : !!children;
   return (
-    <section className="border border-line bg-surface p-5">
+    <section className="rounded-panel bg-bg-sunk/60 p-5">
       <h3 className="text-[11px] font-semibold tracking-[0.14em] text-ink-4">{title}</h3>
       <div className="mt-3 space-y-3">{hasChildren ? children : <p className="text-[12px] text-ink-4">{empty}</p>}</div>
     </section>

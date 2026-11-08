@@ -24,34 +24,24 @@ function scoreLabel(score: number): string {
   return "低";
 }
 
-const CATEGORY_TONES: Record<string, string> = {
-  industry_economy: "#9a7635",
-  vehicle_news: "#55739a",
-  smart_driving_cabin: "#6f6595",
-  powertrain_chassis: "#4d8062",
-  digital_it: "#667085",
-  ai: "#2f6f61",
-};
-
 export function RelatedSignalList({ signals }: { signals: FeedItemSummary[] }) {
   if (signals.length === 0) {
     return <p className="py-5 text-[12px] leading-relaxed text-ink-4">暂无同类公开信号</p>;
   }
 
   return (
-    <div>
+    <div className="space-y-2">
       {signals.map((signal) => {
         const image = signal.media?.[0] ?? signal.x?.media?.[0];
         const at = signal.publishedAt ?? signal.timelineAt;
         const score = signal.score === null ? null : Math.round(signal.score);
         const category = signal.category ? CATEGORY_LABELS[signal.category] : "未分类";
-        const tone = CATEGORY_TONES[signal.category ?? ""] ?? "#2f6f61";
 
         return (
-          <article key={signal.id} className="group border-b border-line-soft py-3 transition-colors">
+          <article key={signal.id} className="group rounded-control px-2 py-3 transition-colors hover:bg-accent-soft">
             <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px] text-ink-3">
               <div className="flex min-w-0 items-center gap-1.5 truncate">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-[1px]" style={{ backgroundColor: tone }} />
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
                 <span className="truncate font-medium">{category}</span>
                 <span className="shrink-0 text-ink-4">·</span>
                 <span className="truncate">{shortSourceName(signal.source.name)}</span>
@@ -61,7 +51,7 @@ export function RelatedSignalList({ signals }: { signals: FeedItemSummary[] }) {
 
             <div className="flex items-start gap-2.5">
               <Link to={`/items/${signal.id}`} className="block min-w-0 flex-1">
-                <h3 className="line-clamp-2 text-[15px] font-semibold leading-[1.5] text-[#1e4e79] transition-colors hover:text-[var(--link)] dark:text-[#9fbad5] sm:text-[14px] sm:leading-snug">
+                <h3 className="line-clamp-2 text-[15px] font-semibold leading-[1.5] text-ink transition-colors hover:text-accent sm:text-[14px] sm:leading-snug">
                   {signal.title}
                 </h3>
               </Link>
@@ -84,7 +74,7 @@ export function RelatedSignalList({ signals }: { signals: FeedItemSummary[] }) {
 
             <div className="mt-2 flex items-center justify-between text-[11px]">
               <div className="flex items-center gap-1.5">
-                <span className="font-mono text-xs font-bold text-accent">{score ?? "—"}</span>
+                <span className="font-mono text-xs font-bold text-hot">{score ?? "—"}</span>
                 {score !== null && <span className="text-[10px] text-ink-3">{scoreLabel(score)}</span>}
               </div>
               <div className="flex items-center gap-2 text-ink-3">

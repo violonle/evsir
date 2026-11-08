@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   电仕 EVSir's warm green editorial palette and semantic surface tokens.
+   电仕 EVSir's blue and orange editorial palette and semantic surface tokens.
    Components use the semantic names below; values change per theme only.
    --------------------------------------------------------------------------- */
 
@@ -21,12 +21,12 @@
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
   /* Brand (VI), fixed across themes. */
-  --color-brand-teal: #176b75;
-  --color-brand-cyan-0: #5deef0;
-  --color-brand-cyan-20: #2ce2e8;
-  --color-brand-cyan-54: #12ccd8;
-  --color-brand-cyan-82: #08abc2;
-  --color-brand-cyan-100: #078ea9;
+  --color-brand-teal: #2455d9;
+  --color-brand-cyan-0: #e3ecff;
+  --color-brand-cyan-20: #c5d5ff;
+  --color-brand-cyan-54: #8eaeff;
+  --color-brand-cyan-82: #315fda;
+  --color-brand-cyan-100: #2455d9;
 
   /* Semantic colours. */
   --color-bg: var(--bg);
@@ -123,7 +123,7 @@
   --page-max-wide: max(1200px, calc(270dvh - 236px));
   --page-max-reading: max(1100px, calc(200dvh - 236px));
   color-scheme: light;
-  --bg: #faf9f6;
+  --bg: #ffffff;
   --bg-sunk: #f3f3ef;
   --bg-muted: #e9ede9;
   --surface: #ffffff;
@@ -139,14 +139,15 @@
   --line: #dfe4e1;
   --line-strong: #d1d9d5;
   --line-soft: #e9ede9;
-  --accent: #176b75;
-  --accent-ink: #145f68;
-  --accent-soft: rgba(23, 107, 117, 0.08);
-  --accent-softer: rgba(23, 107, 117, 0.05);
+  --accent: #2455d9;
+  --accent-ink: #173fab;
+  --accent-soft: rgba(36, 85, 217, 0.08);
+  --accent-softer: rgba(36, 85, 217, 0.05);
   --accent-contrast: #ffffff;
   --note: #526f72;
-  --hot: #b3402a;
-  --hot-soft: rgba(179, 64, 42, 0.08);
+  --hot: #ec9521;
+  --hot-ink: #ec9521;
+  --hot-soft: rgba(236, 149, 33, 0.12);
   --amber: #b8873a;
   --amber-ink: #7c5a24;
   --amber-soft: rgba(184, 135, 58, 0.1);
@@ -160,7 +161,7 @@
   --cal-key-confirmed: color-mix(in srgb, var(--ok-ink) 30%, var(--surface));
   --cal-key-announced: color-mix(in srgb, var(--amber-ink) 30%, var(--surface));
   --panel-quiet: color-mix(in srgb, var(--bg) 48%, var(--surface));
-  --rank-1: #b3402a;
+  --rank-1: #bd4b00;
   --rank-2: #a3642f;
   --rank-3: #96702e;
   --rank-rest: #6b7684;
@@ -171,7 +172,7 @@
   --shadow-pop: 0 12px 32px rgba(28, 39, 51, 0.12);
   --prose-ink: #26323a;
   --code-bg: #f6f7f4;
-  --selection: rgba(23, 107, 117, 0.16);
+  --selection: rgba(36, 85, 217, 0.16);
 }
 
 [data-theme="dark"] {
@@ -192,14 +193,15 @@
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.12);
   --line-soft: rgba(255, 255, 255, 0.06);
-  --accent: #12ccd8;
-  --accent-ink: #2ce2e8;
-  --accent-soft: rgba(18, 204, 216, 0.12);
-  --accent-softer: rgba(18, 204, 216, 0.06);
+  --accent: #8eaeff;
+  --accent-ink: #b4c8ff;
+  --accent-soft: rgba(142, 174, 255, 0.12);
+  --accent-softer: rgba(142, 174, 255, 0.06);
   --accent-contrast: #000000;
   --note: #8fb8a8;
-  --hot: #d86a52;
-  --hot-soft: rgba(216, 106, 82, 0.12);
+  --hot: #ec9521;
+  --hot-ink: #ec9521;
+  --hot-soft: rgba(236, 149, 33, 0.16);
   --amber: #d3b26a;
   --amber-ink: #d3b26a;
   --amber-soft: rgba(211, 178, 106, 0.12);
@@ -218,7 +220,7 @@
   --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.45);
   --prose-ink: #d7dfdf;
   --code-bg: #10151c;
-  --selection: rgba(18, 204, 216, 0.22);
+  --selection: rgba(142, 174, 255, 0.22);
 }
 
 @layer base {
@@ -235,6 +237,10 @@
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 1.5;
+  }
+  /* Bordered public controls and panels use soft corners unless a component specifies a shape. */
+  :where(.evsir-shell :is(article, section, div, a, button, input, textarea, select)[class~="border"]) {
+    border-radius: var(--radius-control);
   }
   ::selection {
     background: var(--selection);
@@ -262,30 +268,30 @@
 /* Public pages use EVSir's visual language; admin pages keep their existing tokens. */
 .evsir-shell {
   color-scheme: light;
-  font-family: "Inter", "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-sans: "Inter", "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
   --page-max-wide: 1120px;
   --page-max-reading: 1120px;
-  --color-brand-teal: #2f6f61;
+  --color-brand-teal: #2455d9;
   --color-brand-cyan-0: #d5e7df;
   --color-brand-cyan-20: #b7d6c9;
   --color-brand-cyan-54: #83b6a5;
   --color-brand-cyan-82: #4c8b78;
-  --color-brand-cyan-100: #2f6f61;
-  --radius-mark: 0;
-  --radius-control: 0;
-  --radius-tile: 0;
-  --radius-card: 0;
-  --radius-panel: 0;
-  --radius-sheet: 0;
+  --color-brand-cyan-100: #2455d9;
+  --radius-mark: 6px;
+  --radius-control: 10px;
+  --radius-tile: 12px;
+  --radius-card: 14px;
+  --radius-panel: 16px;
+  --radius-sheet: 20px;
   --bg: #ffffff;
   --bg-sunk: #f7f8f5;
-  --bg-muted: #edf5f1;
+  --bg-muted: #eff4ff;
   --surface: #ffffff;
   --surface-2: #ffffff;
   --raised: #ffffff;
-  --sidebar: #fbfbf8;
-  --daybar: #edf5f1;
+  --sidebar: #ffffff;
+  --daybar: #f1f5fc;
   --field: #f7f8f5;
   --ink: #141713;
   --ink-2: #30352e;
@@ -294,14 +300,15 @@
   --line: #e6e8e1;
   --line-strong: #cfd5ca;
   --line-soft: #e6e8e1;
-  --accent: #2f6f61;
-  --accent-ink: #2f6f61;
-  --accent-soft: rgba(47, 111, 97, 0.09);
-  --accent-softer: rgba(47, 111, 97, 0.05);
+  --accent: #2455d9;
+  --accent-ink: #173fab;
+  --accent-soft: rgba(36, 85, 217, 0.09);
+  --accent-softer: rgba(36, 85, 217, 0.05);
   --accent-contrast: #ffffff;
   --note: #667067;
-  --hot: #b25e3d;
-  --hot-soft: rgba(178, 94, 61, 0.08);
+  --hot: #ec9521;
+  --hot-ink: #ec9521;
+  --hot-soft: rgba(236, 149, 33, 0.12);
   --amber: #a57c38;
   --amber-ink: #765a2e;
   --amber-soft: rgba(165, 124, 56, 0.1);
@@ -314,7 +321,7 @@
   --cal-key-confirmed: color-mix(in srgb, var(--ok-ink) 30%, var(--surface));
   --cal-key-announced: color-mix(in srgb, var(--amber-ink) 30%, var(--surface));
   --panel-quiet: color-mix(in srgb, var(--bg) 48%, var(--surface));
-  --rank-1: #b25e3d;
+  --rank-1: #bd4b00;
   --rank-2: #a57c38;
   --rank-3: #818248;
   --rank-rest: #667067;
@@ -325,7 +332,7 @@
   --shadow-pop: 0 12px 32px rgba(20, 23, 19, 0.12);
   --prose-ink: #20241e;
   --code-bg: #f7f8f5;
-  --selection: rgba(47, 111, 97, 0.16);
+  --selection: rgba(36, 85, 217, 0.16);
 }
 
 .evsir-shell .graph-page {
@@ -345,36 +352,37 @@
 
 [data-theme="dark"] .evsir-shell {
   color-scheme: dark;
-  --color-brand-teal: #83b6a5;
+  --color-brand-teal: #8eaeff;
   --color-brand-cyan-0: #d5e7df;
   --color-brand-cyan-20: #b7d6c9;
   --color-brand-cyan-54: #83b6a5;
   --color-brand-cyan-82: #9bc8b8;
   --color-brand-cyan-100: #9bc8b8;
-  --bg: #10120f;
-  --bg-sunk: #141713;
-  --bg-muted: #191d18;
-  --surface: #141713;
-  --surface-2: #191d18;
-  --raised: #141713;
-  --sidebar: #0c0f0c;
-  --daybar: #17241f;
-  --field: #191d18;
-  --ink: #eee9df;
-  --ink-2: #ddd9cf;
-  --ink-3: #a8aea5;
-  --ink-4: #838a81;
-  --line: #2b3028;
-  --line-strong: #424a3d;
-  --line-soft: #2b3028;
-  --accent: #83b6a5;
-  --accent-ink: #9bc8b8;
-  --accent-soft: rgba(131, 182, 165, 0.12);
-  --accent-softer: rgba(131, 182, 165, 0.06);
-  --accent-contrast: #10120f;
-  --note: #a8aea5;
-  --hot: #d69a7c;
-  --hot-soft: rgba(214, 154, 124, 0.12);
+  --bg: #101722;
+  --bg-sunk: #171e2b;
+  --bg-muted: #1d2635;
+  --surface: #171e2b;
+  --surface-2: #1d2635;
+  --raised: #171e2b;
+  --sidebar: #0d131d;
+  --daybar: #1d2c4d;
+  --field: #1d2635;
+  --ink: #ecf1fa;
+  --ink-2: #d9e1ee;
+  --ink-3: #a9b7c9;
+  --ink-4: #899aaf;
+  --line: #2c3749;
+  --line-strong: #46556b;
+  --line-soft: #2c3749;
+  --accent: #8eaeff;
+  --accent-ink: #b4c8ff;
+  --accent-soft: rgba(142, 174, 255, 0.12);
+  --accent-softer: rgba(142, 174, 255, 0.06);
+  --accent-contrast: #101722;
+  --note: #a9b7c9;
+  --hot: #ec9521;
+  --hot-ink: #ec9521;
+  --hot-soft: rgba(236, 149, 33, 0.16);
   --amber: #d1b77e;
   --amber-ink: #d1b77e;
   --amber-soft: rgba(209, 183, 126, 0.12);
@@ -385,41 +393,36 @@
   --rank-1: #d69a7c;
   --rank-2: #d1b77e;
   --rank-3: #9ed39d;
-  --rank-rest: #a8aea5;
+  --rank-rest: #a9b7c9;
   --shadow-card: none;
   --shadow-card-hover: none;
   --shadow-soft: 0 6px 18px rgba(0, 0, 0, 0.35);
   --shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.45);
   --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.45);
-  --prose-ink: #ddd9cf;
-  --code-bg: #141713;
-  --selection: rgba(131, 182, 165, 0.22);
+  --prose-ink: #d9e1ee;
+  --code-bg: #171e2b;
+  --selection: rgba(142, 174, 255, 0.22);
 }
 
 /* The desktop rail uses the original EVSir AppSidebar palette and sizing tokens. */
 .evsir-shell .evsir-sidebar {
   --foreground: #141713;
-  --accent: #2f6f61;
-  --accent-soft: #edf5f1;
+  --accent: #2455d9;
+  --accent-soft: #edf3ff;
   --muted: #667067;
   --muted-soft: #f7f8f5;
   --border: #e6e8e1;
-  --sidebar: #fbfbf8;
+  --sidebar: #ffffff;
 }
 
 [data-theme="dark"] .evsir-shell .evsir-sidebar {
-  --foreground: #eee9df;
-  --accent: #83b6a5;
-  --accent-soft: #17241f;
-  --muted: #a8aea5;
-  --muted-soft: #191d18;
-  --border: #2b3028;
-  --sidebar: #0c0f0c;
-}
-
-.evsir-shell,
-.evsir-shell * {
-  border-radius: 0 !important;
+  --foreground: #ecf1fa;
+  --accent: #8eaeff;
+  --accent-soft: #1d2c4d;
+  --muted: #a9b7c9;
+  --muted-soft: #1d2635;
+  --border: #2c3749;
+  --sidebar: #0d131d;
 }
 
 .evsir-shell .source-avatar,
@@ -429,9 +432,9 @@
 
 .evsir-shell h1,
 .evsir-shell .editorial-headline {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 500;
-  letter-spacing: -0.025em;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: normal;
 }
 
 @layer components {
@@ -581,8 +584,8 @@
 .sign-in-page.evsir-auth {
   --background: #ffffff;
   --foreground: #141713;
-  --accent: #2f6f61;
-  --accent-soft: #edf5f1;
+  --accent: #2455d9;
+  --accent-soft: #edf3ff;
   --link: #365f8c;
   --card: #ffffff;
   --muted: #667067;
@@ -603,8 +606,8 @@
 [data-theme="dark"] .sign-in-page.evsir-auth {
   --background: #10120f;
   --foreground: #eee9df;
-  --accent: #83b6a5;
-  --accent-soft: #17241f;
+  --accent: #8eaeff;
+  --accent-soft: #1d2c4d;
   --link: #9fbad5;
   --card: #141713;
   --muted: #a8aea5;
@@ -623,7 +626,7 @@
   grid-template-columns: minmax(0, 1.12fr) minmax(380px, 0.88fr);
   overflow: hidden;
   border: 1px solid #141713;
-  border-radius: 0;
+  border-radius: 20px;
   background: #141713;
 }
 
@@ -664,7 +667,7 @@
 
 @media (max-width: 759px) {
   .sign-in-page.evsir-auth { min-height: 100svh; place-items: start center; padding: 16px 12px; }
-  .signal-login-frame { width: 100%; min-height: 0; grid-template-columns: 1fr; border-width: 1px; border-radius: 0; }
+  .signal-login-frame { width: 100%; min-height: 0; grid-template-columns: 1fr; border-width: 1px; border-radius: 18px; }
   .signal-login-frame__hero { min-height: 270px; }
   .signal-login-frame__hero-copy { right: 22px; bottom: 24px; left: 22px; }
   .signal-login-frame__hero-copy h2 { font-size: clamp(34px, 9.5vw, 52px); white-space: normal; }
@@ -893,4 +896,20 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.551 0.027 264.364);
+}
+
+/* Use the primary blue for small text; orange remains a fill and large-score accent. */
+.evsir-shell .text-hot { color: var(--accent); }
+
+/* Invert the supplied transparent logo in dark mode, preserving its internal contrast. */
+[data-theme="dark"] .brand-logo { filter: invert(1); }
+
+/* Homepage context groups are separated by space, not editorial rules. */
+.home-rail-panel {
+  border-radius: 16px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
+}
+[data-theme="dark"] .home-rail-panel {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
 }

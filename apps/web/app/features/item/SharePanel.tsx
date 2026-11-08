@@ -102,7 +102,7 @@ export function SharePanel({ open, title, summary, url, onClose, onPoster }: Sha
       <Presence show={open} enter="anim-fade-in" exit="anim-fade-out" duration={180}>
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
           <button type="button" aria-label="关闭分享面板" className="absolute inset-0 bg-[rgba(8,14,15,0.55)] backdrop-blur-[3px]" onClick={onClose} />
-          <section role="dialog" aria-modal="true" aria-labelledby="share-panel-title" className="relative z-10 max-h-[90dvh] w-full max-w-[480px] overflow-y-auto rounded-none border border-line bg-surface px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 shadow-[var(--shadow-pop)] sm:px-6 sm:pb-6 sm:pt-5">
+          <section role="dialog" aria-modal="true" aria-labelledby="share-panel-title" className="relative z-10 max-h-[90dvh] w-full max-w-[480px] overflow-y-auto rounded-control border border-line bg-surface px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 shadow-[var(--shadow-pop)] sm:px-6 sm:pb-6 sm:pt-5">
             <span className="mx-auto mb-4 block h-1 w-10 rounded-full bg-line-strong sm:hidden" aria-hidden="true" />
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
@@ -115,13 +115,13 @@ export function SharePanel({ open, title, summary, url, onClose, onPoster }: Sha
               </button>
             </div>
 
-            <div className="mt-5 rounded-none border border-line bg-bg-sunk/70 px-4 py-3.5">
+            <div className="mt-5 rounded-control border border-line bg-bg-sunk/70 px-4 py-3.5">
               <p className="line-clamp-2 text-[13px] font-semibold leading-[1.55] text-ink">{title}</p>
               {summary && <p className="mt-1.5 line-clamp-2 text-[12px] leading-relaxed text-ink-3">{summary}</p>}
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3">
-              <button type="button" onClick={() => void shareWithFriend()} className="group flex min-h-[76px] min-w-0 items-center gap-3 rounded-none border border-line bg-surface p-3 text-left transition-all hover:border-[#28c445]/50 hover:bg-[#28c445]/[0.035] active:scale-[0.99]">
+              <button type="button" onClick={() => void shareWithFriend()} className="group flex min-h-[76px] min-w-0 items-center gap-3 rounded-control border border-line bg-surface p-3 text-left transition-all hover:border-[#28c445]/50 hover:bg-[#28c445]/[0.035] active:scale-[0.99]">
                 <span className="grid size-12 shrink-0 place-items-center transition-transform group-hover:scale-[1.03]">
                   <WechatIcon className="size-11" />
                 </span>
@@ -131,7 +131,7 @@ export function SharePanel({ open, title, summary, url, onClose, onPoster }: Sha
                 </span>
               </button>
 
-              <button type="button" onClick={() => { onClose(); onPoster(); }} className="group flex min-h-[76px] min-w-0 items-center gap-3 rounded-none border border-line bg-surface p-3 text-left transition-all hover:border-[#f57659]/50 hover:bg-[#f57659]/[0.035] active:scale-[0.99]">
+              <button type="button" onClick={() => { onClose(); onPoster(); }} className="group flex min-h-[76px] min-w-0 items-center gap-3 rounded-control border border-line bg-surface p-3 text-left transition-all hover:border-[#f57659]/50 hover:bg-[#f57659]/[0.035] active:scale-[0.99]">
                 <span className="grid size-12 shrink-0 place-items-center transition-transform group-hover:scale-[1.03]">
                   <MomentsIcon className="size-11" />
                 </span>
@@ -141,7 +141,7 @@ export function SharePanel({ open, title, summary, url, onClose, onPoster }: Sha
                 </span>
               </button>
 
-              <button type="button" onClick={() => { onClose(); onPoster(); }} className="group flex min-h-[76px] min-w-0 items-center gap-3 rounded-none border border-line bg-surface p-3 text-left transition-all hover:border-accent/40 hover:bg-accent-softer active:scale-[0.99]">
+              <button type="button" onClick={() => { onClose(); onPoster(); }} className="group flex min-h-[76px] min-w-0 items-center gap-3 rounded-control border border-line bg-surface p-3 text-left transition-all hover:border-accent/40 hover:bg-accent-softer active:scale-[0.99]">
                 <span className="grid size-12 shrink-0 place-items-center transition-transform group-hover:scale-[1.03]">
                   <PosterLinkIcon className="size-11" />
                 </span>
@@ -151,7 +151,7 @@ export function SharePanel({ open, title, summary, url, onClose, onPoster }: Sha
                 </span>
               </button>
 
-              <button type="button" onClick={() => void copyShareText()} className="group flex min-h-[76px] min-w-0 items-center gap-3 rounded-none border border-line bg-surface p-3 text-left transition-all hover:border-accent/40 hover:bg-accent-softer active:scale-[0.99]">
+              <button type="button" onClick={() => void copyShareText()} className="group flex min-h-[76px] min-w-0 items-center gap-3 rounded-control border border-line bg-surface p-3 text-left transition-all hover:border-accent/40 hover:bg-accent-softer active:scale-[0.99]">
                 <span className="grid size-12 shrink-0 place-items-center transition-transform group-hover:scale-[1.03]">
                   <CopyLinkIcon className="size-11" />
                 </span>

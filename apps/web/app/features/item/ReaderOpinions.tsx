@@ -214,7 +214,7 @@ export function ReaderOpinions({ signalId }: { signalId: string }) {
               </div>
               <div className="mt-3 flex gap-2">
                 <input value={content} onChange={(event) => setContent(event.target.value)} maxLength={200} placeholder="分享你的行业观点..." className="min-w-0 flex-1 border border-line-strong bg-bg px-3 py-2.5 text-[13px] text-ink placeholder:text-ink-4 focus:border-accent focus:outline-none" />
-                <button type="submit" disabled={!content.trim() || busy || loading} className="shrink-0 bg-ink px-4 py-2.5 text-[12px] font-medium text-bg disabled:opacity-45">
+                <button type="submit" disabled={!content.trim() || busy || loading} className="shrink-0 rounded-control bg-hot px-4 py-2.5 text-[12px] font-medium text-[#231306] disabled:opacity-45">
                   {busy ? "提交中" : "发布"}
                 </button>
               </div>

@@ -89,8 +89,8 @@ export default function Home() {
           />
           <div className="mt-5 xl:hidden"><NewsletterSubscribe /></div>
         </div>
-        <RightRail className="hidden space-y-7 xl:block">
-            <RightRailSection title={<span id="home-trends">趋势雷达</span>} right={<MoreLink to="/trends">更多</MoreLink>}>
+        <RightRail className="hidden space-y-3 lg:!border-l-0 lg:!pl-0 xl:block">
+            <RightRailSection quiet className={trends.length ? "home-rail-panel" : "px-4 py-2"} title={<span id="home-trends">趋势雷达</span>} right={<MoreLink to="/trends">更多</MoreLink>}>
               {insightUnavailable ? (
                 <p className="py-5 text-[12px] leading-relaxed text-ink-4">趋势数据暂时无法加载。</p>
               ) : trends.length === 0 ? (
@@ -98,7 +98,7 @@ export default function Home() {
               ) : (
                 <ol>
                   {trends.slice(0, 5).map((trend) => (
-                    <li key={trend.slug} className="border-b border-line-soft">
+                    <li key={trend.slug}>
                       <Link to={`/trends/${trend.slug}`} className="grid grid-cols-[minmax(0,1fr)_84px] items-center gap-2 py-3 group">
                         <span className="min-w-0">
                           <span className="block truncate text-[12.5px] font-medium text-ink group-hover:text-accent">{trend.name}</span>
@@ -112,7 +112,7 @@ export default function Home() {
               )}
             </RightRailSection>
 
-            <RightRailSection title={<span id="home-topics">实体索引</span>} right={<MoreLink to="/topics">全部</MoreLink>}>
+            <RightRailSection quiet className="home-rail-panel" title={<span id="home-topics">实体索引</span>} right={<MoreLink to="/topics">全部</MoreLink>}>
               {insightUnavailable ? (
                 <p className="py-5 text-[12px] leading-relaxed text-ink-4">主题数据暂时无法加载。</p>
               ) : topics.length === 0 ? (
@@ -120,8 +120,8 @@ export default function Home() {
               ) : (
                 <ul className="mt-2">
                   {topics.slice(0, 7).map((topic) => (
-                    <li key={topic.slug} className="border-b border-line-soft">
-                      <Link to={`/topics/${topic.slug}`} className="flex items-center justify-between gap-3 py-2 text-[12.5px] text-ink-2 hover:text-accent">
+                    <li key={topic.slug}>
+                      <Link to={`/topics/${topic.slug}`} className="flex items-center justify-between gap-3 rounded-control px-2 py-2 text-[12.5px] text-ink-2 transition-colors hover:bg-accent-soft hover:text-accent">
                         <span className="truncate">{topic.name}</span>
                         <span className="mono shrink-0 text-[10.5px] text-ink-4">{topic.total}</span>
                       </Link>
@@ -131,7 +131,7 @@ export default function Home() {
               )}
             </RightRailSection>
 
-            <RightRailSection title="热门话题" right={<MoreLink to="/topics">全部</MoreLink>}>
+            <RightRailSection quiet className={hotTopics.length ? "home-rail-panel" : "px-4 py-2"} title="热门话题" right={<MoreLink to="/topics">全部</MoreLink>}>
               {insightUnavailable ? (
                 <p className="py-5 text-[12px] leading-relaxed text-ink-4">热门话题暂时无法加载。</p>
               ) : hotTopics.length === 0 ? (
@@ -139,8 +139,8 @@ export default function Home() {
               ) : (
                 <ul>
                   {hotTopics.map((topic) => (
-                    <li key={topic.slug} className="border-b border-line-soft">
-                      <Link to={`/topics/${topic.slug}`} className="flex items-center justify-between gap-3 py-2 text-[12.5px] text-ink-2 hover:text-accent">
+                    <li key={topic.slug}>
+                      <Link to={`/topics/${topic.slug}`} className="flex items-center justify-between gap-3 rounded-control px-2 py-2 text-[12.5px] text-ink-2 transition-colors hover:bg-accent-soft hover:text-accent">
                         <span className="truncate">{topic.name}</span>
                         <span className="mono shrink-0 text-[10.5px] text-ink-4">{topic.recent}</span>
                       </Link>
@@ -150,13 +150,13 @@ export default function Home() {
               )}
             </RightRailSection>
 
-            <RightRailSection title="观察清单" right={<MoreLink to="/watchlists">管理</MoreLink>}>
+            <RightRailSection quiet className="home-rail-panel" title="观察清单" right={<MoreLink to="/watchlists">管理</MoreLink>}>
               <HomeWatchlistPanel />
             </RightRailSection>
 
-            <NewsletterSubscribe />
+            <div className="home-rail-panel"><NewsletterSubscribe /></div>
 
-            <div className="flex flex-wrap gap-3 border-t border-line pt-4 text-[11px] text-ink-4">
+            <div className="flex flex-wrap gap-3 px-4 pt-2 text-[11px] text-ink-4">
               <Link to="/graph" className="hover:text-accent">实体图谱 →</Link>
               <Link to="/threads" className="hover:text-accent">新闻脉络 →</Link>
             </div>

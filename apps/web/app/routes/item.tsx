@@ -114,7 +114,7 @@ export default function ItemPage() {
   const showOutline = item.outline.length >= 3;
   const originalLabel = isX ? "在 X 查看原推" : "阅读原文";
   const score = item.score === null ? null : Math.round(item.score);
-  const scoreTone = "text-accent";
+  const scoreTone = "text-hot";
 
   const related = item.relatedStories.filter((s) => s.publicId !== item.story?.publicId);
 
@@ -134,7 +134,7 @@ export default function ItemPage() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={originalLabel}
-        className="inline-flex h-11 w-full min-w-0 items-center justify-center gap-1 whitespace-nowrap border border-ink bg-bg-sunk px-0.5 text-[12px] font-medium text-ink transition-colors hover:bg-ink hover:text-bg sm:gap-2 sm:px-5 sm:text-[14px]"
+        className="inline-flex h-11 w-full min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-control border border-ink bg-bg-sunk px-0.5 text-[12px] font-medium text-ink transition-colors hover:bg-hot hover:text-[#231306] sm:gap-2 sm:px-5 sm:text-[14px]"
       >
         {isX ? <><span className="sm:hidden">原推</span><span className="hidden sm:inline">{originalLabel}</span></> : originalLabel} <IconExternal size={14} />
       </a>
@@ -142,17 +142,17 @@ export default function ItemPage() {
         type="button"
         aria-label="分享给好友 / 朋友圈海报"
         onClick={() => setSharePanelOpen(true)}
-        className="inline-flex h-11 w-full min-w-0 items-center justify-center gap-1 whitespace-nowrap border border-line-strong bg-bg-sunk px-1.5 text-[13px] font-medium text-ink-2 transition-colors hover:border-ink-4 hover:text-ink sm:gap-2 sm:px-4"
+        className="inline-flex h-11 w-full min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-control border border-line-strong bg-bg-sunk px-1.5 text-[13px] font-medium text-ink-2 transition-colors hover:border-ink-4 hover:text-ink sm:gap-2 sm:px-4"
       >
         <IconShare size={15} /><span className="sm:hidden">分享</span><span className="hidden sm:inline">分享给好友 / 朋友圈海报</span>
       </button>
-      <span className="size-11 shrink-0 border border-line-strong"><StarButton item={item} size={42} className="!rounded-none" /></span>
+      <span className="size-11 shrink-0 rounded-control border border-line-strong"><StarButton item={item} size={42} className="rounded-control" /></span>
       {item.markdownAvailable && (
         <a
           href={`/items/${item.id}/markdown`}
           download
           aria-label="下载 Markdown"
-          className="inline-flex h-11 w-full min-w-0 items-center justify-center gap-1 whitespace-nowrap border border-line-strong px-0.5 text-[12px] font-medium text-ink-2 transition-colors hover:border-ink-4 hover:text-ink sm:gap-2 sm:px-4 sm:text-[13px]"
+          className="inline-flex h-11 w-full min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-control border border-line-strong px-0.5 text-[12px] font-medium text-ink-2 transition-colors hover:border-ink-4 hover:text-ink sm:gap-2 sm:px-4 sm:text-[13px]"
         >
           <IconDownload size={15} /> 下载 Markdown
         </a>
@@ -177,7 +177,7 @@ export default function ItemPage() {
             ) : (
               <div className="mb-5 mt-3 flex items-center justify-between gap-3 border-b border-line pb-3 text-[12.5px] text-ink-3">
                 <div className="flex min-w-0 items-center gap-2 overflow-hidden">
-                  {item.category && !isSocial && <><span className="size-1.5 shrink-0 bg-accent" aria-hidden="true" /><span className="shrink-0 font-semibold">{CATEGORY_LABELS[item.category]}</span><span className="text-ink-4" aria-hidden="true">·</span></>}
+                  {item.category && !isSocial && <><span className="size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" /><span className="shrink-0 font-semibold">{CATEGORY_LABELS[item.category]}</span><span className="text-ink-4" aria-hidden="true">·</span></>}
                   <span className="truncate">{isX ? item.x!.authorName : shortSourceName(item.source.name)}</span>
                   {isX && <span className="shrink-0">· @{item.x!.handle} · X</span>}
                 </div>
@@ -262,7 +262,7 @@ export default function ItemPage() {
                     )}
                   </div>
                   {!isX && articleMedia.length > 0 && (
-                    <MediaGallery media={articleMedia.slice(0, 1)} postUrl={item.links.original} className="mt-0 w-full max-w-[190px] self-start justify-self-end [&_button]:!rounded-none [&_a]:!rounded-none" />
+                    <MediaGallery media={articleMedia.slice(0, 1)} postUrl={item.links.original} className="mt-0 w-full max-w-[190px] self-start justify-self-end [&_button]:rounded-control [&_a]:rounded-control" />
                   )}
                 </div>
               </section>
@@ -374,9 +374,9 @@ export default function ItemPage() {
           <TrendVote signalId={item.id} />
         </div>
 
-        <RightRail className="space-y-7 pt-2 lg:border-l-0 lg:pl-0 xl:border-l xl:border-line xl:pl-6 2xl:pl-8">
-          <RightRailSection title="概览">
-            <dl className="divide-y divide-line-soft text-[12px]">
+        <RightRail className="space-y-3 pt-2 lg:!border-l-0 lg:!pl-0">
+          <RightRailSection quiet className="home-rail-panel" title="概览">
+            <dl className="space-y-1 text-[12px]">
               <div className="flex items-start justify-between gap-4 py-2.5 first:pt-0">
                 <dt className="shrink-0 text-ink-4">来源</dt>
                 <dd className="min-w-0 break-words text-right text-ink-2">{overviewSource}</dd>
@@ -391,11 +391,11 @@ export default function ItemPage() {
               </div>
               <div className="flex items-start justify-between gap-4 py-2.5 last:pb-0">
                 <dt className="shrink-0 text-ink-4">综合评分</dt>
-                <dd className="font-semibold text-right text-accent">{item.score === null ? "暂无" : Math.round(item.score)}</dd>
+                <dd className="font-semibold text-right text-hot">{item.score === null ? "暂无" : Math.round(item.score)}</dd>
               </div>
             </dl>
           </RightRailSection>
-          <RightRailSection title="相关信号">
+          <RightRailSection quiet className="home-rail-panel" title="相关信号">
             <RelatedSignalList signals={item.relatedSignals} />
           </RightRailSection>
         </RightRail>

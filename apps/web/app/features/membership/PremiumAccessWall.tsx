@@ -58,15 +58,15 @@ export function PremiumAccessWall({
 
   return (
     <div className="mx-auto w-full max-w-[var(--page-max-wide)] pb-10">
-      <header className="border-b border-line pb-5 pt-5 lg:pt-1">
+      <header className="pb-5 pt-5 lg:pt-1">
         <p className="text-[11px] font-semibold tracking-[0.14em] text-ink-4">高级会员专享</p>
         <h1 className="editorial-headline mt-2 text-[27px] leading-tight text-ink sm:text-[31px]">{title}</h1>
         <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-ink-3">{description} 升级高级会员即可使用，并保留公开精选内容的正常浏览。</p>
       </header>
 
       <div className="mt-6 grid w-full gap-4 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.06fr)_minmax(0,1.06fr)]">
-        <section className="flex flex-col border border-line bg-surface p-5">
-          <span className="inline-flex self-start bg-bg-sunk px-2.5 py-1 text-[11px] font-medium text-ink-3">{freePlan.displayName}</span>
+        <section className="flex flex-col rounded-panel bg-bg-sunk/60 p-5">
+          <span className="inline-flex self-start rounded-control bg-bg-sunk px-2.5 py-1 text-[11px] font-medium text-ink-3">{freePlan.displayName}</span>
           <div className="mt-4 text-[25px] font-semibold text-ink">¥0 <span className="text-[12px] font-normal text-ink-4">/ 永久</span></div>
           <p className="mt-1 text-[12px] text-ink-3">{freePlan.description}</p>
           <ul className="mt-4 flex-1 space-y-2 text-[12px] leading-relaxed text-ink-3">{benefits(freePlan).map((item) => <li key={item}>· {item}</li>)}</ul>
@@ -74,9 +74,9 @@ export function PremiumAccessWall({
         </section>
 
         {priceOptions.map((option) => (
-          <section key={option.interval} className={`flex flex-col border p-6 ${option.interval === "year" ? "border-ink bg-surface" : "border-line bg-surface"}`}>
+          <section key={option.interval} className={`flex flex-col rounded-panel p-6 ${option.interval === "year" ? "bg-accent-soft" : "bg-bg-sunk/60"}`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex bg-bg-sunk px-2.5 py-1 text-[11px] font-medium text-ink-3">高级会员 · {option.label}</span>
+              <span className="inline-flex rounded-control bg-bg-sunk px-2.5 py-1 text-[11px] font-medium text-ink-3">高级会员 · {option.label}</span>
               {option.interval === "year" && <span className="text-[10px] font-semibold text-accent">年度方案</span>}
             </div>
             <div className="mt-4 text-[25px] font-semibold text-ink">{option.price ? `${formatPrice(option.price)} / ${option.interval === "year" ? "年" : "月"}` : "订阅金额待配置"}</div>

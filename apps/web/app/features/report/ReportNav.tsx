@@ -103,7 +103,7 @@ export function ReportPhoneNav({ kind, index, current, today }: { kind: ReportKi
           {recent.map((e) => {
             const on = e.key === current;
             return (
-              <Link key={e.key} to={reportPath(kind, e.key)} aria-current={on ? "page" : undefined} className={`${chip} ${on ? "border-ink bg-ink font-semibold text-bg" : "border-line-strong bg-surface text-ink-2 active:bg-bg-sunk"}`}>
+              <Link key={e.key} to={reportPath(kind, e.key)} aria-current={on ? "page" : undefined} className={`${chip} ${on ? "border-hot bg-hot font-semibold text-[#231306]" : "border-line-strong bg-surface text-ink-2 active:bg-bg-sunk"}`}>
                 {kind === "daily" ? <RegularLatinNumeric text={chipLabel(kind, e.key, index, today)} /> : chipLabel(kind, e.key, index, today)}
               </Link>
             );

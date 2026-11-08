@@ -54,7 +54,7 @@ export default function AnalystPage() {
       )}
     >
       <div className="min-w-0">
-        <header className="border-y border-line py-6 sm:py-8">
+        <header className="py-6 sm:py-8">
           <p className="text-[11px] font-semibold tracking-[0.16em] text-ink-4">AI ANALYST</p>
           <h1 className="editorial-headline mt-2.5 text-[28px] leading-tight text-ink sm:text-[34px]">Ask the Signal Corpus</h1>
           <p className="mt-3 max-w-2xl text-[13px] leading-relaxed text-ink-3">Query the current news intelligence layer and get a cited analyst read.</p>

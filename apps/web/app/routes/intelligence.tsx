@@ -56,7 +56,7 @@ export default function IntelligencePage() {
         {result.trends.length === 0 ? (
           <p className="py-3 text-[12px] text-ink-4">暂无活跃趋势。</p>
         ) : (
-          <div className="divide-y divide-line-soft">
+          <div className="space-y-1">
             {result.trends.slice(0, 6).map((trend) => (
               <Link key={trend.slug} to={`/trends/${encodeURIComponent(trend.slug)}`} className="block py-3 text-ink-2 hover:text-accent">
                 <span className="block truncate text-[12.5px] font-medium">{trend.name}</span>
@@ -78,7 +78,7 @@ export default function IntelligencePage() {
   return (
     <WideLayout aside={rail} className="pt-5 lg:pt-0">
       <div className="min-w-0">
-        <header className="border-b border-line pb-5 pt-1">
+        <header className="pb-5 pt-1">
           <p className="text-[11px] font-semibold tracking-[0.14em] text-ink-4">高级情报</p>
           <h1 className="editorial-headline mt-2 text-[28px] leading-tight text-ink sm:text-[32px]">情报工作台</h1>
           <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-ink-3">
@@ -96,17 +96,17 @@ export default function IntelligencePage() {
             <span className="mono text-[11px] text-ink-4">{result.reports.length} 份报告</span>
           </div>
           {result.reports.length === 0 ? (
-            <div className="border-y border-line py-12 text-center text-[12.5px] text-ink-4">暂无已生成的趋势报告。情报管道导入或生成后，报告将在此显示。</div>
+            <div className="rounded-panel bg-bg-sunk/60 py-12 text-center text-[12.5px] text-ink-4">暂无已生成的趋势报告。情报管道导入或生成后，报告将在此显示。</div>
           ) : (
             <div className="grid gap-3 md:grid-cols-2">
               {result.reports.map((report) => (
-                <article key={report.id} className="border border-line bg-surface p-5">
+                <article key={report.id} className="rounded-panel bg-bg-sunk/60 p-5">
                   <div className="flex items-center justify-between gap-3">
                     <Link to={`/trends/${encodeURIComponent(report.trendSlug)}`} className="text-[13px] font-semibold text-ink hover:text-accent">{report.trendName}</Link>
                     <span className="shrink-0 text-[10px] tracking-[0.1em] text-ink-4">{PERIOD_LABELS[report.period] ?? report.period}</span>
                   </div>
                   <p className="mt-3 line-clamp-4 text-[12.5px] leading-6 text-ink-3">{report.summary}</p>
-                  {report.futureOutlook && <p className="mt-3 border-t border-line-soft pt-3 text-[12.5px] leading-6 text-ink-2">{report.futureOutlook}</p>}
+                  {report.futureOutlook && <p className="mt-3 pt-3 text-[12.5px] leading-6 text-ink-2">{report.futureOutlook}</p>}
                 </article>
               ))}
             </div>

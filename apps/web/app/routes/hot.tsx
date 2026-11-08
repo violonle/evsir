@@ -143,7 +143,7 @@ function Lead({ e }: { e: HotEntryView }) {
         <div className="flex w-full shrink-0 items-end justify-between gap-5 sm:ml-auto sm:w-auto sm:justify-end">
           {!panel && <Sparkline values={e.spark} area className="h-10 w-[140px] text-accent" />}
           <div className="text-right">
-            <div className="mono text-[34px] font-semibold leading-none tracking-[-0.03em] text-ink">{Math.round(e.heat)}</div>
+            <div className="mono text-[34px] font-semibold leading-none tracking-[-0.03em] text-accent">{Math.round(e.heat)}</div>
             <div className="mt-1 text-[11.5px] text-ink-4">热度指数</div>
           </div>
           <ResourceActions kind="story" id={e.story.publicId} title={e.story.title} summary={e.summary ?? e.latest ?? ""} url={`/story/${encodeURIComponent(e.story.publicId)}`} size={28} />
@@ -176,7 +176,7 @@ function Runner({ e }: { e: HotEntryView }) {
         </div>
         <div className="flex items-end gap-3">
           <Sparkline values={e.spark} className="h-7 w-[92px] text-accent" />
-          <span className="mono text-[24px] font-semibold leading-none tracking-[-0.02em] text-ink">{Math.round(e.heat)}</span>
+          <span className="mono text-[24px] font-semibold leading-none tracking-[-0.02em] text-hot">{Math.round(e.heat)}</span>
           <ResourceActions kind="story" id={e.story.publicId} title={e.story.title} summary={e.summary ?? ""} url={`/story/${encodeURIComponent(e.story.publicId)}`} size={26} />
         </div>
       </div>
@@ -207,7 +207,7 @@ function Row({ e }: { e: HotEntryView }) {
             <span className="num">{e.sourceCount}</span> 个来源
           </span>
           <span className="ml-auto flex items-center gap-2">
-            <span className="mono text-[17px] font-semibold leading-none text-ink">{Math.round(e.heat)}</span>
+            <span className="mono text-[17px] font-semibold leading-none text-hot">{Math.round(e.heat)}</span>
             <Delta trend={e.trend} pct={e.trendPct} />
           </span>
         </div>
@@ -220,7 +220,7 @@ function Row({ e }: { e: HotEntryView }) {
       </div>
       <Sparkline values={e.spark} className="hidden h-7 w-[104px] text-accent lg:block" />
       <div className="hidden flex-col items-end gap-1 lg:flex">
-        <span className="mono text-[20px] font-semibold leading-none tracking-[-0.02em] text-ink">{Math.round(e.heat)}</span>
+        <span className="mono text-[20px] font-semibold leading-none tracking-[-0.02em] text-hot">{Math.round(e.heat)}</span>
         <Delta trend={e.trend} pct={e.trendPct} />
         <ResourceActions kind="story" id={e.story.publicId} title={e.story.title} summary={e.summary ?? ""} url={`/story/${encodeURIComponent(e.story.publicId)}`} size={25} />
       </div>

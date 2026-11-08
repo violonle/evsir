@@ -77,10 +77,10 @@ export function RailSection({ title, children, className = "" }: { title: ReactN
 }
 
 /** A plain homepage-style section in a right rail, optionally with a quiet value at the right. */
-export function RightRailSection({ title, right, children, className = "" }: { title: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
+export function RightRailSection({ title, right, children, className = "", quiet = false }: { title: ReactNode; right?: ReactNode; children: ReactNode; className?: string; quiet?: boolean }) {
   return (
     <section className={className}>
-      <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
+      <div className={`flex items-baseline justify-between gap-3 ${quiet ? "" : "border-b border-line pb-2"}`}>
         <h2 className="text-[14px] font-semibold text-ink">{title}</h2>
         {typeof right === "string" || typeof right === "number" ? <span className="num text-[11.5px] text-ink-4">{right}</span> : right}
       </div>

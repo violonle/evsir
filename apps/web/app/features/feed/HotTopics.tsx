@@ -57,7 +57,7 @@ export function HotTopics({ entries }: { entries: HotStripEntry[] }) {
               </span>
               <span className="flex items-center justify-end gap-2.5 sm:contents">
                 <span className="whitespace-nowrap text-right text-[12.5px] text-ink-4" title="热度指数">
-                  <span className="num text-[13.5px] font-semibold text-ink-2">{Math.round(e.heat)}</span> 热度
+                  <span className="num text-[13.5px] font-semibold text-hot">{Math.round(e.heat)}</span> 热度
                 </span>
                 <span className="flex w-5 justify-center">
                   <TrendMark trend={e.trend} />

@@ -83,7 +83,7 @@ export const FeedItem = memo(function FeedItem({ item, group, filters, read = fa
         <div className="flex min-w-0 items-start gap-3">
           <div className="min-w-0 flex-1">{item.socialTitle && <h3 className="mt-2 line-clamp-2 text-[17px] font-bold leading-[1.5]"><IntentLink to={`/items/${item.id}`} onClick={open}>{item.socialTitle}</IntentLink></h3>}<SocialPostPreview item={item} read={read} onOpen={open} /></div>
           {socialImage && (
-            <Link to={`/items/${item.id}`} onClick={open} aria-label="打开帖子查看图片" className="relative z-10 mt-2 block h-[76px] w-[96px] shrink-0 overflow-hidden border border-line-soft bg-bg-sunk sm:h-[90px] sm:w-[120px]">
+            <Link to={`/items/${item.id}`} onClick={open} aria-label="打开帖子查看图片" className="relative z-10 mt-2 block h-[76px] w-[96px] shrink-0 overflow-hidden rounded-tile border border-line-soft bg-bg-sunk sm:h-[90px] sm:w-[120px]">
               <img src={socialImage.poster ?? socialImage.url} srcSet={socialImage.srcSet} sizes="(min-width: 640px) 120px, 96px" alt={socialImage.alt ?? ""} loading="lazy" decoding="async" className="size-full object-cover" />
             </Link>
           )}

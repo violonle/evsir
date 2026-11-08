@@ -73,7 +73,7 @@ export default function TrendPage() {
           {!reports.premium ? (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border border-line bg-bg-sunk p-4">
               <div><p className="text-[13px] font-semibold text-ink">高级会员可阅读趋势研判与前瞻</p><p className="mt-1 text-[11.5px] text-ink-3">报告按趋势主题和时间范围整理，并引用支撑信号。</p></div>
-              <Link to="/pricing" className="bg-ink px-3 py-2 text-[12px] font-semibold text-bg hover:opacity-85">查看订阅方案</Link>
+              <Link to="/pricing" className="rounded-control bg-hot px-3 py-2 text-[12px] font-semibold text-[#231306] hover:opacity-85">查看订阅方案</Link>
             </div>
           ) : (
             <ol className="divide-y divide-line border-b border-line">
@@ -111,7 +111,7 @@ export default function TrendPage() {
                   <Link to={`/items/${encodeURIComponent(item.id)}`} className="mt-1.5 line-clamp-2 block text-[14px] font-semibold leading-[1.55] text-ink hover:text-accent">{item.title}</Link>
                   {item.summary && <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-ink-3">{item.summary}</p>}
                 </div>
-                {item.media?.[0] ? <Link to={`/items/${encodeURIComponent(item.id)}`} aria-label={`阅读：${item.title}`}><img src={item.media[0].url} srcSet={item.media[0].srcSet} alt="" loading="lazy" className="size-[68px] object-cover ring-1 ring-line-soft sm:size-[84px]" /></Link> : <span className="text-right font-mono text-[12px] text-ink-4">{item.score ?? "—"}</span>}
+                {item.media?.[0] ? <Link to={`/items/${encodeURIComponent(item.id)}`} aria-label={`阅读：${item.title}`}><img src={item.media[0].url} srcSet={item.media[0].srcSet} alt="" loading="lazy" className="size-[68px] object-cover ring-1 ring-line-soft sm:size-[84px]" /></Link> : <span className="text-right font-mono text-[12px] text-hot">{item.score ?? "—"}</span>}
               </li>
             ))}
           </ol>

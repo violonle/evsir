@@ -34,20 +34,20 @@ export default function ThreadsPage() {
     <div className="pb-10">
       <IntelligenceTabs active="threads" />
       {threads.length === 0 ? (
-        <div className="mt-5 border-x border-b border-line bg-surface"><EmptyState title="暂无可串联的精选动态">同一实体有两条以上已发布精选信号后，会自动形成新闻脉络。</EmptyState></div>
+        <div className="mt-5 overflow-hidden rounded-panel bg-bg-sunk/60"><EmptyState title="暂无可串联的精选动态">同一实体有两条以上已发布精选信号后，会自动形成新闻脉络。</EmptyState></div>
       ) : (
-        <div className="mt-5 divide-y divide-line border-b border-line">
+        <div className="mt-5 space-y-3">
           {threads.map((thread) => (
-            <Link key={thread.slug} to={`/threads/${encodeURIComponent(thread.slug)}`} className="group block py-5 transition-colors hover:bg-bg-sunk/35">
+            <Link key={thread.slug} to={`/threads/${encodeURIComponent(thread.slug)}`} className="group block rounded-panel bg-bg-sunk/60 p-5 transition-colors hover:bg-accent-soft">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <h2 className="truncate text-[17px] font-semibold text-ink group-hover:text-accent">{thread.name}</h2>
-                    <span className="border border-line px-1.5 py-0.5 text-[10px] text-ink-4">{GROUP[thread.group]}</span>
+                    <span className="rounded-control bg-surface px-1.5 py-0.5 text-[10px] text-ink-4">{GROUP[thread.group]}</span>
                   </div>
                   <p className="mt-1 text-[12px] leading-relaxed text-ink-3">{thread.description}</p>
                 </div>
-                <span className="shrink-0 bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent">{thread.itemCount} 篇</span>
+                <span className="shrink-0 rounded-control bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent">{thread.itemCount} 篇</span>
               </div>
               {thread.preview.length > 0 && <ol className="mt-4 space-y-2.5">
                 {thread.preview.map((signal, index) => (
@@ -58,7 +58,7 @@ export default function ThreadsPage() {
                   </li>
                 ))}
               </ol>}
-              <div className="mt-3 border-t border-line-soft pt-2.5 text-[11px] text-ink-4">
+              <div className="mt-3 pt-2.5 text-[11px] text-ink-4">
                 最近更新 {thread.latestAt ? relativeTime(thread.latestAt) : "未知"}
               </div>
             </Link>

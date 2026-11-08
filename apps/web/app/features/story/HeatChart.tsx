@@ -87,9 +87,9 @@ export function HeatChart({ points }: { points: HeatPoint[] }) {
   return (
     <div>
       <p className="text-[12.5px] text-ink-3">
-        当前热度 <b className="num font-semibold text-ink">{Math.round(last.p!.heat)}</b>
+        当前热度 <b className="num font-semibold text-hot">{Math.round(last.p!.heat)}</b>
         <span className="mx-1.5 text-ink-4">·</span>
-        可比范围峰值 <b className="num font-semibold text-ink">{Math.round(peak.p!.heat)}</b>
+        可比范围峰值 <b className="num font-semibold text-hot">{Math.round(peak.p!.heat)}</b>
         <span className="num text-ink-4">（{monthDayTime(new Date(peak.t).toISOString())}）</span>
         <span className="mx-1.5 text-ink-4">·</span>
         近 24 小时可比范围变化{" "}

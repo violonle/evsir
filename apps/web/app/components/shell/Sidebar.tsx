@@ -1,4 +1,5 @@
 import { SITE } from "@evsir/industry/site";
+import { BrandLogo } from "../Logo";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useChangelogSeen } from "../../lib/local-state";
@@ -47,12 +48,7 @@ export function Sidebar({ changelogVersion }: { changelogVersion: string | null 
   return (
     <aside className="evsir-sidebar hidden min-h-screen w-[232px] shrink-0 border-r border-[var(--border)] bg-[var(--sidebar)] px-3 py-6 lg:flex lg:flex-col">
       <Link to="/" className="group block text-center" aria-label={`${SITE.name} 首页`}>
-        <div className="editorial-headline text-6xl text-[var(--foreground)]">
-          EVSir<span className="ml-1 font-sans text-xs tracking-normal text-[var(--muted)]">V2.0</span>
-        </div>
-        <p className="mx-auto mt-2 text-xs leading-5 text-[var(--muted)]" style={{ width: "180px" }}>
-          {SITE.tagline}
-        </p>
+        <BrandLogo className="mx-auto w-[185px] max-w-full" />
       </Link>
 
       <nav className="mt-9 space-y-1" aria-label="主导航">

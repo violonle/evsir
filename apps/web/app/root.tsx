@@ -10,7 +10,7 @@ import "./app.css";
 import { Sidebar } from "./components/shell/Sidebar";
 import { MobileTabBar } from "./components/shell/MobileTabBar";
 import { BackToTop, NavigationProgress } from "./components/shell/Chrome";
-import { RingMark, Wordmark } from "./components/Logo";
+import { BrandLogo, RingMark } from "./components/Logo";
 import { ThemeSwitch } from "./components/shell/ThemeSwitch";
 import { SearchField, SearchIconLink } from "./features/feed/Filters";
 import { buttonClass } from "./components/ui/Controls";
@@ -86,7 +86,7 @@ function SiteHeader() {
   return (
     <header className="mb-5 flex flex-col gap-3 border-b border-line pb-4 sm:mb-7 sm:pb-6 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex items-center justify-between lg:hidden">
-        <Wordmark size={26} className="text-ink" />
+        <BrandLogo className="w-[140px]" />
         <div className="flex items-center gap-1">
           <SearchIconLink />
           <ReaderMenu />
@@ -138,7 +138,7 @@ function SiteFooter() {
     <footer className="border-t border-line py-6 text-[11.5px] text-ink-4">
       <div className="grid gap-6 sm:grid-cols-[minmax(160px,0.8fr)_minmax(0,2fr)] sm:gap-10">
         <div className="sm:pt-0.5">
-          <Wordmark size={24} className="text-ink" />
+          <BrandLogo className="w-[150px]" />
           <p className="mt-1.5">{SITE.footerNote}</p>
           <p className="mt-2 text-[10.5px]">© 2026 电仕 EVSir · 汽车与新能源科技情报分析平台</p>
         </div>

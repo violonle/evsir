@@ -52,7 +52,7 @@ export default function PosterSheet({ id, title, open, onClose, src: posterSrc, 
           role="dialog"
           aria-modal="true"
           aria-labelledby="poster-sheet-title"
-          className="poster-sheet anim-sheet-in relative z-10 flex max-h-[92dvh] w-full max-w-[480px] flex-col overflow-hidden rounded-none border border-line bg-surface shadow-[var(--shadow-pop)]"
+          className="poster-sheet anim-sheet-in relative z-10 flex max-h-[92dvh] w-full max-w-[480px] flex-col overflow-hidden rounded-control border border-line bg-surface shadow-[var(--shadow-pop)]"
         >
           <span className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-line-strong sm:hidden" aria-hidden="true" />
 
@@ -68,7 +68,7 @@ export default function PosterSheet({ id, title, open, onClose, src: posterSrc, 
           </header>
 
           <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-3 sm:px-6">
-            <div className={`relative mx-auto ${aspect === "9/14" ? "aspect-[9/14]" : "aspect-[3/4]"} w-full max-w-[320px] overflow-hidden rounded-none border border-line bg-bg-sunk`}>
+            <div className={`relative mx-auto ${aspect === "9/14" ? "aspect-[9/14]" : "aspect-[3/4]"} w-full max-w-[320px] overflow-hidden rounded-control border border-line bg-bg-sunk`}>
               {!loaded && !failed && (
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-surface-2 text-ink-3">
                   <span className="grid size-10 place-items-center rounded-full bg-accent-soft text-accent"><IconImage size={20} /></span>
@@ -100,12 +100,12 @@ export default function PosterSheet({ id, title, open, onClose, src: posterSrc, 
               <a
                 href={src}
                 download={fileName}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-none bg-accent px-4 text-[13px] font-semibold text-accent-contrast transition-colors hover:bg-accent-ink"
+                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-control bg-accent px-4 text-[13px] font-semibold text-accent-contrast transition-colors hover:bg-accent-ink"
               >
                 <IconDownload size={16} /> 保存图片
               </a>
               {canShareFile && (
-                <button type="button" onClick={share} disabled={!loaded || failed} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-none border border-line-strong bg-surface px-4 text-[13px] font-semibold text-ink transition-colors hover:border-ink-4 disabled:cursor-not-allowed disabled:opacity-45">
+                <button type="button" onClick={share} disabled={!loaded || failed} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-4 text-[13px] font-semibold text-ink transition-colors hover:border-ink-4 disabled:cursor-not-allowed disabled:opacity-45">
                   <IconShare size={16} /> 分享
                 </button>
               )}
