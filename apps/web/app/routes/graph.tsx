@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { Link, useLoaderData, useNavigate, useSearchParams } from "react-router";
 import type { GraphNetwork } from "@evsir/contracts/intelligence";
 import { CATEGORY_KEYS, CATEGORY_LABELS, isCategoryKey } from "@evsir/contracts/taxonomy";
@@ -6,7 +6,7 @@ import type { Route } from "./+types/graph";
 import { apiGet, queryString } from "../lib/api.server";
 import { pageMeta } from "../lib/seo";
 import { loadPremiumAccess } from "../lib/membership.server";
-import { PremiumAccessWall } from "../features/membership/PremiumAccessWall";
+import { PremiumAccessDialog } from "../features/membership/PremiumAccessDialog";
 import { IntelligenceTabs } from "../features/intelligence/IntelligenceTabs";
 import { EmptyState } from "../components/ui/Page";
 import GraphView, { GraphLegend } from "../features/graph/GraphView";
@@ -16,7 +16,6 @@ const ENTITY_TYPES = ["all", "company", "product", "technology", "person", "even
 
 export async function loader({ request }: Route.LoaderArgs) {
   const access = await loadPremiumAccess(request);
-  if (!access.allowed) return { gated: true as const, access };
   const url = new URL(request.url);
   const rawCategory = url.searchParams.get("category");
   const rawType = url.searchParams.get("type") ?? "all";
@@ -27,11 +26,11 @@ export async function loader({ request }: Route.LoaderArgs) {
     type: type === "all" ? null : type,
     limit: "all",
   })}`, { signal: request.signal, headers: { cookie: request.headers.get("cookie") ?? "" } });
-  return { gated: false as const, access, ...network, category, type };
+  return { access, ...network, category, type };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  return pageMeta({ title: "新闻图谱", description: "可视化汽车与科技新闻中的实体关系，发现产业关联。", path: "/graph", noindex: loaderData?.gated });
+  return pageMeta({ title: "新闻图谱", description: "可视化汽车与科技新闻中的实体关系，发现产业关联。", path: "/graph" });
 }
 
 export function headers() {
@@ -40,10 +39,10 @@ export function headers() {
 
 export default function GraphPage() {
   const result = useLoaderData<typeof loader>();
-  if (result.gated) return <PremiumAccessWall access={result.access} title="新闻图谱" description="浏览汽车行业实体关系、共同报道证据与主体详情。" returnTo="/graph" />;
   const { entities, relations, category, type } = result;
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const [target, setTarget] = useState<string | null>(null);
   const data: GraphData = {
     nodes: entities.map((entity) => ({ id: entity.id, name: entity.name, type: entity.type, description: entity.description ?? undefined })),
     links: relations.map((relation) => ({ source: relation.source, target: relation.target, relationType: relation.relationType, confidence: relation.confidence })),
@@ -57,10 +56,14 @@ export default function GraphPage() {
     const query = params.toString();
     return query ? `/graph?${query}` : "/graph";
   }, [searchParams, category, type]);
-  const handleNodeClick = useCallback((node: GraphNode) => navigate(`/graph/${encodeURIComponent(node.id)}`), [navigate]);
+  const handleNodeClick = useCallback((node: GraphNode) => {
+    const path = `/graph/${encodeURIComponent(node.id)}`;
+    if (result.access.allowed) navigate(path); else setTarget(path);
+  }, [navigate, result.access.allowed]);
 
   return (
     <div className="graph-page pb-10">
+      <PremiumAccessDialog open={target !== null} onClose={() => setTarget(null)} title="图谱实体详情" description="查看关联实体、共同报道证据与精选文章。" returnTo={target ?? "/graph"} access={result.access} />
       <IntelligenceTabs active="graph" />
 
       <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto pb-1">

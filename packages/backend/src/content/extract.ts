@@ -1,5 +1,6 @@
 // Article body extraction: readable text from the article page, or "unconfirmed" — never a wrong body.
 // Jina Reader is the budgeted fallback for pages that only render in a browser.
+import * as cheerio from "cheerio";
 import { Readability } from "@mozilla/readability";
 import { parseHTML } from "linkedom";
 import { sql } from "../db.ts";
@@ -68,18 +69,50 @@ function markdownToHtml(md: string): string {
     .join("");
 }
 
-export async function extractFromUrl(url: string, opts: { allowJina: boolean; subject: string }): Promise<ExtractedBody | null> {
+/** Sina's Weibo mirror uses a dedicated article element; generic Readability may select navigation. */
+export function sinaWeiboBody(html: string, url: string): ExtractedBody | null {
+  const $ = cheerio.load(html);
+  const article = $("article.article-content").first();
+  if (!article.length) return null;
+  article.find(".publish-info, script, style, nav, footer").remove();
+  const images: ExtractedBody["images"] = [];
+  const seen = new Set<string>();
+  article.find(".image-grid img, .article-image img, figure img").each((_i, node) => {
+    const image = $(node);
+    const raw = image.attr("data-src") || image.attr("src");
+    if (!raw || images.length >= 9) return;
+    try {
+      const target = new URL(raw, url);
+      if (target.hostname !== "sinaimg.cn" && !target.hostname.endsWith(".sinaimg.cn")) return;
+      if (target.protocol !== "https:" && target.protocol !== "http:") return;
+      target.protocol = "https:";
+      const imageUrl = target.toString();
+      if (seen.has(imageUrl)) return;
+      seen.add(imageUrl);
+      images.push({ kind: "image", url: imageUrl, width: null, height: null });
+    } catch { /* Ignore invalid image URLs. */ }
+  });
+  // Media is shown once by the social gallery, not duplicated inside the post body.
+  article.find(".image-grid, .article-image").remove();
+  article.find("figure img").remove();
+  const clean = sanitizeBody(article.html() ?? "", url);
+  const text = stripTags(clean);
+  if (!text.trim() && images.length === 0) return null;
+  return { html: clean, text, images, via: "readability" };
+}
+
+export async function extractFromUrl(url: string, opts: { allowJina: boolean; subject: string; sinaWeibo?: boolean }): Promise<ExtractedBody | null> {
   try {
     const res = await guardedFetch(url, { timeoutMs: 20_000, maxBytes: 6 * 1024 * 1024 });
     const type = res.headers.get("content-type") ?? "";
     if (res.status === 200 && /html/.test(type)) {
-      const got = readable(res.text(), res.url);
+      const got = opts.sinaWeibo ? sinaWeiboBody(res.text(), res.url) : readable(res.text(), res.url);
       if (got) return got;
     }
   } catch {
     // fall through to Jina
   }
-  if (!opts.allowJina) return null;
+  if (opts.sinaWeibo || !opts.allowJina) return null;
   try {
     const page = await jinaRead(url, { purpose: "body_fallback", subject: opts.subject });
     const html = trimTrailingChrome(sanitizeBody(markdownToHtml(page.markdown), url));
@@ -105,11 +138,11 @@ export function pageFetchable(url: string, sourceKind: string): boolean {
 
 /** Fetches and stores the body of one article. Unconfirmed bodies are recorded as such. */
 export async function extractArticleBody(articleId: string, allowJina = process.env.JINA_BODY_FALLBACK !== "false"): Promise<"ok" | "unconfirmed" | "skipped"> {
-  const [a] = await sql<{ id: string; url: string; body_status: string; revision: number; x_post: { tweetId?: string } | null }[]>`
-    SELECT id, url, body_status, revision, x_post FROM articles WHERE id = ${articleId}`;
+  const [a] = await sql<{ id: string; source_id: string; url: string; body_status: string; revision: number; x_post: { tweetId?: string } | null }[]>`
+    SELECT id, source_id, url, body_status, revision, x_post FROM articles WHERE id = ${articleId}`;
   if (!a || a.body_status === "ok") return "skipped";
   if (a.x_post?.tweetId) return extractXArticle(a.id, a.x_post.tweetId);
-  const got = await extractFromUrl(a.url, { allowJina, subject: `article:${a.id}` });
+  const got = await extractFromUrl(a.url, { allowJina, subject: `article:${a.id}`, sinaWeibo: /^weibo-\d+$/.test(a.source_id) });
   if (!got) {
     await sql`UPDATE articles SET body_status = 'unconfirmed', updated_at = now() WHERE id = ${articleId} AND body_status <> 'ok'`;
     return "unconfirmed";

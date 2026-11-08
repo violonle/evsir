@@ -13,7 +13,7 @@ const KEYS: Record<SourceRow["kind"], string[]> = {
     "itemSelector", "linkSelector", "titleSelector", "publishedAtSelector", "publishedAtRegex", "publishedAtUtcOffset",
   ],
   json_list: [
-    ...COLLECTED, "url", "mode", "method", "headers", "bodyJson", "jsonKey", "windowVar", "itemsPath", "itemsObjectValues",
+    ...COLLECTED, "url", "mode", "method", "headers", "bodyJson", "jsonKey", "windowVar", "itemsPath", "itemsObjectValues", "adapter", "xhsUserId", "xhsDisplayId",
     "titlePaths", "summaryPaths", "summaryIsBody", "authorPaths", "publishedAtPath", "publishedAtUnit", "externalIdPath",
     "urlTemplate", "urlTemplateFallback", "rawDropKeys", "requireBoolean", "minNumeric",
   ],
@@ -25,7 +25,7 @@ const KEYS: Record<SourceRow["kind"], string[]> = {
 
 // Objects with fixed keys (headers and bodyJson are request data, free-form).
 const NESTED: Record<string, string[]> = {
-  _evsir2: ["initialBackfillLimit", "initialBackfillMonths"],
+  _evsir2: ["initialBackfillLimit", "initialBackfillMonths", "baselineListing"],
   ingestNoiseFilter: ["dropMarkers", "dropMarkersTitleOnly", "keepIfMatches"],
   itemUrlPrefixRewrite: ["from", "to"],
   requireBoolean: ["path", "equals"],
@@ -37,7 +37,7 @@ const NESTED: Record<string, string[]> = {
 };
 
 const VALUES: Record<string, string[]> = {
-  adapter: ["mimo_home"],
+  adapter: ["mimo_home", "xhs_mcp"],
   parseMode: ["html", "markdown", "docusaurus_changelog"],
 };
 
@@ -52,6 +52,9 @@ export function unsupportedConfig(kind: SourceRow["kind"], config: Record<string
       for (const sub of Object.keys(value)) if (!NESTED[key]!.includes(sub)) out.push(`${key}.${sub}`);
     }
   }
+  if ((config?.adapter === "xhs_mcp" && kind !== "json_list") || (config?.adapter === "mimo_home" && kind !== "web_list")) out.push(`adapter=${String(config.adapter)}`);
+  const baseline = (config?._evsir2 as Record<string, unknown> | undefined)?.baselineListing;
+  if (baseline !== undefined && (!["web_list", "rss", "json_list"].includes(kind) || typeof baseline !== "boolean")) out.push("_evsir2.baselineListing");
   return out;
 }
 

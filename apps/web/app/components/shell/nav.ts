@@ -14,6 +14,7 @@ import {
   IconGauge,
   IconGrid,
   IconList,
+  IconMessage,
   IconPhone,
   IconSparkles,
 } from "../icons";
@@ -34,10 +35,11 @@ export const SIDEBAR: Array<{ title: string; items: NavItem[]; icon?: NavItem["i
     items: [
       { to: "/", label: "精选", icon: IconBolt, end: true },
       { to: "/all", label: "全部", icon: IconList },
+      { to: "/all?channel=social", label: "社交媒体", icon: IconMessage },
       { to: "/hot", label: "热点", icon: IconFlame },
       { to: "/daily", label: "日报", icon: IconDoc },
       { to: "/graph", label: "图谱/脉络", icon: IconGrid },
-      { to: "/trends", label: "信号/趋势", icon: IconChart },
+      { to: "/trending", label: "信号/趋势", icon: IconChart },
       { to: "/intelligence", label: "AI 分析", icon: IconSparkles },
     ],
   },
@@ -68,12 +70,13 @@ export const TABBAR: NavItem[] = [
 ];
 
 /** Pages reached from the mobile "更多" tab keep that tab highlighted. */
-export const MORE_PATHS = ["/more", "/graph", "/threads", "/topics", "/trends", "/intelligence", "/agent", "/about", "/changelog", "/feedback", "/terms", "/privacy", "/settings", "/watchlists"];
+export const MORE_PATHS = ["/more", "/graph", "/threads", "/topics", "/trending", "/trends", "/intelligence", "/agent", "/about", "/changelog", "/feedback", "/terms", "/privacy", "/settings", "/watchlists"];
 
 export function tabIsActive(item: NavItem, pathname: string, search = ""): boolean {
   const [path, query] = item.to.split("?", 2);
   if (item.end) return pathname === path;
   if (path === "/more") return MORE_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  if (item.to === "/all" && new URLSearchParams(search).get("channel") === "social") return false;
   if (path === "/daily") return /^\/(daily|weekly|monthly)(\/|$)/.test(pathname);
   if (query) {
     const expected = new URLSearchParams(query);

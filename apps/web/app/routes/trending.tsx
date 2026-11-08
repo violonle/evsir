@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLoaderData } from "react-router";
 import type { MomentumSignalsResponse } from "@evsir/contracts/intelligence";
 import { CATEGORY_LABELS } from "@evsir/contracts/taxonomy";
@@ -7,17 +8,16 @@ import { pageMeta } from "../lib/seo";
 import { monthDayTime, shortSourceName } from "../lib/format";
 import { EmptyState } from "../components/ui/Page";
 import { loadPremiumAccess } from "../lib/membership.server";
-import { PremiumAccessWall } from "../features/membership/PremiumAccessWall";
+import { PremiumAccessDialog } from "../features/membership/PremiumAccessDialog";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const access = await loadPremiumAccess(request);
-  if (!access.allowed) return { gated: true as const, access };
   const data = await loadOr404<MomentumSignalsResponse>("/api/site/trending", { signal: request.signal, headers: { cookie: request.headers.get("cookie") ?? "" } });
-  return { gated: false as const, access, data };
+  return { access, data };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  return pageMeta({ title: "热门信号", description: "按时效、趋势评分、重要性与主题关联度排序的汽车产业精选信号。", path: "/trending", noindex: loaderData?.gated });
+  return pageMeta({ title: "热门信号", description: "按时效、趋势评分、重要性与主题关联度排序的汽车产业精选信号。", path: "/trending" });
 }
 
 export function headers() {
@@ -26,17 +26,18 @@ export function headers() {
 
 export default function TrendingPage() {
   const result = useLoaderData<typeof loader>();
-  if (result.gated) return <PremiumAccessWall access={result.access} title="热门信号" description="高级会员可查看汽车与新能源产业的高动量精选信号。" returnTo="/trending" />;
+  const [wallOpen, setWallOpen] = useState(false);
   const { signals } = result.data;
   return (
     <div className="pb-10">
+      <PremiumAccessDialog open={wallOpen} onClose={() => setWallOpen(false)} title="主题趋势" description="高级会员可查看主题趋势与趋势报告。" returnTo="/trends" access={result.access} />
       <header className="pb-5 pt-5 lg:pt-1">
         <p className="text-[11px] font-semibold tracking-[0.16em] text-accent">行业洞察 / 信号动量</p>
         <h1 className="editorial-headline mt-2 text-[28px] leading-tight text-ink sm:text-[32px]">热门信号</h1>
         <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-ink-3">综合趋势评分、重要性、发布时间与关联主题排序。动量用于反映信号强度，不代表市场预测。</p>
         <nav className="mt-5 flex gap-2 border-b border-line text-[12.5px]" aria-label="趋势视图">
           <Link to="/trending" aria-current="page" className="border-b-2 border-accent px-3 pb-2 font-semibold text-ink">热门信号</Link>
-          <Link to="/trends" className="border-b-2 border-transparent px-3 pb-2 text-ink-3 hover:text-ink">主题趋势</Link>
+          <Link to="/trends" onClick={(event) => { if (!result.access.allowed) { event.preventDefault(); setWallOpen(true); } }} className="border-b-2 border-transparent px-3 pb-2 text-ink-3 hover:text-ink">主题趋势</Link>
         </nav>
       </header>
       {signals.length === 0 ? (

@@ -41,7 +41,11 @@ export interface ItemRow {
   /** Participation mode of the source now (editorial, hot_signal, isolated). */
   source_mode: string;
   source_icon: string | null;
+  source_profile_url: string | null;
+  social_original_title?: string | null;
+  xhs_display_id?: string | null;
   article_media: Array<Record<string, unknown>> | null;
+  post_text: string | null;
   x_post: Record<string, any> | null;
   author: string | null;
   language: string | null;
@@ -57,9 +61,10 @@ export const ITEM_COLUMNS = sql`
   p.article_id AS id, p.revision, p.title, p.original_title, p.summary, p.reason, p.why_it_matters, p.category, p.tags, p.score,
   p.selected, p.eligible, p.channel, p.url, p.published_at, p.discovered_at, p.timeline_at, p.sort_at, p.first_party, p.visibility,
   p.body_mode, p.syndicate, p.indexable, p.visible_after, p.backfill, p.fact_id, p.story_id,
-  s.id AS source_id, s.name AS source_name, s.kind AS source_kind, s.participation_mode AS source_mode, s.icon_url AS source_icon,
-  a.x_post, a.author, a.language,
+  s.id AS source_id, s.name AS source_name, s.kind AS source_kind, s.participation_mode AS source_mode, s.icon_url AS source_icon, s.config->>'profileUrl' AS source_profile_url, s.config->>'xhsDisplayId' AS xhs_display_id,
+  a.x_post, a.author, a.language, a.raw #>> '{social,originalTitle}' AS social_original_title,
   a.media AS article_media,
+  CASE WHEN (s.id ~ '^(weibo|toutiao)-[0-9]+$' OR (s.id ~ '^xhs-stage-[a-f0-9]{24}$' AND p.body_mode = 'full')) AND a.body_status = 'ok' AND p.visibility = 'public' THEN a.body_text END AS post_text,
   st.public_id::text AS story_public_id, st.title AS story_title,
   CASE WHEN p.channel = 'x' THEN tr.body_text END AS zh_text, qt.text_zh AS quoted_zh`;
 
@@ -92,6 +97,7 @@ export function selectedCondition(now: Date) {
 export function channelCondition(channel: ChannelKey | null | undefined) {
   if (!channel || channel === "all") return sql``;
   if (channel === "firstParty") return sql`AND p.first_party`;
+  if (channel === "social") return sql`AND (p.channel = 'x' OR EXISTS (SELECT 1 FROM sources social_source WHERE social_source.id = p.source_id AND social_source.tags @> ARRAY['社交媒体']::text[]))`;
   return sql`AND p.channel = ${channel}`;
 }
 
@@ -124,12 +130,12 @@ function mediaView(m: Record<string, any>, mode: "card" | "thumb" | "full" = "th
   };
 }
 
-function articleMedia(row: Pick<ItemRow, "article_media" | "channel">, mode: "card" | "full", responsive: boolean): MediaView[] {
+function articleMedia(row: Pick<ItemRow, "article_media" | "channel">, mode: "card" | "full", responsive: boolean, limit = 6): MediaView[] {
   if (row.channel !== "news" || !Array.isArray(row.article_media)) return [];
   return row.article_media
     .map((raw) => mediaView(typeof raw === "string" ? { kind: "image", url: raw } : raw, mode, responsive))
     .filter((media): media is MediaView => media !== null)
-    .slice(0, 6);
+    .slice(0, limit);
 }
 
 export function xView(row: Pick<ItemRow, "x_post" | "zh_text"> & Partial<Pick<ItemRow, "quoted_zh">>, compact = false, responsive = compact): XPostView | null {
@@ -166,11 +172,20 @@ export function reportThumbnail(row: ItemRow): MediaView | null {
 
 export function toItemSummary(row: ItemRow): ItemSummary {
   const x = row.channel === "x" ? xView(row, true) : null;
+  const uid = /^weibo-(\d+)$/.exec(row.source_id)?.[1];
+  const toutiaoUid = /^toutiao-(\d+)$/.exec(row.source_id)?.[1];
+  const toutiaoUrl = row.source_profile_url && /^https:\/\/www\.toutiao\.com\/c\/user\/token\/[A-Za-z0-9_=-]+\/?$/.test(row.source_profile_url) ? row.source_profile_url : null;
+  const xueqiuId = /^xueqiu-stage-(\d+)-(?:original|long)$/.exec(row.source_id)?.[1];
+  const zhihuId = /^zhihu-stage-(.+)-(?:answers|posts)$/.exec(row.source_id)?.[1];
+  const xhsId = /^xhs-stage-([a-f0-9]{24})$/.exec(row.source_id)?.[1];
+  const socialId = xueqiuId ?? zhihuId ?? xhsId;
+  const avatar = row.source_icon && !/favicon/i.test(row.source_icon) ? row.source_icon : null;
   return {
     id: row.id,
     revision: row.revision,
     title: row.title,
-    originalTitle: row.original_title,
+    originalTitle: uid && row.body_mode !== "full" ? null : row.original_title,
+    socialTitle: row.social_original_title?.trim() || null,
     summary: row.summary,
     reason: row.selected ? row.reason : null,
     source: {
@@ -178,6 +193,9 @@ export function toItemSummary(row: ItemRow): ItemSummary {
       name: row.source_name,
       kind: row.source_kind,
       firstParty: row.first_party,
+      ...(uid ? { weibo: { uid, name: row.source_name.replace(/^微博\s*[·•]\s*/, ""), profileUrl: `https://weibo.com/u/${uid}`, avatarUrl: proxiedImage(avatar, "avatar"), ...(proxiedImageSet(avatar, "avatar") ? { avatarSrcSet: proxiedImageSet(avatar, "avatar")! } : {}) } } : {}),
+      ...(toutiaoUid && toutiaoUrl ? { toutiao: { uid: toutiaoUid, name: row.source_name.replace(/^头条\s*[·•]\s*/, ""), profileUrl: toutiaoUrl, avatarUrl: proxiedImage(avatar, "avatar"), ...(proxiedImageSet(avatar, "avatar") ? { avatarSrcSet: proxiedImageSet(avatar, "avatar")! } : {}) } } : {}),
+      ...(socialId ? { social: { uid: xhsId ? (row.xhs_display_id || xhsId) : socialId, name: row.source_name.replace(/^(?:雪球|知乎|小红书)\s*[·•]\s*/, "").replace(/\s*[·•]\s*(?:回答|文章)$/, ""), profileUrl: xueqiuId ? `https://xueqiu.com/u/${socialId}` : xhsId ? `https://www.xiaohongshu.com/user/profile/${xhsId}` : `https://www.zhihu.com/people/${socialId}`, avatarUrl: proxiedImage(avatar, "avatar"), ...(proxiedImageSet(avatar, "avatar") ? { avatarSrcSet: proxiedImageSet(avatar, "avatar")! } : {}) } } : {}),
       iconUrl: proxiedImage(row.source_icon, "avatar"),
       ...(proxiedImageSet(row.source_icon, "avatar") ? { iconSrcSet: proxiedImageSet(row.source_icon, "avatar")! } : {}),
     },
@@ -190,20 +208,23 @@ export function toItemSummary(row: ItemRow): ItemSummary {
     score: row.score === null ? null : Math.round(Number(row.score)),
     selected: row.selected,
     channel: row.channel,
-    media: articleMedia(row, "full", true),
+    media: articleMedia(row, "full", true, uid || toutiaoUid || xhsId ? 9 : 6),
     story: row.story_public_id ? { publicId: row.story_public_id, title: row.story_title ?? "" } : null,
     x,
   };
 }
+
+const xhsIdForFeed = (id: string) => /^xhs-stage-[a-f0-9]{24}$/.test(id);
 
 /** Project the shared public article into the exact fields a site card renders. */
 export function toFeedItemSummary(row: ItemRow): FeedItemSummary {
   const item = toItemSummary(row);
   return {
     id: item.id, title: item.title, summary: item.summary, reason: item.reason,
-    source: { name: item.source.name }, publishedAt: item.publishedAt, timelineAt: item.timelineAt,
+    source: { name: item.source.name, ...(item.source.weibo ? { weibo: item.source.weibo } : {}), ...(item.source.toutiao ? { toutiao: item.source.toutiao } : {}), ...(item.source.social ? { social: item.source.social } : {}) }, socialTitle: item.socialTitle, publishedAt: item.publishedAt, timelineAt: item.timelineAt,
     category: item.category, tags: item.tags, score: item.score, selected: item.selected, channel: item.channel,
-    media: articleMedia(row, "card", true).slice(0, 1),
+    media: articleMedia(row, "card", true, item.source.weibo || item.source.toutiao || xhsIdForFeed(row.source_id) ? 9 : 1),
+    ...((item.source.weibo || item.source.toutiao || xhsIdForFeed(row.source_id) || item.channel === "x") ? { postText: (item.source.weibo || item.source.toutiao || xhsIdForFeed(row.source_id)) ? row.post_text : (typeof row.x_post?.text === "string" ? row.x_post.text : null) } : {}),
     x: item.x ? {
       authorName: item.x.authorName, handle: item.x.handle, avatarUrl: item.x.avatarUrl,
       ...(item.x.avatarSrcSet ? { avatarSrcSet: item.x.avatarSrcSet } : {}), media: item.x.media,

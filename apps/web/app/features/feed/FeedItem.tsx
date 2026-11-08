@@ -1,12 +1,13 @@
 // One report in a feed. Mobile titles use the full card width; summaries and thumbnails share the row below.
-import { memo } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { IntentLink } from "../../components/ui/IntentLink";
 import type { GroupInfo, FeedItemSummary, TimelineFilters } from "@evsir/contracts/site";
 import { CATEGORY_LABELS } from "@evsir/contracts/taxonomy";
 import { SelectedBadge } from "../../components/ui/Badge";
+import { socialPlatform } from "../../components/ui/SocialPlatform";
 import { ScoreLabel } from "../../components/ui/Score";
-import { MediaThumbs, ShareLinkButton, SourceLine, StarButton } from "./parts";
+import { ShareLinkButton, SourceLine, StarButton } from "./parts";
 import { GroupDevelopments, GroupSources, LatestDevelopment } from "./ReadingGroup";
 import { QuotedLine } from "../item/QuotedPost";
 
@@ -20,9 +21,36 @@ export interface FeedItemProps {
   showTags?: boolean;
 }
 
+/** Measure the rendered text so the link appears only when two lines actually truncate it. */
+function SocialPostPreview({ item, read, onOpen }: { item: FeedItemSummary; read: boolean; onOpen: () => void }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [truncated, setTruncated] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setTruncated(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [item.postText]);
+  return (
+    <div className="mt-2">
+      <p ref={ref} className={`line-clamp-2 whitespace-pre-line break-words text-[15px] leading-[1.75] ${read ? "text-ink-4" : "text-ink"}`}>
+        <IntentLink to={`/items/${item.id}`} onClick={onOpen} className="after:absolute after:inset-0 after:content-['']">
+          {(item.socialTitle ? item.summary : item.postText) || (socialPlatform(item.source) && item.summary?.startsWith("原文摘录：") ? item.summary : "原文暂不可用，请查看详情。") }
+        </IntentLink>
+      </p>
+      {truncated && <Link to={`/items/${item.id}`} onClick={onOpen} className="relative z-10 mt-1 inline-block text-[13px] text-accent hover:underline">查看更多</Link>}
+    </div>
+  );
+}
+
 export const FeedItem = memo(function FeedItem({ item, group, filters, read = false, onOpen, showTags = false }: FeedItemProps) {
   const isX = item.channel === "x" && !!item.x;
-  const newsImage = !isX ? item.media?.[0] : undefined;
+  const isSocial = isX || !!socialPlatform(item.source);
+  const newsImage = !isSocial ? item.media?.[0] : undefined;
+  const socialImage = isX ? item.x?.media[0] : isSocial ? item.media?.[0] : undefined;
   const open = () => onOpen?.(item.id);
   const showSources = !!group && (group.additionalSourceCount > 0 || (group.developmentCount <= 1 && group.reportCount > 1));
   const showDevelopments = !!group?.story && group.developmentCount > 1;
@@ -31,7 +59,7 @@ export const FeedItem = memo(function FeedItem({ item, group, filters, read = fa
   return (
     <article className="relative min-w-0 lg:card lg:card-hover lg:px-[18px] lg:pb-[14px] lg:pt-[15px]" data-item-id={item.id}>
       <header className="flex min-h-[18px] items-center gap-2 text-[12.5px] leading-[18px] text-ink-4">
-        <SourceLine item={item} className="text-ink-4" />
+        <SourceLine item={item} className="text-ink-4" prominent={isSocial} />
         {item.selected && (
           <span className="hidden lg:inline-flex">
             <SelectedBadge />
@@ -51,12 +79,15 @@ export const FeedItem = memo(function FeedItem({ item, group, filters, read = fa
         </span>
       </header>
 
-      {isX ? (
-        <p className={`mt-2 whitespace-pre-line text-[15px] leading-[1.75] line-clamp-5 lg:line-clamp-4 ${read ? "text-ink-4" : "text-ink"}`}>
-          <IntentLink to={`/items/${item.id}`} onClick={open} className="after:absolute after:inset-0 after:content-['']">
-            {item.summary ?? item.title}
-          </IntentLink>
-        </p>
+      {isSocial ? (
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="min-w-0 flex-1">{item.socialTitle && <h3 className="mt-2 line-clamp-2 text-[17px] font-bold leading-[1.5]"><IntentLink to={`/items/${item.id}`} onClick={open}>{item.socialTitle}</IntentLink></h3>}<SocialPostPreview item={item} read={read} onOpen={open} /></div>
+          {socialImage && (
+            <Link to={`/items/${item.id}`} onClick={open} aria-label="打开帖子查看图片" className="relative z-10 mt-2 block h-[76px] w-[96px] shrink-0 overflow-hidden border border-line-soft bg-bg-sunk sm:h-[90px] sm:w-[120px]">
+              <img src={socialImage.poster ?? socialImage.url} srcSet={socialImage.srcSet} sizes="(min-width: 640px) 120px, 96px" alt={socialImage.alt ?? ""} loading="lazy" decoding="async" className="size-full object-cover" />
+            </Link>
+          )}
+        </div>
       ) : newsImage ? (
         <div className="mt-2 min-w-0 lg:grid lg:grid-cols-[minmax(0,1fr)_148px] lg:gap-x-4">
           <h3 className={`line-clamp-2 text-[17px] font-bold leading-[1.55] ${read ? "text-ink-4" : "text-ink"} lg:col-span-2 lg:row-start-1 lg:line-clamp-none lg:font-[650]`}>
@@ -92,12 +123,11 @@ export const FeedItem = memo(function FeedItem({ item, group, filters, read = fa
         </>
       )}
 
-      {isX && item.x!.media.length > 0 && <MediaThumbs media={item.x!.media} className="mt-2.5" />}
       {isX && item.x!.quoted?.text && <QuotedLine quoted={item.x!.quoted} />}
 
-      {(tags.length > 0 || (showTags && item.category)) && (
+      {(tags.length > 0 || (showTags && !isSocial && item.category)) && (
         <div className="relative z-10 mt-2 hidden flex-wrap gap-x-2.5 gap-y-1 text-[12px] text-ink-4 lg:flex">
-          {showTags && item.category && (
+          {showTags && !isSocial && item.category && (
             <Link to={`/all?category=${item.category}`} className="hover:text-accent">
               {CATEGORY_LABELS[item.category]}
             </Link>

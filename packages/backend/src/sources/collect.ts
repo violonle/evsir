@@ -8,6 +8,7 @@ import { BudgetExceededError } from "../providers/receipts.ts";
 import { fetchRss } from "./rss.ts";
 import { allowed, fetchDetail, fetchWebList, type DetailNeed } from "./web-list.ts";
 import { unsupportedConfig } from "./config-keys.ts";
+import { fetchXhsProfile, fetchXhsDetail, XhsCollectorBusy } from './xhs-mcp.ts';
 import { fetchJsonList } from "./json-list.ts";
 import { fetchXSearch, planXShards, readXSearch, shardHandle, shardQuery, SHARDABLE_SQL, tweetToCandidate, type XBacklog, type XRead } from "./x.ts";
 import { FetchError, type Candidate, type SourceRow } from "./types.ts";
@@ -100,11 +101,13 @@ export async function collectSource(sourceId: string, opts: { force?: boolean } 
     const unsupported = unsupportedConfig(source.kind, source.config);
     if (unsupported.length) throw new FetchError(`unsupported config: ${unsupported.join(", ")}`);
     let candidates: Candidate[];
+    let profileImage: string | null = null;
     let nextCursor: Record<string, unknown> = { ...(source.cursor ?? {}) };
     let detail: Record<string, unknown> | null = null;
     if (source.kind === "rss") {
       const rss = await fetchRss(source, opts);
       candidates = rss.candidates;
+      profileImage = rss.profileImage ?? null;
       // The first import has a smaller backfill cap than later runs: allow the next run to read
       // the ordinary window before accepting 304s. Persist validators only after store succeeds.
       if (!firstImport) nextCursor.rss = rss.validator;
@@ -112,7 +115,9 @@ export async function collectSource(sourceId: string, opts: { force?: boolean } 
       if (rss.notModified) detail = { notModified: true, httpStatus: 304 };
     }
     else if (source.kind === "web_list") candidates = await fetchWebList(source);
-    else if (source.kind === "json_list") candidates = await fetchJsonList(source);
+    else if (source.kind === "json_list" && source.config.adapter === "xhs_mcp") {
+      const profile = await fetchXhsProfile(source); candidates = profile.candidates; profileImage = profile.avatar;
+    } else if (source.kind === "json_list") candidates = await fetchJsonList(source);
     else {
       const x = await fetchXSearch(source);
       candidates = x.candidates;
@@ -126,6 +131,25 @@ export async function collectSource(sourceId: string, opts: { force?: boolean } 
     candidates = candidates.filter((c) => allowed(c.url, source)).map((c) => rewriteUrl(c, source)).filter((c) => !noiseFiltered(c, source));
     if (source.config.sortByPublishedAt) candidates.sort((a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0));
 
+    // A high-volume account listing can expose hundreds of old posts. Opt-in sources baseline the
+    // first listing and then ingest only newly observed identities; no model jobs for old posts.
+    const baselineListing = (source.kind === "web_list" || source.kind === "rss" || source.kind === "json_list") && source.config._evsir2?.baselineListing === true;
+    const priorSeen = baselineListing && Array.isArray(source.cursor?.baselineSeen)
+      ? source.cursor.baselineSeen.filter((value: unknown): value is string => typeof value === "string") : [];
+    const keys = (items: Candidate[]) => items.map((c) => identityKeyFor({ ...c, sourceId, via: "fetch" }));
+    const initialSeen = baselineListing && firstImport ? keys(candidates) : [];
+    if (baselineListing && !firstImport && !Array.isArray(source.cursor?.baselineSeen)) {
+      throw new FetchError("baseline listing state is missing; refusing to import historical items");
+    }
+    if (initialSeen.length > 1000) throw new FetchError("baseline listing exceeds the 1000-item safety limit");
+    if (baselineListing) {
+      if (firstImport) candidates = [];
+      else {
+        const seen = new Set(priorSeen);
+        candidates = candidates.filter((c) => !seen.has(identityKeyFor({ ...c, sourceId, via: "fetch" })));
+      }
+    }
+
     // First import of a new source: bounded, and archived by source time (never "today", never pushed).
     const backfillLimit = Number(source.config._evsir2?.initialBackfillLimit ?? 30);
     const backfillMonths = Number(source.config._evsir2?.initialBackfillMonths ?? 12);
@@ -135,6 +159,12 @@ export async function collectSource(sourceId: string, opts: { force?: boolean } 
     } else if (source.kind !== "x_search") {
       // X keeps every post it read: its watermark already covers them, so a cut here would lose them.
       candidates = candidates.slice(0, MAX_ITEMS_PER_RUN);
+    }
+
+    // Fetch details only after the baseline gate; failures leave the cursor unchanged.
+    if (source.kind === "json_list" && source.config.adapter === "xhs_mcp") {
+      candidates = candidates.slice(0, 5);
+      for (let i = 0; i < candidates.length; i++) candidates[i] = await fetchXhsDetail(candidates[i]!, source);
     }
 
     // Detail pages only for material we have not seen (bounded per run), and only for what the listing lacks.
@@ -181,11 +211,16 @@ export async function collectSource(sourceId: string, opts: { force?: boolean } 
 
     ({ created, revised } = await store(sourceId, candidates, firstImport ? "first-import" : null));
 
+    if (baselineListing) {
+      // Remember the initial listing, but on later runs remember only successfully stored items so
+      // anything beyond the per-run cap remains eligible on the next pass.
+      nextCursor.baselineSeen = [...new Set([...priorSeen, ...(firstImport ? initialSeen : keys(candidates))])].slice(-1000);
+    }
     if (firstImport) nextCursor.initializedAt = new Date().toISOString();
     nextCursor.lastOkAt = new Date().toISOString();
     await sql`
       UPDATE sources SET last_fetch_at = now(), last_ok_at = now(), fail_count = 0, last_error = NULL,
-        health = 'ok', cursor = ${sql.json(nextCursor as never)}, updated_at = now(),
+        health = 'ok', cursor = ${sql.json(nextCursor as never)}, icon_url = COALESCE(${profileImage}, icon_url), updated_at = now(),
         next_fetch_at = now() + make_interval(mins => interval_minutes)
       WHERE id = ${sourceId}`;
     await sql`UPDATE fetch_runs SET status = 'ok', finished_at = now(), found_count = ${found}, new_count = ${created},
@@ -194,6 +229,11 @@ export async function collectSource(sourceId: string, opts: { force?: boolean } 
   } catch (error) {
     const message = String(error instanceof Error ? error.message : error).slice(0, 1000);
     const budget = error instanceof BudgetExceededError;
+    if (error instanceof XhsCollectorBusy) {
+      await sql`UPDATE sources SET next_fetch_at = now() + interval '2 minutes', updated_at = now() WHERE id = ${sourceId}`;
+      await sql`UPDATE fetch_runs SET status = 'skipped', finished_at = now(), found_count = ${found}, new_count = 0, error = ${message} WHERE id = ${run!.id}`;
+      return { sourceId, status: 'skipped', found, created: 0, revised: 0, error: message };
+    }
     await sql`
       UPDATE sources SET last_fetch_at = now(),
         fail_count = CASE WHEN ${budget} THEN fail_count ELSE fail_count + 1 END,

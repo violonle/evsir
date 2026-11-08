@@ -1,0 +1,43 @@
+# Optional overlay: docker compose -f docker-compose.yml -f docker-compose.xhs.yml config
+# Requires independent XHS_MCP_AUTH_TOKEN and XHS_MCP_UPSTREAM_TOKEN in the local .env.
+services:
+  worker:
+    environment:
+      XHS_MCP_URL: http://xhs-readonly:18062
+    networks:
+      - default
+      - xhs-client
+  xhs-readonly:
+    image: ${XHS_GATEWAY_IMAGE:-evsir2-app}
+    command: ["node", "scripts/xhs-readonly-gateway.ts"]
+    restart: unless-stopped
+    environment:
+      XHS_MCP_AUTH_TOKEN: ${XHS_MCP_AUTH_TOKEN:?Set XHS_MCP_AUTH_TOKEN}
+      XHS_MCP_UPSTREAM_TOKEN: ${XHS_MCP_UPSTREAM_TOKEN:?Set XHS_MCP_UPSTREAM_TOKEN}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    cpus: 0.5
+    networks:
+      - xhs-client
+      - xhs-backend
+  xhs-mcp:
+    image: ${XHS_MCP_IMAGE:?Pin the tested xiaohongshu-mcp image by digest}
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c", "umask 077; chmod 700 /session; exec /usr/bin/tini -s -- /app/app"]
+    environment:
+      AUTH_TOKEN: ${XHS_MCP_UPSTREAM_TOKEN:?Set XHS_MCP_UPSTREAM_TOKEN}
+      COOKIES_PATH: /session/cookies.json
+    volumes:
+      - xhs-session:/session
+    mem_limit: ${XHS_MCP_MEMORY_LIMIT:-1g}
+    cpus: ${XHS_MCP_CPU_LIMIT:-1.5}
+    networks:
+      - xhs-backend
+networks:
+  xhs-client:
+    internal: true
+  xhs-backend:
+volumes:
+  xhs-session:

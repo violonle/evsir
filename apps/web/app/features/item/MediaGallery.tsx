@@ -20,7 +20,7 @@ function PlayMark() {
  * The post's pictures as tiles. Images open in a viewer on the page; videos are only a still in our
  * data, so they open the original post to play.
  */
-export function MediaGallery({ media, postUrl, className = "" }: { media: MediaView[]; postUrl: string; className?: string }) {
+export function MediaGallery({ media, postUrl, className = "", maxItems = 4 }: { media: MediaView[]; postUrl: string; className?: string; maxItems?: number }) {
   const [open, setOpen] = useState<MediaView | null>(null);
   useEffect(() => {
     if (!open) return;
@@ -28,7 +28,7 @@ export function MediaGallery({ media, postUrl, className = "" }: { media: MediaV
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
-  const shown = media.slice(0, 4);
+  const shown = media.slice(0, maxItems);
   const single = shown.length === 1;
   const tile = `group relative overflow-hidden rounded-tile border border-line-soft bg-bg-sunk ${single ? "max-w-[420px]" : "aspect-[16/10]"}`;
   return (
@@ -45,7 +45,7 @@ export function MediaGallery({ media, postUrl, className = "" }: { media: MediaV
               decoding="async"
               alt={m.alt ?? ""}
               loading="lazy"
-              className={`block w-full object-cover transition-transform duration-300 group-hover:scale-[1.015] ${single ? "max-h-[360px]" : "h-full"}`}
+              className={`block transition-transform duration-300 group-hover:scale-[1.015] ${single ? "h-auto max-h-[520px] w-auto max-w-full object-contain" : "size-full object-cover"}`}
               style={single && m.width && m.height ? { aspectRatio: `${m.width} / ${m.height}` } : undefined}
             />
           );

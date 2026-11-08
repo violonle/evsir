@@ -9,6 +9,7 @@ import { loadOr404 } from "../lib/api.server";
 import { breadcrumbLd, pageMeta, siteUrl, titled } from "../lib/seo";
 import { fullDateTime, shortSourceName } from "../lib/format";
 import { markRead } from "../lib/local-state";
+import { SocialIdentity, socialPlatform } from "../components/ui/SocialPlatform";
 import { SelectedBadge } from "../components/ui/Badge";
 import { PillTabs } from "../components/ui/Tabs";
 import { RightRail, RightRailSection } from "../components/ui/Page";
@@ -100,6 +101,8 @@ export default function ItemPage() {
   const bodyHtml = lang === "zh" ? (item.body?.zh ?? item.body?.original) : (item.body?.original ?? item.body?.zh);
   const bodyLabel = !item.body ? null : lang === "zh" && item.body.zhKind === "translation" ? "正文 · AI 翻译" : lang === "original" && hasTranslation ? "正文 · 原文" : "正文";
   const isX = item.channel === "x" && !!item.x;
+  const platform = socialPlatform(item.source);
+  const isSocial = isX || !!platform;
   const publishedIso = item.publishedAt ?? item.discoveredAt;
   const publishedLabel = item.publishedAt ? "发布时间" : "收录时间";
   const overviewSource = isX
@@ -166,21 +169,36 @@ export default function ItemPage() {
           <article className="min-w-0">
             {backButton}
 
-            <div className="mb-5 mt-3 flex items-center justify-between gap-3 border-b border-line pb-3 text-[12.5px] text-ink-3">
-              <div className="flex min-w-0 items-center gap-2 overflow-hidden">
-                {item.category && (
-                  <>
-                    <span className="size-1.5 shrink-0 bg-accent" aria-hidden="true" />
-                    <span className="shrink-0 font-semibold">{CATEGORY_LABELS[item.category]}</span>
-                    <span className="text-ink-4" aria-hidden="true">·</span>
-                  </>
-                )}
-                <span className="truncate">{isX ? item.x!.authorName : shortSourceName(item.source.name)}</span>
-                {isX && <span className="shrink-0">· @{item.x!.handle} · X</span>}
+            {platform ? (
+              <div className="mb-5 mt-4 flex min-w-0 items-start justify-between gap-3 border-b border-line pb-5">
+                <SocialIdentity source={item.source} detail />
+                <time dateTime={publishedIso} className="shrink-0 whitespace-nowrap pt-1 text-[12.5px] text-ink-4">{monthDay(publishedIso)}</time>
               </div>
-              <time dateTime={publishedIso} className="shrink-0 whitespace-nowrap">{monthDay(publishedIso)}</time>
-            </div>
+            ) : (
+              <div className="mb-5 mt-3 flex items-center justify-between gap-3 border-b border-line pb-3 text-[12.5px] text-ink-3">
+                <div className="flex min-w-0 items-center gap-2 overflow-hidden">
+                  {item.category && !isSocial && <><span className="size-1.5 shrink-0 bg-accent" aria-hidden="true" /><span className="shrink-0 font-semibold">{CATEGORY_LABELS[item.category]}</span><span className="text-ink-4" aria-hidden="true">·</span></>}
+                  <span className="truncate">{isX ? item.x!.authorName : shortSourceName(item.source.name)}</span>
+                  {isX && <span className="shrink-0">· @{item.x!.handle} · X</span>}
+                </div>
+                <time dateTime={publishedIso} className="shrink-0 whitespace-nowrap">{monthDay(publishedIso)}</time>
+              </div>
+            )}
 
+            {isSocial ? (
+              <>
+                {item.socialTitle && <h1 className="mt-6 text-[24px] font-bold leading-[1.4] sm:text-[30px]">{item.socialTitle}</h1>}
+                {item.socialTitle ? (<div className="mt-4 whitespace-pre-line text-[15px] leading-[1.85] text-ink-3">{item.summary ? (item.summary.length > 300 ? `${item.summary.slice(0, 300)}…` : item.summary) : "请前往原文查看。"}</div>) : bodyHtml ? (
+                  <div className="prose mt-6 text-[16px] leading-[1.85] text-ink" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+                ) : (
+                  <div className="mt-6 text-[15px] leading-[1.85] text-ink-3">{platform && item.summary?.startsWith("原文摘录：") && <p className="whitespace-pre-line">{item.summary}</p>}<p className="mt-3">请前往原文查看全文。</p></div>
+                )}
+                {isX && item.x!.media.length > 0 && <MediaGallery media={item.x!.media} postUrl={item.links.original} />}
+                {isX && item.x!.quoted?.text && <QuotedPost quoted={item.x!.quoted} original={lang === "original"} />}
+                {!isX && articleMedia.length > 0 && <MediaGallery media={articleMedia} postUrl={item.links.original} maxItems={9} />}
+                {actions}
+              </>
+            ) : (<>
             <div className="mt-2">
               <h1 className="text-[27px] font-bold leading-[1.35] tracking-[-0.015em] text-ink sm:text-[36px] sm:leading-[1.3]">{item.title}</h1>
               {!isX && item.originalTitle && <p className="mt-2.5 text-[14px] leading-relaxed text-ink-4">{item.originalTitle}</p>}
@@ -334,6 +352,8 @@ export default function ItemPage() {
 
             {isX && item.x!.media.length > 0 && <MediaGallery media={item.x!.media} postUrl={item.links.original} />}
             {isX && item.x!.quoted?.text && <QuotedPost quoted={item.x!.quoted} original={lang === "original"} />}
+
+            </>)}
 
             {item.story && <StoryFollowups story={item.story} currentId={item.id} />}
 

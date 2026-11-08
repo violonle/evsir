@@ -109,6 +109,7 @@ export interface RssRead {
   candidates: Candidate[];
   validator: RssValidator;
   notModified: boolean;
+  profileImage?: string | null;
 }
 
 export async function fetchRss(source: SourceRow, opts: { force?: boolean } = {}): Promise<RssRead> {
@@ -172,10 +173,19 @@ export async function fetchRss(source: SourceRow, opts: { force?: boolean } = {}
         ...feedText(bodyHtml, description, source),
         media: media.slice(0, 6),
         categories: arr(it.category).map((c) => text(c)).filter(Boolean),
-        raw: { guid: text(it.guid) || null },
+        raw: { guid: text(it.guid) || null, ...(/^zhihu-stage-.+-(?:posts|answers)$/.test(source.id) ? { social: { originalTitle: title } } : {}) },
       });
     }
-    return { candidates: out, validator, notModified: false };
+    let profileImage: string | null = null;
+    if (/^(?:xueqiu|zhihu)-stage-/.test(source.id)) {
+      const candidate = text(channel.image?.url);
+      try {
+        const image = new URL(candidate);
+        const allowed = source.id.startsWith("xueqiu-") ? image.hostname === "xavatar.imedao.com" : /(?:^|\.)zhimg\.com$/.test(image.hostname);
+        if (image.protocol === "https:" && allowed) profileImage = image.toString();
+      } catch { /* Missing or invalid profile image. */ }
+    }
+    return { candidates: out, validator, notModified: false, profileImage };
   }
 
   const feed = doc.feed;

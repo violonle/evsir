@@ -20,8 +20,9 @@ const GROUPS: Array<{ title: string; rows: Row[] }> = [
   {
     title: "内容",
     rows: [
+      { to: "/all?channel=social", label: "社交媒体", icon: <IconMessage size={18} /> },
       { to: "/graph", label: "图谱/脉络", icon: <IconGrid size={18} /> },
-      { to: "/trends", label: "信号/趋势", icon: <IconChart size={18} /> },
+      { to: "/trending", label: "信号/趋势", icon: <IconChart size={18} /> },
       { to: "/intelligence", label: "AI 分析", icon: <IconSparkles size={18} /> },
       { to: "/agent", label: "Agent 接入", icon: <IconPlug size={18} /> },
     ],

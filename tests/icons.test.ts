@@ -4,7 +4,7 @@ import "./setup.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import sharp from "sharp";
-import { iconCandidates } from "@evsir/backend/sources/icons";
+import { iconCandidates, weiboAvatarCandidates } from "@evsir/backend/sources/icons";
 import { decodeIco } from "@evsir/backend/media/images";
 
 test("touch icons and large icons come before small ones and favicon.ico", () => {
@@ -63,4 +63,11 @@ test("favicon.ico: the largest entry, PNG or 32-bit bitmap", async () => {
   assert.deepEqual([...fromBmp.raw.subarray(0, 8)], [0, 0, 255, 255, 255, 255, 255, 255]);
 
   assert.equal(decodeIco(png), null);
+});
+
+
+test("Weibo avatar extraction accepts a profile image, not the site favicon or an unrelated host", () => {
+  const html = `<link rel="icon" href="/favicon.ico"><img class="avatar" src="https://tvax1.sinaimg.cn/crop.test.jpg"><div class="avatar"><img src="https://example.com/other.jpg"></div>`;
+  assert.deepEqual(weiboAvatarCandidates(html, "https://www.sina.cn/media/1679013335"), ["https://tvax1.sinaimg.cn/crop.test.jpg"]);
+  assert.deepEqual(weiboAvatarCandidates('<link rel="icon" href="/favicon.ico">', "https://www.sina.cn/media/1679013335"), []);
 });

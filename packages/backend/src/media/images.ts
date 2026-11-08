@@ -70,7 +70,9 @@ function original(url: string): Promise<GuardedResponse> {
 }
 
 async function fetchOriginal(url: string): Promise<GuardedResponse> {
-  const res = await guardedFetch(url, { timeoutMs: 20_000, maxBytes: 15 * 1024 * 1024, headers: { accept: "image/avif,image/webp,image/*,*/*;q=0.8" } });
+  const host = new URL(url).hostname.toLowerCase();
+  const sina = host === "sinaimg.cn" || host.endsWith(".sinaimg.cn");
+  const res = await guardedFetch(url, { timeoutMs: 20_000, maxBytes: 15 * 1024 * 1024, headers: { accept: "image/avif,image/webp,image/*,*/*;q=0.8", ...(sina ? { referer: "https://www.sina.cn/" } : {}) } });
   if (res.status !== 200) throw new Error(`upstream ${res.status}`);
   return res;
 }

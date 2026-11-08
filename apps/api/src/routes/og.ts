@@ -140,6 +140,7 @@ export function registerOg(app: FastifyInstance) {
   app.get("/og/reports/:kind/:file", async (req, reply) => {
     const { kind, file } = req.params as { kind: string; file: string };
     if (!["daily", "weekly", "monthly"].includes(kind) || !file.endsWith(".png")) return notFound(reply);
+    if (kind !== "daily") return send(req, reply, PAGES[kind]!, 86400);
     const r = await loadReport(kind as ReportKind, file.slice(0, -4));
     if (!r) return notFound(reply);
     return send(req, reply, {

@@ -1,0 +1,120 @@
+{
+  "note": "用户指定的候选名单；待核实身份和采集链路。禁用的 RSS 源仅用于开发准备，开启前须验证原文权限、采集和展示。",
+  "platforms": {
+    "雪球": [
+      {
+        "name": "蓝筹企业评论",
+        "profile": "https://xueqiu.com/u/3677297590",
+        "identity": "verified"
+      },
+      {
+        "name": "叶秋的投资哲学",
+        "profile": "https://www.xueqiu.com/u/2297258720",
+        "identity": "verified"
+      },
+      {
+        "name": "锦缎研究院",
+        "profile": "https://www.xueqiu.com/u/6217310837",
+        "identity": "verified"
+      },
+      {
+        "name": "痛快舒畅",
+        "profile": "https://www.xueqiu.com/u/5436386345",
+        "identity": "verified"
+      },
+      {
+        "name": "PricklyK",
+        "profile": null,
+        "identity": "unverified"
+      },
+      {
+        "name": "汽车投资笔记",
+        "profile": null,
+        "identity": "unverified"
+      },
+      {
+        "name": "邹春华",
+        "profile": "https://www.xueqiu.com/u/2335166811",
+        "identity": "user_provided_unverified"
+      },
+      {
+        "name": "汽车K线",
+        "profile": "https://www.xueqiu.com/u/5781322612",
+        "identity": "user_provided_unverified"
+      },
+      {
+        "name": "富国智能汽车ETF",
+        "profile": "https://www.xueqiu.com/u/9908463641",
+        "identity": "user_provided_unverified"
+      },
+      {
+        "name": "连线新能源",
+        "profile": "https://www.xueqiu.com/u/7840406530",
+        "identity": "user_provided_unverified"
+      },
+      {
+        "name": "C4Cire",
+        "profile": "https://www.xueqiu.com/u/4373567778",
+        "identity": "user_provided_unverified"
+      },
+      {
+        "name": "密西西笔盒",
+        "profile": "https://www.xueqiu.com/u/3025639442",
+        "identity": "user_provided_unverified"
+      }
+    ],
+    "知乎": [
+      {
+        "name": "张抗抗",
+        "profile": "https://www.zhihu.com/people/zhang-kang-kang-77",
+        "identity": "conflicting_profiles_unverified",
+        "previously_identified_profile": "https://www.zhihu.com/people/zhangkangkang"
+      },
+      {
+        "name": "王晓鹏 PPG",
+        "profile": "https://www.zhihu.com/people/wang-xiao-peng-29-81",
+        "identity": "conflicting_profiles_unverified",
+        "previously_identified_profile": "https://www.zhihu.com/people/wangxiaopeng-"
+      },
+      {
+        "name": "所长",
+        "profile": "https://www.zhihu.com/people/suo-zhang-86",
+        "identity": "conflicting_profiles_unverified",
+        "previously_identified_profile": "https://www.zhihu.com/people/heyhoo"
+      },
+      {
+        "name": "李书航",
+        "profile": "https://www.zhihu.com/people/li-shu-hang-83",
+        "identity": "user_provided_unverified"
+      },
+      {
+        "name": "王洪浩的 lu",
+        "profile": "https://www.zhihu.com/people/wang-hong-hao-de-lu",
+        "identity": "user_provided_unverified"
+      },
+      {
+        "name": "车东西官方账号",
+        "profile": "https://www.zhihu.com/people/che-dong-xi",
+        "identity": "user_provided_unverified"
+      },
+      {
+        "name": "42 号车库",
+        "profile": "https://www.zhihu.com/people/42haoche",
+        "identity": "user_provided_unverified"
+      },
+      {
+        "name": "Liu Jack",
+        "profile": "https://www.zhihu.com/people/LiuJack-40",
+        "identity": "user_provided_unverified"
+      },
+      {
+        "name": "王佳伟 - 赛车工程师",
+        "profile": "https://www.zhihu.com/people/wang-jia-wei-64",
+        "identity": "user_provided_unverified"
+      }
+    ]
+  },
+  "platformStatus": {
+    "知乎": "abandoned_by_user"
+  }
+}

@@ -4,6 +4,14 @@ import type { CategoryKey, ChannelKey } from "./taxonomy.ts";
 
 export type SourceKind = "rss" | "web_list" | "json_list" | "x_search" | "mp_account" | "external";
 
+export interface WeiboProfile {
+  uid: string;
+  name: string;
+  profileUrl: string;
+  avatarUrl: string | null;
+  avatarSrcSet?: string;
+}
+
 export interface SourceRef {
   id: string;
   name: string;
@@ -11,6 +19,9 @@ export interface SourceRef {
   firstParty: boolean;
   iconUrl: string | null;
   iconSrcSet?: string;
+  weibo?: WeiboProfile;
+  toutiao?: WeiboProfile;
+  social?: WeiboProfile;
 }
 
 export interface MediaView {
@@ -45,6 +56,7 @@ export interface ItemSummary {
   revision: number;
   title: string;
   originalTitle: string | null;
+  socialTitle?: string | null;
   summary: string | null;
   reason: string | null;
   source: SourceRef;
@@ -65,7 +77,11 @@ export interface ItemSummary {
 
 /** The fields rendered by a site feed card; full original text lives in the item detail. */
 export interface FeedItemSummary extends Pick<ItemSummary, "id" | "title" | "summary" | "reason" | "publishedAt" | "timelineAt" | "category" | "tags" | "score" | "selected" | "channel" | "media"> {
-  source: Pick<SourceRef, "name">;
+  source: Pick<SourceRef, "name" | "weibo" | "toutiao" | "social">;
+  /** Source-provided title, when explicitly known. */
+  socialTitle?: string | null;
+  /** Original social post text; null when the source body is unavailable. */
+  postText?: string | null;
   x: (Pick<XPostView, "authorName" | "handle" | "avatarUrl" | "avatarSrcSet" | "media"> & {
     quoted: Omit<NonNullable<XPostView["quoted"]>, "url"> | null;
   }) | null;

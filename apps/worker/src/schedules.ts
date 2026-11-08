@@ -7,7 +7,7 @@ import { sweepUnprocessed } from "@evsir/backend/jobs/content";
 import { translatePending } from "@evsir/backend/editorial/translate";
 import { adaptIntervals, scheduleDueSources } from "@evsir/backend/sources/collect";
 import { scheduleMpReconcile } from "@evsir/backend/sources/mp";
-import { refreshSourceIcons } from "@evsir/backend/sources/icons";
+import { refreshSourceIcons, refreshWeiboAvatars } from "@evsir/backend/sources/icons";
 import { computeHotRanking, snapshotHeat } from "@evsir/backend/events/hot";
 import { refreshStoryStatuses } from "@evsir/backend/events/digest";
 import { linkRelatedStories } from "@evsir/backend/events/group";
@@ -81,6 +81,7 @@ export const SCHEDULES: Scheduled[] = [
   ...(collecting
     ? [
         { name: "sources.schedule", cron: "* * * * *", run: () => scheduleDueSources() },
+        { name: "sources.weibo-avatars", cron: "15 * * * *", run: refreshWeiboAvatars },
         { name: "sources.adapt-intervals", cron: "20 4 * * *", run: adaptIntervals },
         // WeChat official accounts (paid), each once per its interval.
         { name: "sources.mp-reconcile", cron: "*/15 * * * *", run: () => scheduleMpReconcile() },

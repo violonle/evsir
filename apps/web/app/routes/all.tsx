@@ -34,7 +34,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
   const q = f?.q;
   const page = loaderData?.data.page ?? 1;
   return pageMeta({
-    title: q ? `搜索：${q}` : `全部${withSubject("动态")}`,
+    title: q ? `搜索：${q}` : f?.channel === "social" ? "社交媒体" : `全部${withSubject("动态")}`,
     description: `${SITE.name} 收录的全部${withSubject("动态")}，可按类别与标签筛选，支持中英文搜索。`,
     path: listPath("/all", { channel: f && f.channel !== "all" ? f.channel : null, category: f?.category, tag: f?.tag, q, tab: f?.tab === "relevance" ? "relevance" : null, page: page > 1 ? page : null }),
     noindex: !!q,
@@ -70,7 +70,7 @@ export default function AllPage() {
     else sp.delete("tab");
     return `/all?${sp}`;
   };
-  const title = f.q ? `搜索“${f.q}”` : f.tag ? `#${f.tag}` : f.category ? CATEGORY_LABELS[f.category] : null;
+  const title = f.q ? `搜索“${f.q}”` : f.tag ? `#${f.tag}` : f.category ? CATEGORY_LABELS[f.category] : f.channel === "social" ? "社交媒体" : null;
   const channelHref = (() => {
     const sp = new URLSearchParams(params);
     sp.delete("page");
@@ -86,7 +86,7 @@ export default function AllPage() {
       <div className="hidden lg:block">
         <h1 className="text-[24px] font-semibold leading-[1.3] text-ink">{title ?? `全部${withSubject("动态")}`}</h1>
         <div className="mb-5 mt-3">
-          <Link to={channelHref} className="text-[12px] font-medium text-ink-3 transition-colors hover:text-accent">{f.channel === "firstParty" ? "查看全部来源" : "只看一手来源"}</Link>
+          {f.channel !== "social" && <Link to={channelHref} className="text-[12px] font-medium text-ink-3 transition-colors hover:text-accent">{f.channel === "firstParty" ? "查看全部来源" : "只看一手来源"}</Link>}
         </div>
       </div>
 
@@ -102,7 +102,7 @@ export default function AllPage() {
         </div>
         <SearchField variant="bar" defaultValue={f.q ?? ""} keep={keep} autoFocus={params.get("search") === "1"} />
         <div className="mt-2 border-b border-line-soft pb-3">
-          <Link to={channelHref} className="text-[12px] font-medium text-ink-3 hover:text-accent">{f.channel === "firstParty" ? "查看全部来源" : "只看一手来源"}</Link>
+          {f.channel !== "social" && <Link to={channelHref} className="text-[12px] font-medium text-ink-3 hover:text-accent">{f.channel === "firstParty" ? "查看全部来源" : "只看一手来源"}</Link>}
         </div>
       </div>
 

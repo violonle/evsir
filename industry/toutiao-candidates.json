@@ -1,0 +1,85 @@
+{
+  "note": "用户选定的今日头条候选账号；仅保存核对结果，不启用采集。",
+  "candidates": [
+    {
+      "name": "詹志斌同学",
+      "profileUrl": null,
+      "verifiedDisplayName": null,
+      "status": "profile_unconfirmed"
+    },
+    {
+      "name": "AutocarWeekly",
+      "profileUrl": null,
+      "verifiedDisplayName": null,
+      "status": "profile_unconfirmed"
+    },
+    {
+      "name": "节点 Auto",
+      "profileUrl": null,
+      "verifiedDisplayName": null,
+      "status": "profile_unconfirmed"
+    },
+    {
+      "name": "EV世纪",
+      "profileUrl": null,
+      "verifiedDisplayName": null,
+      "status": "profile_unconfirmed"
+    },
+    {
+      "name": "汽车纵横",
+      "profileUrl": "https://www.toutiao.com/c/user/token/MS4wLjABAAAAEXsP4S0hz3I7T3_ITI0AUtb-xWsKMiH1LvYe6s-101YkDMIcl2k-FP-iXghla0Ke/",
+      "verifiedDisplayName": "汽车纵横全媒体",
+      "status": "profile_verified"
+    },
+    {
+      "name": "汽车产经网",
+      "profileUrl": null,
+      "verifiedDisplayName": null,
+      "status": "profile_unconfirmed"
+    },
+    {
+      "name": "汽车商业评论",
+      "profileUrl": null,
+      "verifiedDisplayName": null,
+      "status": "profile_unconfirmed"
+    },
+    {
+      "name": "盖世汽车",
+      "profileUrl": null,
+      "verifiedDisplayName": null,
+      "status": "profile_unconfirmed"
+    },
+    {
+      "name": "亿欧汽车",
+      "profileUrl": null,
+      "verifiedDisplayName": null,
+      "status": "profile_unconfirmed"
+    },
+    {
+      "name": "中国汽车要闻 CBU",
+      "profileUrl": null,
+      "verifiedDisplayName": null,
+      "status": "profile_unconfirmed"
+    },
+    {
+      "name": "21 世纪经济报道",
+      "profileUrl": "https://www.toutiao.com/c/user/token/MS4wLjABAAAAlyogc43vDqYpttNevrDGlHL_0VhvJB0eq4xCOaY_6ms/",
+      "verifiedDisplayName": "21世纪经济报道",
+      "status": "profile_verified"
+    }
+  ],
+  "proposed": [
+    {
+      "name": "电动汽车观察家",
+      "profileUrl": "https://www.toutiao.com/c/user/token/MS4wLjABAAAA5uz8gA404rT79AgjmF7exqz-qzVUDqmnr3oq5nByToGiO8p6bL1hVAUjPJdRxUfJ/",
+      "status": "profile_verified",
+      "reason": "新能源汽车与产业评论"
+    },
+    {
+      "name": "车云",
+      "profileUrl": "https://www.toutiao.com/c/user/token/MS4wLjABAAAAnETBAbvycqis957lI5CEcoUYY8TnV9B0VmrZHjCE1-A/",
+      "status": "profile_verified",
+      "reason": "智能汽车、新技术和产业报道"
+    }
+  ]
+}
