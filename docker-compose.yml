@@ -9,7 +9,7 @@ x-app: &app
   restart: unless-stopped
   environment: &app-env
     NODE_ENV: production
-    DATABASE_URL: postgres://evsir2:${POSTGRES_PASSWORD:-evsir2}@db:5432/evsir2
+    DATABASE_URL: postgres://${POSTGRES_USER:-evsir2}:${POSTGRES_PASSWORD:-evsir2}@db:5432/${POSTGRES_DB:-evsir2}
     RSSHUB_URL: http://rsshub:1200
     EVSIR_DATA_DIR: /data
     API_BASE_URL: http://api:3001
@@ -25,13 +25,13 @@ services:
     image: ${POSTGRES_IMAGE:-postgres:17-alpine}
     restart: unless-stopped
     environment:
-      POSTGRES_USER: evsir2
+      POSTGRES_USER: ${POSTGRES_USER:-evsir2}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-evsir2}
-      POSTGRES_DB: evsir2
+      POSTGRES_DB: ${POSTGRES_DB:-evsir2}
     volumes:
       - db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U evsir2 -d evsir2"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-evsir2} -d ${POSTGRES_DB:-evsir2}"]
       interval: 5s
       timeout: 5s
       retries: 30
