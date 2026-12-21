@@ -185,7 +185,7 @@ export async function chatJson<S extends z.ZodType>(opts: ChatJsonOptions<S>): P
               signal: AbortSignal.timeout(opts.timeoutMs ?? 120_000),
             });
             text = decodeResponseBody(await res.arrayBuffer());
-            if (res.status === 400 && "temperature" in body) {
+            if (res.status === 400 && "temperature" in body && /temperature/i.test(text)) {
               delete body.temperature;
               continue;
             }
