@@ -167,10 +167,10 @@ export async function registerContentJobs(boss: PgBoss, concurrency = Number(pro
       if (result.state !== "unknown-receipt") {
         await sql`UPDATE articles SET processing_attempts = 0, processing_retry_at = NULL, processing_queued_at = NULL WHERE id = ${articleId}`;
       }
-      await new Promise((r) => setTimeout(r, 4000));
+      await new Promise((r) => setTimeout(r, Number(process.env.ANALYZE_PACING_MS ?? 4000)));
       return result;
     } catch (error) {
-      await new Promise((r) => setTimeout(r, 10000));
+      await new Promise((r) => setTimeout(r, process.env.ANALYZE_PACING_MS === undefined ? 10000 : Number(process.env.ANALYZE_PACING_MS) * 2.5));
       return afterFailure(articleId, error);
     }
   });
