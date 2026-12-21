@@ -15,6 +15,8 @@ process.env.IMG_PROXY_SIGN_SECRET ??= "test-img-secret-0123456789";
 process.env.FEISHU_CONTENT_PUSH_ENABLED = "false";
 process.env.INDEXNOW_SUBMIT_ENABLED = "false";
 process.env.AI_HOT_MODEL_TEST_ENV = "1";
+// The invariant tests assert the two-score design; production defaults SCORE_CALLS to 1 (TPM limits).
+process.env.SCORE_CALLS ??= "2";
 process.env.LOG_LEVEL ??= "error";
 // The tests use the named model presets assigned to each step (each provider is
 // pointed at a local stub by the test that needs it). The open-source default is one model for every
