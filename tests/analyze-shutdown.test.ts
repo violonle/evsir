@@ -123,6 +123,10 @@ test("SIGTERM during the final paid writing call still commits the complete anal
 
 for (const failScore of [false, true]) test(`SIGTERM during ${failScore ? "failed" : "successful"} first score stops before the second score and leaves a retryable job`, async () => {
   active = { calls: [], scoreAsked: gate(), structureAsked: gate(), scoreAnswer: gate(), structureAnswer: gate(), failScore };
+  // Only the first score is held in this scenario. Structure first runs after the restart,
+  // so its gate must be open or the stub would hold that answer forever and the retry
+  // job could never complete (calls would stop at structure with no understand).
+  active.structureAnswer.open();
   const queue = `test.analyze-stop-${T}-${failScore}`;
   const boss = await getBoss();
   // Isolate this real pg-boss worker from articles queued by the other invariant tests.
@@ -154,8 +158,8 @@ for (const failScore of [false, true]) test(`SIGTERM during ${failScore ? "faile
   await sql`UPDATE pgboss.job SET start_after = now() WHERE id = ${jobId} AND state = 'retry'`;
   const restarted = worker(queue); await restarted.ready;
   // Worst legitimate restart latency: 5s polling interval + the serialized chain
-  // (score/structure/understand against the stub) + 4s handler pacing before the job is
-  // marked completed, plus CI database overhead. 60s bounds that without masking a hang
+  // (score/structure/understand against the stub; pacing and LLM cooldown are zeroed in
+  // the worker env) before the job is marked completed, plus CI database overhead. 60s bounds that without masking a hang
   // (the per-test timeout is 120s and the first phase already consumed part of it).
   await Promise.race([
     until(async () => (await sql`SELECT state FROM pgboss.job WHERE id=${jobId}`)[0]?.state === "completed", "completed retry", 60_000),
