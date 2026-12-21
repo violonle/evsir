@@ -63,7 +63,10 @@ function worker(queue: string) {
     await registerContentJobs(await getBoss(), 1);
     process.send({ ready: true });
   `;
-  const env = { ...process.env, TEST_ANALYZE_QUEUE: queue, MODEL_CALLS_ENABLED: "true", EVSIR_CREDENTIALS_DIR: "/nonexistent-test-credentials",
+  // The stub provider has no TPM limit, so the production 3.5s between-requests cooldown
+  // (LLM_REQUEST_INTERVAL_MS) only stretches this test: the restarted chain makes 3-4 fresh
+  // calls, i.e. 7-10.5s of pure cooldown on top of the 5s job polling and 4s handler pacing.
+  const env = { ...process.env, TEST_ANALYZE_QUEUE: queue, MODEL_CALLS_ENABLED: "true", LLM_REQUEST_INTERVAL_MS: "0", EVSIR_CREDENTIALS_DIR: "/nonexistent-test-credentials",
     PREFILTER_MODEL: "qwen3.7-flash", SCORE_MODEL: "glm-5.3-flash-selection", STRUCTURE_MODEL: "qwen3.8-flash", UNDERSTAND_MODEL: "glm-5.3-flash" };
   for (const name of ["DASHSCOPE_BASE_URL", "ZHIPU_BASE_URL", "DEEPSEEK_BASE_URL"]) (env as Record<string, string>)[name] = `${provider.url}/v1`;
   for (const name of ["DASHSCOPE_API_KEY", "ZHIPU_API_KEY", "DEEPSEEK_API_KEY"]) (env as Record<string, string>)[name] = "test-key";
@@ -80,8 +83,8 @@ function worker(queue: string) {
   });
   return { child, ready: ready.promise, stopping: stopping.promise, done };
 }
-async function until(check: () => Promise<boolean>, label: string) {
-  const deadline = Date.now() + 30_000;
+async function until(check: () => Promise<boolean>, label: string, timeoutMs = 30_000) {
+  const deadline = Date.now() + timeoutMs;
   while (!(await check())) { if (Date.now() > deadline) assert.fail(`timeout waiting for ${label}`); await delay(20); }
 }
 
@@ -147,7 +150,11 @@ for (const failScore of [false, true]) test(`SIGTERM during ${failScore ? "faile
   assert.deepEqual(receipts.map(r => [r.purpose,r.status]), [["prefilter_article","received"],["score_article",failScore ? "failed" : "received"]]);
   assert.equal((await sql`SELECT state FROM pgboss.job WHERE id=${jobId}`)[0]!.state, "retry", "pg-boss owns restart recovery");
   const restarted = worker(queue); await restarted.ready;
-  await until(async () => (await sql`SELECT state FROM pgboss.job WHERE id=${jobId}`)[0]?.state === "completed", "completed retry");
+  // Worst legitimate restart latency: 5s polling interval + the serialized chain
+  // (score/structure/understand against the stub) + 4s handler pacing before the job is
+  // marked completed, plus CI database overhead. 60s bounds that without masking a hang
+  // (the per-test timeout is 120s and the first phase already consumed part of it).
+  await until(async () => (await sql`SELECT state FROM pgboss.job WHERE id=${jobId}`)[0]?.state === "completed", "completed retry", 60_000);
   restarted.child.kill("SIGTERM"); await restarted.done;
   assert.equal(active.calls.filter(s => s === "prefilter").length, 1);
   assert.equal(active.calls.filter(s => s === "structure").length, 1, "structure runs once, after the restart");
