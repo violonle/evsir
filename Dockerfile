@@ -3,7 +3,7 @@
 ARG NODE_IMAGE=node:24-trixie-slim
 FROM ${NODE_IMAGE} AS base
 WORKDIR /app
-ARG DEBIAN_MIRROR=https://deb.debian.org
+ARG DEBIAN_MIRROR=http://deb.debian.org
 # pg_dump for the optional database backups (Debian's client matches the PostgreSQL 17 server in compose).
 RUN sed -i "s#http://deb.debian.org#${DEBIAN_MIRROR}#g" /etc/apt/sources.list.d/debian.sources \
  && apt-get update \
