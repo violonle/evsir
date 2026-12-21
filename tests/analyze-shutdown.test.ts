@@ -66,7 +66,7 @@ function worker(queue: string) {
   // The stub provider has no TPM limit, so the production 3.5s between-requests cooldown
   // (LLM_REQUEST_INTERVAL_MS) only stretches this test: the restarted chain makes 3-4 fresh
   // calls, i.e. 7-10.5s of pure cooldown on top of the 5s job polling and 4s handler pacing.
-  const env = { ...process.env, TEST_ANALYZE_QUEUE: queue, MODEL_CALLS_ENABLED: "true", LLM_REQUEST_INTERVAL_MS: "0", EVSIR_CREDENTIALS_DIR: "/nonexistent-test-credentials",
+  const env = { ...process.env, TEST_ANALYZE_QUEUE: queue, MODEL_CALLS_ENABLED: "true", LLM_REQUEST_INTERVAL_MS: "0", ANALYZE_PACING_MS: "0", EVSIR_CREDENTIALS_DIR: "/nonexistent-test-credentials",
     PREFILTER_MODEL: "qwen3.7-flash", SCORE_MODEL: "glm-5.3-flash-selection", STRUCTURE_MODEL: "qwen3.8-flash", UNDERSTAND_MODEL: "glm-5.3-flash" };
   for (const name of ["DASHSCOPE_BASE_URL", "ZHIPU_BASE_URL", "DEEPSEEK_BASE_URL"]) (env as Record<string, string>)[name] = `${provider.url}/v1`;
   for (const name of ["DASHSCOPE_API_KEY", "ZHIPU_API_KEY", "DEEPSEEK_API_KEY"]) (env as Record<string, string>)[name] = "test-key";
@@ -107,7 +107,7 @@ test("SIGTERM during the final paid writing call still commits the complete anal
   const { articleId } = await upsertMaterial({ sourceId: SOURCE, url: `https://example.org/analyze-stop-${T}/final`, title: `Final model release ${T}`,
     bodyText: `A lab released a new AI model with benchmarks and prices. ${T} ` + "The release explains model capabilities and evaluation results. ".repeat(10),
     bodyStatus: "ok", language: "en", via: "fetch", publishedAt: new Date() });
-  const jobId = await boss.send(queue, { articleId }, { singletonKey: articleId });
+  const jobId = await boss.send(queue, { articleId }, { singletonKey: articleId, retryDelay: 0, retryBackoff: false });
   const running = worker(queue);
   await Promise.race([Promise.all([running.ready, active.writingAsked!.promise]), running.done.then(() => assert.fail("worker exited before writing"))]);
   running.child.kill("SIGTERM"); await running.stopping;
@@ -131,7 +131,7 @@ for (const failScore of [false, true]) test(`SIGTERM during ${failScore ? "faile
     bodyText: `A lab released a new AI model with benchmarks and prices. ${T} ${failScore} ` + "The release explains model capabilities and evaluation results. ".repeat(10),
     bodyStatus: "ok", language: "en", via: "fetch", publishedAt: new Date() });
   await sql`UPDATE articles SET processing_attempts=2,processing_error='prior temporary failure',processing_queued_at=now() WHERE id=${articleId}`;
-  const jobId = await boss.send(queue, { articleId }, { singletonKey: articleId });
+  const jobId = await boss.send(queue, { articleId }, { singletonKey: articleId, retryDelay: 0, retryBackoff: false });
   const first = worker(queue);
   // Analysis is serialized (TPM limits): structure only starts after both scores, so while the
   // first score is held nothing else is in flight. SIGTERM must let that paid call settle, then
@@ -149,12 +149,21 @@ for (const failScore of [false, true]) test(`SIGTERM during ${failScore ? "faile
   const receipts = await sql`SELECT purpose,status FROM receipts WHERE subject=${`article:${articleId}@1`} ORDER BY purpose`;
   assert.deepEqual(receipts.map(r => [r.purpose,r.status]), [["prefilter_article","received"],["score_article",failScore ? "failed" : "received"]]);
   assert.equal((await sql`SELECT state FROM pgboss.job WHERE id=${jobId}`)[0]!.state, "retry", "pg-boss owns restart recovery");
+  // Pull the retry due immediately: whatever retry_delay/start_after the queue row carries
+  // (queue options vs job options), the restarted worker must not sit out a backoff window.
+  await sql`UPDATE pgboss.job SET start_after = now() WHERE id = ${jobId} AND state = 'retry'`;
   const restarted = worker(queue); await restarted.ready;
   // Worst legitimate restart latency: 5s polling interval + the serialized chain
   // (score/structure/understand against the stub) + 4s handler pacing before the job is
   // marked completed, plus CI database overhead. 60s bounds that without masking a hang
   // (the per-test timeout is 120s and the first phase already consumed part of it).
-  await until(async () => (await sql`SELECT state FROM pgboss.job WHERE id=${jobId}`)[0]?.state === "completed", "completed retry", 60_000);
+  await Promise.race([
+    until(async () => (await sql`SELECT state FROM pgboss.job WHERE id=${jobId}`)[0]?.state === "completed", "completed retry", 60_000),
+    restarted.done.then(() => assert.fail(`restarted worker exited before completing the retry; calls=${active.calls.join(",")}`)),
+  ]).catch(async (error) => {
+    const [job] = await sql`SELECT state,retry_count,start_after,started_on FROM pgboss.job WHERE id=${jobId}`;
+    throw new Error(`${error.message}; job=${JSON.stringify(job)} calls=${active.calls.join(",")}`);
+  });
   restarted.child.kill("SIGTERM"); await restarted.done;
   assert.equal(active.calls.filter(s => s === "prefilter").length, 1);
   assert.equal(active.calls.filter(s => s === "structure").length, 1, "structure runs once, after the restart");
