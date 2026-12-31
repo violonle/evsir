@@ -9,3 +9,5 @@
 5. 提交 Pull Request，描述问题、解决方式及验证结果。贡献内容应有权按本仓库许可证提供。
 
 安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
+
+非安全缺陷和功能建议可使用 Issue 模板；提交前请移除日志和截图中的密钥及个人数据。安全问题请通过 [Security 页面](https://github.com/violonle/evsir/security) 私下报告。
