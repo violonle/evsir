@@ -1,0 +1,60 @@
+[hidden]{display:none!important}
+.tabs .tab{padding:11px 12px}
+.tabs .tab:nth-child(5){margin-left:0}
+.tabs .tab:nth-child(6){margin-left:12px}
+.deskLayout{display:grid;grid-template-columns:1fr 1.1fr .91fr;gap:16px}
+.deskLayout .card{padding:20px}
+#homeJobs{border-top:3px solid var(--blue);padding-top:18px}
+#homeJobs details{max-height:280px;overflow:auto}
+.linkBtn{background:transparent;border:none;color:var(--blue);cursor:pointer;font-weight:600;padding:3px;font-size:13px}
+.linkBtn:hover{text-decoration:underline}
+#deskSearch{display:flex;gap:8px;margin-bottom:10px}
+#deskSearch button{flex-shrink:0}
+.deskScroll{max-height:320px;overflow:auto;scrollbar-width:thin}
+#deskHot{max-height:276px}
+.deskRow{display:flex;gap:12px;align-items:center;padding:12px 1px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.deskRow>div{flex:1;min-width:0}
+.deskRow .btn{flex-shrink:0}
+.topicPick{font:inherit;display:block;width:100%;border:none;background:none;text-align:left;font-weight:600;color:var(--ink);padding:0;cursor:pointer;line-height:1.55}
+.topicPick:hover,.picked .topicPick{color:var(--blue)}
+.picked{background:var(--blue-soft)}
+.chosen{background:var(--blue-soft);border-radius:9px;padding:13px;margin-bottom:12px}
+#chosenTopic{font-size:16px;line-height:1.5;display:block;margin-bottom:10px;overflow-wrap:anywhere}
+#deskCount{font-size:13px;color:var(--blue);margin-left:5px}
+.deskRow small{display:block;line-height:1.55;margin-top:3px;font-size:12px}
+.visualPanel select{width:52%;padding:7px}
+.visualPanel canvas,#slidePreview{display:block;width:100%;height:auto}
+.visualPanel p{font-size:14px;line-height:1.7;margin:10px 0}
+.visualPanel .hint{margin-bottom:12px}
+#seriesDialog{width:min(1000px,96vw);max-height:94dvh;border:none;border-radius:16px;padding:22px;color:var(--ink)}
+#seriesDialog::backdrop{background:#101d3f88;backdrop-filter:blur(4px)}
+#seriesInfo:not(:empty){padding:10px;background:var(--blue-soft);margin-bottom:10px;border-radius:8px}
+.seriesLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:24px;align-items:start}
+.seriesLayout label{display:block;margin:12px 0 7px;font-weight:600;font-size:13px}
+.seriesLayout textarea,.seriesLayout input{line-height:1.6;margin-top:5px;font-weight:400}
+#slidePreview{border:1px solid var(--line);border-radius:8px}
+#slideSource{margin-bottom:12px}
+@media(max-width:1150px){.deskLayout{grid-template-columns:1fr 1fr}.tabs .tab{padding:10px 8px;font-size:13px}}
+@media(max-width:760px){
+  .deskLayout,.seriesLayout{grid-template-columns:minmax(0,1fr)}
+  #homeJobs{grid-row:1}
+  #panel-home .pagehead{align-items:center;gap:6px;flex-wrap:wrap}
+  #panel-home h1{font-size:21px}
+  #deskDate{font-size:12px}
+  #seriesDialog{padding:14px}
+  #slidePreview{max-width:270px;margin:auto}
+  .deskLayout .card{padding:16px}
+  #deskHot{max-height:240px}
+}
+#dailyList p{line-height:1.7;color:var(--muted);margin:6px 0 10px}
+#dailyList h3{margin:10px 0 4px;line-height:1.45}
+#dailyList summary{border-top:1px solid var(--line);font-weight:600;color:var(--ink)}
+#homeJobs .deskRow .row-actions{flex:0 0 auto;max-width:49%;justify-content:flex-end}
+#homeJobs .deskRow .row-actions:has(> :only-child){max-width:none}
+.graphFilters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px}
+.graphFilters select,.graphFilters input[type=text]{width:100%;min-width:0;font-size:13px;padding:7px}
+#graphBody canvas{cursor:pointer}
+#graphBody details a{display:block;text-decoration:none}
+#graphBody p{margin-top:3px}
+#graphBody .deskRow{justify-content:space-between}
+#graphLink{text-decoration:none}

@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVSir 公众号内容工作台</title>
+  <style>
+    :root {
+      --blue: #1D4ED8;
+      --blue-hover: #1E40AF;
+      --blue-soft: #EFF6FF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --line: #E2E8F0;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --ok: #16A34A;
+      --danger: #DC2626;
+      --warn: #D97706;
+      --yellow: #F5D90A;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .brand-badge { background: var(--blue); color: #FFFFFF; font-size: 12px; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab {
+      border: 1px solid transparent; background: transparent; padding: 8px 14px; border-radius: 8px;
+      font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .tab:hover { background: var(--bg); color: var(--ink); }
+    .tab.active { background: var(--blue-soft); color: var(--blue); border-color: #BFDBFE; }
+    main { max-width: 1380px; margin: 20px auto; padding: 0 20px 48px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+    .card-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .sub-title { font-size: 13px; font-weight: 700; color: var(--muted); margin: 16px 0 8px; }
+    .btn {
+      background: var(--blue); color: #FFFFFF; border: none; padding: 9px 16px; border-radius: 8px;
+      font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { background: var(--blue-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ghost { background: #FFFFFF; color: var(--ink); border: 1px solid var(--line); }
+    .btn-ghost:hover { background: var(--bg); }
+    .btn-ok { background: var(--ok); }
+    .btn-ok:hover { background: #15803D; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid #CBD5E1; background: #FFFFFF;
+      color: var(--ink); font-size: 13px; cursor: pointer; transition: all 0.15s;
+    }
+    .chip:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+    .list-item { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; cursor: pointer; transition: all 0.15s; }
+    .list-item:hover { border-color: var(--blue); background: var(--blue-soft); }
+    .list-item-title { font-weight: 600; line-height: 1.45; }
+    .list-item-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--ink); }
+    input[type="text"], input[type="password"], input[type="date"], select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 8px;
+      font-size: 14px; font-family: inherit; color: var(--ink); background: #FFFFFF;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+    .col-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .col-card { border: 1px solid #CBD5E1; border-radius: 10px; padding: 11px 12px; cursor: pointer; background: #FFFFFF; }
+    .col-card.selected { border-color: var(--blue); background: var(--blue-soft); }
+    .col-card-name { font-weight: 700; font-size: 14px; }
+    .col-card-desc { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .status-bar { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--blue-soft); color: var(--blue); font-size: 13px; display: none; }
+    .status-bar.show { display: block; }
+    .status-bar.err { background: #FEF2F2; color: var(--danger); }
+    .editor-area { min-height: 460px; line-height: 1.7; resize: vertical; }
+    .preview-box {
+      background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px; padding: 22px 20px;
+      max-height: 680px; overflow-y: auto;
+    }
+    .candidate-list {
+      margin: 0 0 12px; padding: 10px 12px; background: #F8FAFC; border: 1px solid var(--line);
+      border-radius: 8px; font-size: 13px;
+    }
+    .candidate-btn {
+      display: block; width: 100%; text-align: left; background: #FFFFFF; border: 1px solid var(--line);
+      border-radius: 6px; padding: 6px 10px; margin-top: 6px; cursor: pointer; font-size: 13px; color: var(--ink);
+    }
+    .candidate-btn:hover { border-color: var(--blue); color: var(--blue); }
+    details.evidence { margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: #F8FAFC; }
+    details.evidence summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+    details.evidence pre {
+      white-space: pre-wrap; font-size: 12px; line-height: 1.6; max-height: 260px;
+      overflow-y: auto; margin: 10px 0 0; color: #334155;
+    }
+    .empty { color: var(--muted); text-align: center; padding: 36px 12px; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* F 新增：推荐单 / 简报分拣 / 证据勾选 / 核查 / 三改位 / 状态 */
+    .rec-card { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; transition: all 0.15s; }
+    .rec-card:hover { border-color: var(--blue); background: var(--blue-soft); }
+    .rec-card.selected { border-color: var(--ink); border-width: 2px; background: #FFFDF0; }
+    .list-item.selected { border-color: var(--ink); border-width: 2px; background: #FFFDF0; }
+    .img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
+    .img-card { border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-size: 12px; }
+    .img-card img { width: 100%; height: 84px; object-fit: cover; border-radius: 6px; display: block; background: #F1F5F9; }
+    .img-card .img-meta { margin-top: 6px; line-height: 1.55; color: var(--muted); }
+    .img-card select { padding: 4px 6px; font-size: 12px; margin-top: 6px; }
+    .img-card.inserted { opacity: 0.55; }
+    .rec-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .rec-topic { font-size: 16px; font-weight: 800; }
+    .rec-score { background: #1a1a1a; color: var(--yellow); font-weight: 800; border-radius: 6px; padding: 2px 8px; font-size: 13px; }
+    .hit-tag { font-size: 12px; border: 1px solid #CBD5E1; border-radius: 999px; padding: 2px 9px; color: var(--muted); }
+    .hit-tag.on { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 700; }
+    .rec-evidence { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: #334155; line-height: 1.65; }
+    .rec-col { font-size: 12px; color: var(--blue); font-weight: 700; margin-left: auto; }
+    .tier-head { font-size: 14px; font-weight: 800; margin: 18px 0 8px; display: flex; align-items: center; gap: 8px; }
+    .tier-badge { font-size: 12px; padding: 2px 9px; border-radius: 999px; color: #fff; }
+    .tier-must { background: var(--danger); }
+    .tier-scan { background: var(--blue); }
+    .tier-drop { background: #94A3B8; }
+    .brief-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+    .brief-item.drop { opacity: 0.72; }
+    .brief-score { float: right; font-weight: 800; color: var(--blue); }
+    .brief-reasons { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
+    .evidence-row { display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; }
+    .evidence-row input[type="checkbox"] { margin-top: 3px; width: 16px; height: 16px; flex: none; }
+    .evidence-id { font-weight: 800; color: var(--blue); flex: none; }
+    .verify-box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; background: #FFFBEB; }
+    .verify-counts { display: flex; gap: 14px; font-weight: 700; font-size: 13px; flex-wrap: wrap; }
+    .verify-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.7; max-height: 220px; overflow-y: auto; }
+    .verify-list .bad { color: var(--danger); font-weight: 700; }
+    .verify-list .warn { color: var(--warn); font-weight: 700; }
+    .three-edits { border: 2px solid var(--yellow); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; background: #FFFDF0; }
+    .three-edits .field:last-child { margin-bottom: 0; }
+    .status-select { width: auto; padding: 5px 8px; font-size: 13px; }
+    .status-badge { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px; background: #E2E8F0; color: #334155; }
+    .status-badge.s-待主理人改 { background: #FEF3C7; color: #92400E; }
+    .status-badge.s-可发布 { background: #DCFCE7; color: #166534; }
+    .status-badge.s-已发布 { background: var(--blue-soft); color: var(--blue); }
+    .card-frame { width: 100%; height: 640px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
+
+    /* 自动工作流：今日待发队列 / 排期 / 周期配置 */
+    .queue-item { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; background: #FFFFFF; }
+    .queue-item.overdue { border-color: #FECACA; background: #FFFBFB; }
+    .queue-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .queue-label { font-size: 16px; font-weight: 800; }
+    .queue-meta { font-size: 12px; color: var(--muted); }
+    .overdue-badge { font-size: 12px; font-weight: 800; color: #FFFFFF; background: var(--danger); border-radius: 999px; padding: 2px 10px; }
+    .status-badge.s-待选话题 { background: #FEF3C7; color: #92400E; }
+    .status-badge.s-已生成待确认 { background: #FFEDD5; color: #9A3412; }
+    .queue-recs { margin-top: 10px; }
+    .queue-rec { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin-bottom: 7px; cursor: pointer; }
+    .queue-rec:hover { border-color: var(--blue); background: var(--blue-soft); }
+    .queue-rec.selected { border-color: var(--ink); border-width: 2px; background: #FFFDF0; }
+    .queue-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    @media (max-width: 980px) { .queue-form { grid-template-columns: 1fr; } }
+    .schedule-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .schedule-table td, .schedule-table th { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+    .cfg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .cfg-col { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .cfg-col .field { margin-bottom: 8px; }
+    .btn-sm { padding: 6px 11px; font-size: 13px; }
+
+    .copy-modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 999; display: none; align-items: center; justify-content: center; }
+    .copy-modal { background: #fff; border-radius: 12px; width: min(760px, 92vw); max-height: 88vh; display: flex; flex-direction: column; padding: 18px; gap: 10px; }
+    .copy-modal h3 { margin: 0; font-size: 16px; }
+    .copy-modal .copy-area { overflow: auto; border: 1px solid var(--border, #ddd); border-radius: 8px; padding: 12px; min-height: 240px; }
+    .copy-modal textarea.copy-area { width: 100%; box-sizing: border-box; font: inherit; resize: vertical; }
+    :root{--blue:#154adc;--ink:#122342;--bg:#f3f6fb;--line:#dfe6f1}
+    header{padding:0 3vw;min-height:70px;border-top:4px solid var(--blue)}
+    .brand{font-size:14px;white-space:nowrap}
+    .brand b{font:italic 900 27px Arial;letter-spacing:-1.6px;color:var(--blue)}
+    .tabs{gap:2px;align-items:center}
+    .tab{padding:12px 15px;font-size:14px;border:0;border-radius:6px}
+    .tab.active{background:var(--blue);color:white}
+    .tab:nth-child(5){margin-left:22px}
+    main{max-width:1420px;margin:28px auto;padding:0 3vw 50px}
+    .pagehead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px}
+    h1{margin:0;font-size:26px;letter-spacing:-.6px}
+    time,small{font-weight:400;color:#64748b}
+    .card{min-width:0;padding:24px;border-radius:14px;box-shadow:0 3px 12px #15295904}
+    .card-title{font-size:18px}
+    #panel-create,#panel-compose,#panel-publish{max-width:1150px;margin:auto}
+    #panel-create .grid-2{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+    .rec-card{padding:18px 12px;border:0;border-radius:0;border-top:1px solid var(--line);margin:0}
+    .rec-topic{font-size:17px;line-height:1.55}
+    .rec-evidence{line-height:1.75}
+    .rec-card.selected{background:var(--blue-soft);border:0}
+    #recent button{display:block;background:none;color:var(--ink);border:0;text-align:left;font:inherit;line-height:1.6;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer;width:100%}
+    #recent button:hover{color:var(--blue)}
+    #panel-compose{max-width:800px}
+    #panel-compose .field{margin:22px 0}
+    .field label{margin-bottom:9px}
+    #inputThesis,#inputTopic{font-size:16px;line-height:1.7}
+    .col-cards{grid-template-columns:repeat(4,1fr)}
+    .col-card{font-weight:600;color:var(--muted)}
+    .col-card.selected{color:var(--blue)}
+    #evidenceList{max-height:42vh;overflow:auto}
+    .desk{display:grid;grid-template-columns:minmax(198px,.55fr) minmax(340px,1.45fr) minmax(340px,1fr);gap:15px}
+    .desk>.card{padding:16px}
+    #editorFileLabel{font-size:15px;overflow-wrap:anywhere}
+    #editorStatus.show{margin:0 0 12px}
+    #imageGrid{overflow:auto;max-height:calc(100vh - 300px);margin-top:10px}
+    #place{margin-top:12px}
+    .img-card{margin-bottom:10px}
+    .img-card img{height:112px}
+    .img-card button{cursor:pointer;color:var(--blue);border:0;background:none;padding:6px 0;font-weight:bold;text-align:left;width:100%}
+    .img-card.inserted{opacity:1;border-color:var(--blue);background:#f5f9ff}
+    .img-card button.remove{color:#a32c31}
+    #editTitle{font-size:19px;font-weight:bold;padding:10px 0;border:0;border-radius:0;border-bottom:1px solid var(--line)}
+    summary{cursor:pointer;color:var(--muted);font-size:13px;padding:10px 0}
+    #editorMarkdown{height:calc(100vh - 420px);min-height:300px;padding:12px 5px;line-height:1.95;font-size:16px;resize:vertical;border:0}
+    #lengthBox{color:var(--muted);font-size:12px;text-align:right;padding:6px}
+    #wechatPreview{height:calc(100vh - 258px);max-height:none;min-height:380px;padding:10px;overflow-wrap:anywhere}
+    #publishPreview{max-width:440px;margin:auto}
+    #publishTools{display:grid;gap:16px}
+    #publishTools .btn{justify-content:center;text-decoration:none}
+    #publishTitle{line-height:1.55;margin:0}
+    #quick{display:flex;gap:8px;margin:15px 0 28px}
+    #quick button{white-space:nowrap}
+    @media(max-width:1050px){
+      header{padding:10px;position:static}
+      .tabs{overflow:auto;flex-wrap:nowrap;width:100%}
+      .tab{white-space:nowrap;padding:10px}
+      .desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+      #imagePicker{grid-column:1/-1}
+      #imageGrid{display:flex;gap:10px}
+      #imageGrid .img-card{flex:0 0 165px}
+      #imageGrid img{height:70px}
+    }
+    @media(max-width:720px){
+      main{margin-top:14px}
+      .desk,#panel-create .grid-2{grid-template-columns:minmax(0,1fr)}
+      #panel-create aside{grid-row:1}
+      .card{padding:16px}
+      .col-cards{grid-template-columns:1fr 1fr}
+      .brand{font-size:12px}
+      #recent{max-height:130px;overflow:auto}
+      #quick{margin:10px 0}
+    }
+  </style>
+  <link rel="stylesheet" href="/desk.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><b>EVSir</b> 研究工作台</div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="home">一站式工作台</button>
+      <button class="tab" data-tab="create">01　选题</button>
+      <button class="tab" data-tab="compose">02　成稿</button>
+      <button class="tab" data-tab="editor">03　编辑排版</button>
+      <button class="tab" data-tab="publish">04　发布</button>
+      <button class="tab" data-tab="drafts">草稿箱</button>
+      <button class="tab" data-tab="brief">每日简报</button>
+      <button class="tab" data-tab="workflow">发布排期</button>
+      <button class="tab" data-tab="settings">设置</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel active" id="panel-home">
+      <div class="pagehead"><h1>一站式工作台</h1><div class="row-actions"><time id="deskDate"></time><button class="btn btn-ghost btn-sm" id="deskRefresh">刷新今日数据</button></div></div>
+      <div class="deskLayout">
+        <div class="card" id="homeTopics">
+          <div class="card-head"><h2 class="card-title">热门选题</h2><button class="linkBtn" onclick="switchTab('create')">选题雷达 ↗</button></div>
+          <form id="deskSearch"><input type="text" id="deskTopic" placeholder="输入话题，或从下方挑选" required><button class="btn">选用</button></form>
+          <div id="deskHot" class="deskScroll"></div>
+        </div>
+        <div class="card" id="homeJobs">
+          <div class="card-head"><h2 class="card-title">今日待办 <small id="deskCount"></small></h2><button class="linkBtn" onclick="switchTab('workflow')">管理排期 ↗</button></div>
+          <div class="chosen"><b id="chosenTopic">请先选择话题</b><div class="row-actions">
+            <button class="btn btn-sm" id="deskWrite">撰写报告</button>
+            <button class="btn btn-ghost btn-sm" id="deskSeries">图卡与配文</button>
+          </div></div>
+          <div id="deskTasks"></div>
+          <details><summary id="olderLabel">逾期待办</summary><div id="olderTasks"></div></details>
+          <div class="status-bar" role="status" id="deskStatus"></div>
+        </div>
+        <div class="card" id="homeDaily">
+          <div class="card-head"><h2 class="card-title">当日日报</h2><button id="deskBrief" class="linkBtn">查看分拣 ↗</button></div>
+          <div class="deskScroll" id="dailyList">正在读取当日日报…</div>
+        </div>
+        <div class="card visualPanel" id="homeGraph">
+          <div class="card-head"><h2 class="card-title">新闻图谱</h2><a class="linkBtn" id="graphLink" href="https://evsir.vip/graph" target="_blank" rel="noopener">主站图谱 ↗</a></div>
+          <div class="graphFilters"><select id="graphCategory" aria-label="分类"><option value="">全部分类</option></select><select id="graphType" aria-label="实体类型"><option value="">全部类型</option></select>
+          <input type="text" id="graphSearch" placeholder="搜索实体或别名"><select id="graphPick" aria-label="图谱实体"></select></div>
+          <div class="hint" id="graphStats"></div>
+          <div id="graphBody">正在查询 EVSir 新闻图谱…</div>
+        </div>
+        <div class="card visualPanel" id="homeTrend">
+          <div class="card-head"><h2 class="card-title">信号观察</h2><select id="trendPick" aria-label="趋势话题"></select></div>
+          <div id="trendBody"></div>
+        </div>
+        <div class="card" id="homePacks">
+          <div class="card-head"><h2 class="card-title">已存选题</h2><button class="linkBtn" onclick="switchTab('drafts')">全部草稿 ↗</button></div>
+          <div id="deskSaved" class="deskScroll"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 0. 今日工作流：五栏目发布周期 + 待发队列 -->
+    <section id="panel-workflow" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" id="queueTitle">今日待发队列</h2>
+            <div class="row-actions">
+              <input type="date" id="queueDate" style="width:auto;padding:7px 10px;" />
+              <button class="btn btn-ghost" id="btnLoadQueue">刷新队列</button>
+            </div>
+          </div>
+          <div class="hint" style="margin:0 0 12px;">五栏目按发布周期自动排期：日报简报每天 · 产业研究每 2 天 · 图谱拆局每 3 天 · 周期信号榜周一 · 小绿书卡片每天。到期未做标逾期保留，不自动跳过、不自动生成。点选话题后一键生成，稿件自动保存进草稿箱；公众号只到复制就绪，发表后点「标记已发布」。</div>
+          <div id="queueStatus" class="status-bar"></div>
+          <div id="queueList"><div class="empty">正在计算今日待发队列并拉取话题推荐...</div></div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-head">
+              <h2 class="card-title">未来 7 天排期</h2>
+            </div>
+            <div id="schedulePreview"><div class="empty">加载中...</div></div>
+            <div class="sub-title">最近完成（已发布）</div>
+            <div id="recentCompleted"><div class="empty">暂无已发布记录。</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">发布周期设置</h2>
+              <button class="btn btn-ghost btn-sm" id="btnSaveWorkflowConfig">保存周期</button>
+            </div>
+            <div class="hint" style="margin:0 0 12px;">频次与锚点日可改，保存后队列与排期立即按新周期计算（存 output/workflow-config.json）。</div>
+            <div class="cfg-grid" id="workflowConfigGrid"></div>
+            <div id="workflowCfgStatus" class="status-bar"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. 选题 -->
+    <section id="panel-create" class="panel">
+      <div class="pagehead"><h1>今日选题</h1><time id="today"></time></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">选题雷达</h2>
+            <button class="btn btn-ghost" id="btnRefreshSelect">刷新</button>
+          </div>
+          <div id="selectStatus" class="status-bar">正在读取 EVSir 热点和趋势…</div>
+          <div id="selectContent"><div class="empty"></div></div>
+          <details class="evidence" id="radarDetail" style="display:none;">
+            <summary>雷达明细（趋势动量 / 聚合事件 / 图谱新边）</summary>
+            <div id="radarDetailBody"></div>
+          </details>
+        </div>
+
+        <aside class="card">
+          <h2 class="card-title">自定选题</h2>
+          <form id="quick"><input type="text" id="keyword" required placeholder="车企、技术或赛道"><button class="btn">下一步 →</button></form>
+          <h2 class="card-title">最近草稿</h2>
+          <div id="recent"></div>
+        </aside>
+      </div>
+    </section>
+    <section class="panel" id="panel-compose">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">研究设定</h2>
+          </div>
+
+          <div class="field">
+            <label for="inputTopic">研究对象</label>
+            <input type="text" id="inputTopic" placeholder="输入车企、技术或赛道，如比亚迪" />
+          </div>
+          <div class="field">
+            <label for="inputThesis">研究问题 <small>选填</small></label>
+            <textarea id="inputThesis" rows="4" placeholder="例如，智驾软件免费后，车企如何通过硬件分层获得收入？"></textarea>
+          </div>
+          <div class="field">
+            <label>报告类型</label>
+            <div class="col-cards" id="columnCards">
+              <button class="col-card selected" data-col="signal">产业研究</button>
+              <button class="col-card" data-col="graph">图谱拆局</button>
+              <button class="col-card" data-col="digest">周期信号榜</button>
+              <button class="col-card" data-col="cards">图文卡片</button>
+            </div>
+          </div>
+          <input type="hidden" id="selectBanner" value="compact">
+          <div class="row-actions">
+            <button class="btn btn-ghost" id="btnFetchPack">筛选报道</button>
+            <button class="btn btn-ghost" id="composeSeries">图卡与配文</button>
+            <button class="btn btn-ghost" id="btnBuildCard">单张品牌图卡</button>
+          </div>
+          <div id="packStatus" class="status-bar"></div>
+          <div id="packBox" style="display:none;margin-top:12px;">
+            <div class="sub-title" id="packTitle">证据清单（取消勾选的证据不进 Prompt）</div>
+            <div class="row-actions" style="margin-bottom:10px">
+              <button class="btn btn-sm btn-ghost" onclick="document.querySelectorAll('.evidence-check').forEach(el=>el.checked=true)">全选</button>
+              <button class="btn btn-sm btn-ghost" onclick="document.querySelectorAll('.evidence-check').forEach(el=>el.checked=false)">清空选择</button>
+            </div>
+            <div id="evidenceList"></div>
+            <details class="evidence" id="timelineDetails">
+              <summary>近 30 天时间线</summary>
+              <pre id="timelinePre"></pre>
+            </details>
+            <details class="evidence" id="keyNumbersDetails">
+              <summary>关键数据表（成稿数字只能从此表取）</summary>
+              <pre id="keyNumbersPre"></pre>
+            </details>
+          </div>
+          <div id="cardBox" style="display:none;margin-top:12px;">
+            <div class="sub-title">品牌图卡预览</div>
+            <iframe class="card-frame" id="cardFrame" title="品牌图卡预览"></iframe>
+            <div class="row-actions" style="margin-top:8px;">
+              <button class="btn btn-ghost" id="btnDownloadCard">下载图卡 HTML</button>
+            </div>
+            <div class="hint">PNG：在 Mac 浏览器打开下载的 HTML 截图即可（工作台不引入重型渲染依赖）。</div>
+          </div>
+
+          <div class="row-actions" style="margin-top:14px;">
+            <button class="btn" id="btnGenerate" style="flex:1;justify-content:center;padding:12px;">
+              生成初稿 →
+            </button>
+          </div>
+          <div id="genStatus" class="status-bar"></div>
+        </div>
+    </section>
+
+    <!-- 2. 日报简报（新增栏目，与日报并行） -->
+    <section id="panel-brief" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">日报简报 · 解构分拣</h2>
+          </div>
+          <div class="hint" style="margin:0 0 12px;">对 EVSir 日报做再加工：过滤弱相关、去重、分级。只解构不新增事实，每条回链 evsir.vip。</div>
+          <div class="field">
+            <label for="briefDate">EVSir 生产日报日期（默认北京时间今天）</label>
+            <input type="date" id="briefDate" />
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-ghost" id="btnLoadBrief">拉取并分拣</button>
+            <button class="btn" id="btnGenerateBrief">一键生成简报</button>
+          </div>
+          <div id="briefStatus" class="status-bar"></div>
+          <div id="briefTriage"><div class="empty">点「拉取并分拣」查看必读 / 扫读 / 剔除三级清单。</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">简报预览</h2>
+            <button class="btn btn-ok" id="btnCopyBrief">一键复制到公众号后台</button>
+          </div>
+          <div id="briefVerify"></div>
+          <div class="preview-box" id="briefPreview">
+            <div class="empty">生成简报后，这里呈现带通栏的公众号排版效果。无模型密钥时使用平台摘要。</div>
+          </div>
+          <details class="evidence" id="briefPromptDetails" style="display:none;">
+            <summary>AI 解构 Prompt（未配置密钥时手动使用）</summary>
+            <pre id="briefPromptPre"></pre>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 精修与排版预览 -->
+    <section id="panel-editor" class="panel">
+      <div id="emptyEditor" class="card"><h2>选择一篇稿件</h2><button class="btn" onclick="switchTab('drafts')">打开草稿箱</button></div>
+      <div id="workspace" hidden>
+
+          <div class="card-head">
+            <h2 class="card-title" id="editorFileLabel">文稿精修区</h2>
+            <div class="row-actions">
+              <select class="status-select" id="editorStatusSelect" title="稿件状态（只标记，不自动发布）">
+                <option>草稿</option>
+                <option>待主理人改</option>
+                <option>可发布</option>
+                <option>已发布</option>
+              </select>
+              <button class="btn btn-ghost" id="editorSeries">图卡与配文</button>
+              <button class="btn btn-ghost" id="btnReverify">重新核查</button>
+              <button class="btn btn-ghost" id="btnSaveRender">保存</button><button class="btn" onclick="publishView()">去发布 →</button>
+            </div>
+          </div>
+
+          <div id="editorStatus" class="status-bar" role="status"></div>
+          <div class="desk">
+            <aside class="card" id="imagePicker">
+              <h2 class="card-title">信源配图</h2>
+              <button class="btn btn-ghost btn-sm" style="margin-top:10px" id="chooseFile">＋ 本地图表</button>
+              <input type="file" hidden id="localFile" accept="image/png,image/jpeg,image/webp,image/gif">
+              <select id="place" aria-label="图片位置"></select>
+              <div id="imageGrid"></div>
+            </aside>
+            <div class="card manuscript">
+              <input type="text" id="editTitle" aria-label="报告标题" placeholder="报告标题">
+              <details><summary>备选标题与研究问题</summary>
+                <div id="candidateBox" class="candidate-list"></div>
+                <input type="text" id="editThesis" aria-label="研究问题" placeholder="研究问题">
+              </details>
+              <div id="format" class="row-actions">
+                <button class="btn btn-sm btn-ghost" data-prefix="## ">小标题</button>
+                <button class="btn btn-sm btn-ghost" data-prefix="**">加粗</button>
+                <button class="btn btn-sm btn-ghost" data-prefix="> ">引用</button>
+                <button class="btn btn-sm btn-ghost" data-prefix="- ">列表</button>
+              </div>
+              <textarea id="editorMarkdown" aria-label="报告正文" placeholder="在此编辑正文"></textarea>
+              <div id="lengthBox"></div>
+              <details id="checks"><summary>事实核查</summary><div id="verifyBox"></div></details>
+          <details class="evidence" id="evidenceDetails" style="display:none;">
+            <summary>原始报道与数据</summary>
+            <pre id="evidencePre"></pre>
+          </details>
+            </div>
+            <div class="card phone">
+              <div class="card-head"><h2 class="card-title">微信预览</h2><button class="btn" id="btnCopyWechat">复制到公众号</button></div>
+              <div class="preview-box" id="wechatPreview"></div>
+              <button class="btn btn-ghost btn-sm" id="btnCopyToutiao">复制头条号版</button>
+            </div>
+          </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-publish">
+      <div class="grid-2">
+        <div id="publishTools" class="card">
+          <div>发布确认　<span id="publishState" class="status-badge"></span></div>
+          <h2 id="publishTitle"></h2>
+          <div id="publishWarning" style="color:var(--danger)"></div>
+          <button id="publishSeries" class="btn btn-ghost">导出小红书图卡与配文</button>
+          <button id="copyTitle" class="btn btn-ghost">复制标题</button>
+          <button id="publishCopy" class="btn">复制排版正文</button>
+          <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://mp.weixin.qq.com/">打开微信公众平台 ↗</a>
+          <div class="hint">在公众号后台粘贴标题和正文，检查图片与封面后群发。</div>
+          <button class="btn btn-ghost" id="markPublished">仅标记为已发布</button>
+          <button class="btn btn-ghost" onclick="switchTab('editor')">返回编辑</button>
+        </div>
+        <div id="publishPreview" class="card"></div>
+      </div>
+    </section>
+    <!-- 4. 草稿箱 -->
+    <section id="panel-drafts" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">草稿箱</h2>
+          <button class="btn btn-ghost" id="btnRefreshDrafts">刷新列表</button>
+        </div>
+        <div class="hint" style="margin:0 0 10px;">状态流：草稿 → 待主理人改 → 可发布 → 已发布。只做标记，工作台不自动发布任何内容。</div>
+        <div id="draftsList"><div class="empty">加载中...</div></div>
+      </div>
+    </section>
+
+    <!-- 5. 设置 -->
+    <section id="panel-settings" class="panel">
+      <div class="card" style="max-width:720px;margin:0 auto;">
+        <div class="card-head">
+          <h2 class="card-title">平台与大模型配置（保存后立即生效）</h2>
+        </div>
+        <div class="field">
+          <label>EVSir 平台地址</label>
+          <input type="text" id="cfgBaseUrl" />
+        </div>
+        <div class="field">
+          <label>EVSir 会员凭证（选填，留空也能使用公开雷达、热点、图谱与日报）</label>
+          <input type="text" id="cfgCookie" placeholder="如需解锁周报与月报，可粘贴浏览器登录凭证" />
+        </div>
+        <div class="field">
+          <label>大模型接口地址</label>
+          <input type="text" id="cfgLlmUrl" />
+        </div>
+        <div class="field">
+          <label>大模型名称</label>
+          <input type="text" id="cfgLlmModel" />
+        </div>
+        <div class="field">
+          <label>大模型密钥（<span id="cfgKeyHint">未配置</span>；不修改请留空）</label>
+          <input type="password" id="cfgLlmKey" placeholder="输入新密钥以更新，留空则保持原有密钥" />
+        </div>
+        <div class="field">
+          <label>长思考模式（天翼模型建议关闭，出稿更快不易超时）</label>
+          <select id="cfgThinking">
+            <option value="false">关闭思考模式（推荐，十几秒出稿）</option>
+            <option value="true">开启深度思考（耗时较长）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>默认通栏样式</label>
+          <select id="cfgBanner" disabled>
+            <option value="compact">固定模板 top.png + bottom.png</option>
+            
+            
+            
+            
+          </select>
+        </div>
+        <button class="btn" id="btnSaveConfig">保存配置</button>
+        <div id="cfgStatus" class="status-bar"></div>
+      </div>
+    </section>
+  </main>
+
+
+  <dialog id="seriesDialog">
+    <div class="card-head"><h2 class="card-title">图卡与配文　<small>1080 × 1440</small></h2><button class="btn btn-ghost btn-sm" onclick="this.closest('dialog').close()">关闭</button></div>
+    <div id="seriesInfo" role="status"></div>
+    <div id="seriesBody" hidden>
+      <div class="seriesLayout">
+        <div><canvas id="slidePreview"></canvas></div>
+        <div>
+          <div class="row-actions" id="slideNav"></div>
+          <label>本页标题<input type="text" id="slideTitle" maxlength="80"></label>
+          <label>本页文字<textarea rows="4" id="slideText" maxlength="180"></textarea></label>
+          <div id="slideSource" class="hint"></div>
+          <div class="row-actions"><button id="saveSlide" class="btn btn-sm btn-ghost">下载本页 PNG</button><button id="insertSlide" class="btn btn-sm">插入正文</button></div>
+          <label>小红书配文<textarea rows="6" id="seriesCaption"></textarea></label>
+          <div class="row-actions"><button id="saveSeries" class="btn">下载整套 ZIP</button><button id="copySeries" class="btn btn-ghost">复制配文</button></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <div class="copy-modal-mask" id="copyModalMask">
+    <div class="copy-modal">
+      <h3 id="copyModalTitle">自动复制被浏览器拦截，请手动复制</h3>
+      <div class="hint" style="margin:0;">内容已全选，按 <b>Cmd+C</b>（Windows 按 Ctrl+C）复制，再去目标编辑器粘贴。富文本带图片，纯文本为全文兜底。</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sm" id="copyModalRichBtn">富文本（含图）</button>
+        <button class="btn btn-ghost btn-sm" id="copyModalPlainBtn">纯文本</button>
+        <button class="btn btn-ghost btn-sm" id="copyModalDownloadBtn">下载 .txt</button>
+        <button class="btn btn-ghost btn-sm" id="copyModalCloseBtn" style="margin-left:auto;">关闭</button>
+      </div>
+      <div class="copy-area" id="copyModalRich" contenteditable="true"></div>
+      <textarea class="copy-area" id="copyModalPlain" style="display:none;"></textarea>
+    </div>
+  </div>
+  <script>
+    let selectedColumn = "signal";
+    let selectedStoryId = "";
+    let graphSelection = {};
+    let currentFilename = "";
+    let currentPackFilename = "";
+    let currentCardHtml = "";
+    let currentCardFilename = "";
+    let currentImages = [];
+    const COLUMN_LABELS = { signal: "产业研究", graph: "图谱拆局", digest: "周期信号榜", cards: "小绿书图文卡片" };
+    const STATUSES = ["草稿", "待主理人改", "可发布", "已发布"];
+
+    function switchTab(name,ready=false) {
+      if (name === "publish" && !ready) return publishView();
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
+      window.scrollTo(0,0);
+      if (name === "home") Desk.load();
+      if (name === "create") {
+        loadRecent();
+        if (!$("selectContent").querySelector(".rec-card")) loadSelect();
+      }
+      if (name === "drafts") loadDrafts();
+      if (name === "settings") loadConfig();
+      if (name === "workflow") loadQueue();
+    }
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function selectColumn(col) {
+      selectedColumn = col;
+      document.querySelectorAll(".col-card").forEach(c => c.classList.toggle("selected", c.dataset.col === col));
+    }
+    document.querySelectorAll(".col-card").forEach(card => {
+      card.addEventListener("click", () => selectColumn(card.dataset.col));
+    });
+
+    function showStatus(id, text, isErr = false) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "status-bar show" + (isErr ? " err" : "");
+    }
+    function hideStatus(id) { document.getElementById(id).className = "status-bar"; }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function escapeAttr(s) {
+      return String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
+    /* ---------- 1. 选题推荐单 ---------- */
+    window.pickCandidate = function(topic, column, el, storyId) {
+      // 选中态只跟随实际点选的一项，同时最多一项（初始无预置高亮）
+      document.querySelectorAll(".rec-card.selected, .list-item.selected").forEach(c => c.classList.remove("selected"));
+      if (el) el.classList.add("selected");
+      if ($("inputTopic").value !== topic) $("inputThesis").value = "";
+      $("inputTopic").oninput();
+      switchTab("compose");
+      document.getElementById("inputTopic").value = topic;
+      selectedStoryId = storyId || "";
+      if (column && COLUMN_LABELS[column]) selectColumn(column);
+      currentPackFilename = "";
+      document.getElementById("packBox").style.display = "none";
+      document.getElementById("inputTopic").focus();
+    };
+
+    async function loadSelect() {
+      showStatus("selectStatus", "正在读取 EVSir 热点和趋势…");
+      try {
+        const res = await fetch("/api/select");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "判定失败");
+        hideStatus("selectStatus");
+
+        const box = document.getElementById("selectContent");
+        if (!data.candidates?.length) {
+          box.innerHTML = `<div class="empty">今日暂无推荐，可自行输入选题。</div>`;
+        } else {
+          box.innerHTML = data.candidates.map((c, i) => `
+            <div class="rec-card" onclick="pickCandidate('${escapeAttr(c.topic)}', '${escapeAttr(c.suggestedColumn)}', this)">
+              <div class="rec-top">
+                <span class="rec-topic">${i + 1}. ${escapeHtml(c.topic)}</span>
+                <span class="rec-score">交叉分 ${c.totalScore}</span>
+                <span class="hit-tag ${c.hits.trend ? "on" : ""}">趋势</span>
+                <span class="hit-tag ${c.hits.hot ? "on" : ""}">聚合</span>
+                <span class="hit-tag ${c.hits.graph ? "on" : ""}">图谱</span>
+                <span class="rec-col">建议：${COLUMN_LABELS[c.suggestedColumn] || c.suggestedColumn}</span>
+              </div>
+              <ul class="rec-evidence">${c.evidence.map(e => `<li>${escapeHtml(e)}</li>`).join("")}</ul>
+            </div>`).join("");
+        }
+
+        const d = data.detail || {};
+        let detail = "";
+        if (d.trends?.length) {
+          detail += `<div class="sub-title">趋势动量（近7日 vs 前7日）</div>` + d.trends.map(t =>
+            `<div class="list-item" onclick="pickCandidate('${escapeAttr(t.name)}', 'signal', this)">
+               <div class="list-item-title">${escapeHtml(t.name)}：${t.prev7} → ${t.last7} 条（${t.growth}×，${escapeHtml(t.direction)}）</div>
+               <div class="list-item-meta">动量分 ${t.score}</div></div>`).join("");
+        }
+        if (d.hot?.length) {
+          detail += `<div class="sub-title">多信源聚合事件</div>` + d.hot.map(h =>
+            `<div class="list-item" onclick="pickCandidate('${escapeAttr(h.title)}', 'signal', this, '${escapeAttr(h.publicId)}')">
+               <div class="list-item-title">${escapeHtml(h.title)}</div>
+               <div class="list-item-meta">${h.sourceCount} 信源 / ${h.reportCount} 篇 · 热度 ${h.heat}（${h.trendPct >= 0 ? "+" : ""}${h.trendPct}%）· 聚合分 ${h.score}</div></div>`).join("");
+        }
+        if (d.graph?.length) {
+          detail += `<div class="sub-title">最近更新的共同报道（近3天）</div>` + d.graph.map(g =>
+            `<div class="list-item" onclick="pickCandidate('${escapeAttr(g.name)}', 'graph', this)">
+               <div class="list-item-title">${escapeHtml(g.name)}（${escapeHtml(g.type)}，提及 ${g.mentionCount}）</div>
+               <div class="list-item-meta">同篇提及：${escapeHtml(g.recentEdges.map(e => e.other + "×" + e.evidenceCount).join("、"))} · 图谱分 ${g.score}</div></div>`).join("");
+        }
+        document.getElementById("radarDetailBody").innerHTML = detail || `<div class="empty">暂无明细</div>`;
+        document.getElementById("radarDetail").style.display = "block";
+      } catch (e) {
+        showStatus("selectStatus", "推荐单生成失败：" + e.message, true);
+      }
+    }
+    document.getElementById("btnRefreshSelect").addEventListener("click", loadSelect);
+
+    /* ---------- 证据包审阅 ---------- */
+    document.getElementById("btnFetchPack").addEventListener("click", async () => {
+      const topic = document.getElementById("inputTopic").value.trim();
+      if (!topic && !selectedStoryId) return showStatus("packStatus", "请先填写主题，或点选推荐选题。", true);
+      showStatus("packStatus", "正在合并同一事件的报道…");
+      try {
+        const res = await fetch("/api/pack", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic, storyId: selectedStoryId, ...graphSelection }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "拉取失败");
+        if (topic !== document.getElementById("inputTopic").value.trim()) return;
+        currentPackFilename = data.packFilename;
+        hideStatus("packStatus");
+        document.getElementById("packBox").style.display = "block";
+        document.getElementById("packTitle").textContent =
+          `证据清单（${data.evidence.length} 条，原始 ${data.stats.rawItems} 条合并 ${data.stats.mergedEvents} 个事件；取消勾选的证据不进 Prompt）`;
+        document.getElementById("evidenceList").innerHTML = data.evidence.map(e => `
+          <label class="evidence-row">
+            <input type="checkbox" class="evidence-check" value="${escapeAttr(e.id)}" checked />
+            <span class="evidence-id">[${escapeHtml(e.id)}]</span>
+            <span>
+              <span class="list-item-title">${escapeHtml(e.title)}</span>
+              <span class="list-item-meta" style="display:block;">${escapeHtml(e.sources.join("、"))} · ${escapeHtml(e.date)}${e.score !== null ? " · 评分 " + e.score : ""}</span>
+              ${e.summary ? `<span class="list-item-meta" style="display:block;">${escapeHtml(e.summary.slice(0, 120))}${e.summary.length > 120 ? "…" : ""}</span>` : ""}
+            </span>
+          </label>`).join("") || `<div class="empty">未匹配到证据，换个主题词试试。</div>`;
+        const packImages = data.images || [];
+        if (packImages.length) {
+          document.getElementById("evidenceList").insertAdjacentHTML("beforeend",
+            `<div class="sub-title">信源配图 ${packImages.length} 张</div>
+             <div class="img-grid">${packImages.slice(0, 8).map(img => `
+               <div class="img-card"><img src="${escapeAttr(img.url)}" alt="" loading="lazy" />
+                 <div class="img-meta">[${escapeHtml(img.evidenceId)}] 图源：${escapeHtml(img.sourceName)}</div></div>`).join("")}</div>`);
+        }
+        document.getElementById("timelinePre").textContent =
+          data.timeline.map(t => `${t.date} ${t.evidenceId ? "[" + t.evidenceId + "] " : ""}${t.title}（${t.source}）`).join("\n") || "无时间线节点";
+        document.getElementById("keyNumbersPre").textContent =
+          data.keyNumbers.map(n => `${n.value}｜${n.context}｜[${n.evidenceId}]`).join("\n") || "无关键数据";
+      } catch (e) {
+        showStatus("packStatus", "证据包拉取失败：" + e.message, true);
+      }
+    });
+
+    /* ---------- 品牌图卡 ---------- */
+    document.getElementById("btnBuildCard").addEventListener("click", async () => {
+      const topic = document.getElementById("inputTopic").value.trim();
+      if (!topic) return showStatus("packStatus", "请先填写主题，再生成图卡。", true);
+      showStatus("packStatus", "正在品牌图卡...");
+      try {
+        const res = await fetch("/api/card", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "生成失败");
+        currentCardHtml = data.html;
+        currentCardFilename = data.filename;
+        document.getElementById("cardBox").style.display = "block";
+        document.getElementById("cardFrame").srcdoc = data.html;
+        showStatus("packStatus", `图卡已生成（${data.filename}）：趋势 ${data.trendName || "无匹配"}，关键数字 ${data.numbersUsed.join("、") || "无"}。`);
+      } catch (e) {
+        showStatus("packStatus", "图卡生成失败：" + e.message, true);
+      }
+    });
+    document.getElementById("btnDownloadCard").addEventListener("click", () => {
+      if (!currentCardHtml) return;
+      const blob = new Blob([currentCardHtml], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = currentCardFilename || "evsir-card.html";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    /* ---------- 生成文章 ---------- */
+    function renderVerifyInto(boxId, verify) {
+      const box = document.getElementById(boxId);
+      if (!verify) { box.innerHTML = ""; return; }
+      const s = verify.summary;
+      const bad = verify.findings.filter(f => f.status !== "supported" && f.kind !== "proofread");
+      const proof = verify.findings.filter(f => f.kind === "proofread");
+      box.innerHTML = `
+        <div class="verify-box">
+          <div class="verify-counts">
+            <span>核查报告：共 ${s.total} 项</span>
+            <span style="color:var(--ok)">有据 ${s.supported}</span>
+            <span style="color:var(--warn)">对不上 ${s.mismatch}</span>
+            <span style="color:var(--danger)">无据 ${s.unsupported}</span>
+            <span style="color:var(--warn)">通读校对 ${s.proofread ?? proof.length}</span>
+          </div>
+          ${proof.length ? `<ul class="verify-list">${proof.map(f =>
+            `<li><span class="warn">校对</span> ${escapeHtml(f.claim)}${f.note ? "（" + escapeHtml(f.note) + "）" : ""}</li>`).join("")}</ul>` : ""}
+          ${bad.length ? `<ul class="verify-list">${bad.map(f =>
+            `<li><span class="${f.status === "unsupported" ? "bad" : "warn"}">${f.status === "unsupported" ? "无据" : "对不上"}</span> ${escapeHtml(f.claim)}${f.note ? "（" + escapeHtml(f.note) + "）" : ""}</li>`).join("")}</ul>`
+            : `<div class="hint">全部数字与断言均有证据支撑${proof.length ? "，通读校对问题见上" : ""}。</div>`}
+        </div>`;
+    }
+
+    function renderCandidates(titles) {
+      const box = document.getElementById("candidateBox");
+      if (!titles || !titles.length) { box.style.display = "none"; return; }
+      box.style.display = "block";
+      box.innerHTML = `<strong></strong>` +
+        titles.map(t => `<button class="candidate-btn" onclick="applyCandidateTitle('${escapeAttr(t)}')">${escapeHtml(t)}</button>`).join("");
+    }
+    window.applyCandidateTitle = function(newTitle) {
+      document.getElementById("editTitle").value = newTitle.replace(/\*\*/g, "").trim();
+      changed();
+    };
+
+    const $ = id => document.getElementById(id);
+    const editor = $("editorMarkdown"), preview = $("wechatPreview"), place = $("place");
+    let dirty = false, revision = 0, timer, saving = false, candidates = "";
+    $("today").textContent = new Date().toLocaleDateString("zh-CN",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+    async function loadRecent() {
+      const {drafts} = await (await fetch("/api/drafts")).json();
+      $("recent").replaceChildren(...drafts.slice(0,4).map(d => {
+        const b = document.createElement("button");
+        b.textContent = d.title;
+        b.onclick = () => openDraft(d.name);
+        return b;
+      }));
+    }
+    $("inputTopic").oninput = () => {
+      graphSelection = {};
+      selectedStoryId = currentPackFilename = "";
+      $("packBox").style.display = $("cardBox").style.display = "none";
+      hideStatus("packStatus");
+    };
+    $("quick").onsubmit = e => {
+      e.preventDefault();
+      pickCandidate($("keyword").value.trim(), "signal");
+    };
+    const mark = i => "【配图 " + (i+1) + "】";
+    function block(img) {
+      const source = (img.sourceName || "EVSir").replace(/[\[\]\n]/g, "");
+      const link = /^https?:\/\//.test(img.sourceUrl) ? " · [原文](" + img.sourceUrl + ")" : "";
+      return "![图源：" + source + "](" + img.url + ")\n*图源：" + source + link + "*";
+    }
+    function restoreImages(text) {
+      return text.replace(/^!\[[^\]]*\]\((https?:\/\/[^)\s]+|asset:[a-f0-9]{64})\)[ \t]*(?:\n\*?图源：[^\n]*)?/gm, (whole,url) => {
+        const i = currentImages.findIndex(img => img.url === url);
+        if (i < 0) return whole;
+        currentImages[i].savedBlock = whole;
+        return mark(i);
+      });
+    }
+    function serialize() {
+      const body = editor.value.replace(/【配图 (\d+)】/g, (_,n) => {
+        const img = currentImages[Number(n)-1];
+        if (!img) throw Error("配图编号无效，请检查正文。");
+        return "\n\n" + (img.savedBlock || block(img)) + "\n\n";
+      });
+      return candidates + "# " + $("editTitle").value.trim() + "\n\n" + body.trim();
+    }
+    function positions() {
+      const value = place.value;
+      place.innerHTML = '<option value="cursor">当前段落后</option><option value="start">正文开头</option><option value="end">正文结尾</option>';
+      for (const part of editor.value.matchAll(/[^\n]+(?:\n(?=[^\n])[^\n]+)*/g)) {
+        if (!part[0].startsWith("【配图")) place.add(new Option("段后 · " + part[0].slice(0,20), String(part.index+part[0].length)));
+      }
+      place.value = [...place.options].some(o => o.value === value) ? value : "cursor";
+      $("lengthBox").textContent = editor.value.replace(/【配图 \d+】|[\s#*|]/g,"").length + " 字";
+    }
+    function setImage(i,remove) {
+      const text = editor.value, token = mark(i);
+      let pos = place.value === "end" ? text.length : place.value === "start" ? 0 : Number(place.value);
+      if (place.value === "cursor") {
+        const end = text.indexOf("\n\n",editor.selectionEnd);
+        pos = end < 0 ? text.length : end;
+      }
+      const before = text.slice(0,pos).replaceAll(token,"").trimEnd();
+      const after = text.slice(pos).replaceAll(token,"").trimStart();
+      const next = (remove ? text.replaceAll(token,"") : [before,token,after].filter(Boolean).join("\n\n")).replace(/\n{3,}/g,"\n\n").trim();
+      editor.value = next;
+      const offset = remove ? Math.min(pos,next.length) : next.indexOf(token)+token.length;
+      editor.setSelectionRange(offset,offset);
+      place.value = "cursor";
+      changed(remove ? -1 : i);
+    }
+    function renderImagePicker() {
+      $("imageGrid").innerHTML = currentImages.map((img,i) => {
+        const used = editor.value.includes(mark(i));
+        return '<div class="img-card '+(used?"inserted":"")+'"><button data-img="'+i+'"><img loading="lazy" src="'+escapeHtml(img.thumbnail || img.url)+'" alt="图片未加载">' +
+          (used ? "移动到选定位置" : "＋ 插入图片 "+(i+1))+'</button><div class="img-meta">'+escapeHtml(img.sourceName)+" · "+escapeHtml(img.title || "")+'</div>' +
+          (used ? '<button class="remove" data-img="'+i+'">移除图片</button>' : '') + '</div>';
+      }).join("") || '<p class="hint">这篇稿件没有信源配图。</p>';
+    }
+    $("imageGrid").addEventListener("error", e => {
+      if (e.target.tagName === "IMG") e.target.alt = "源图失效，请换图";
+    },true);
+    async function importFile(file,sourceUrl="") {
+      if (!file) return;
+      const name = currentFilename;
+      try {
+        if (file.size > 4194304) throw Error("请使用 4 MB 以内的图片");
+        const reader = new FileReader();
+        const thumbnail = await new Promise((resolve,reject) => {
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(file);
+        });
+        const {url} = await post("/api/images/import",{data:thumbnail});
+        if (name !== currentFilename) return;
+        let i = currentImages.findIndex(img => img.url === url);
+        if (i < 0) i = currentImages.push({url,thumbnail,sourceUrl,sourceName:"EVSir",title:file.name})-1;
+        setImage(i,false);
+      } catch(e) {showStatus("editorStatus",e.message,true);}
+    }
+    $("chooseFile").onclick = () => $("localFile").click();
+    $("localFile").onchange = e => {importFile(e.target.files[0]);e.target.value="";};
+    for (const type of ["paste","drop"]) editor.addEventListener(type,e => {
+      const file = (e.clipboardData || e.dataTransfer)?.files[0];
+      if (file) {e.preventDefault();importFile(file);}
+    });
+    editor.ondragover = e => {if (e.dataTransfer.types.includes("Files")) e.preventDefault();};
+    $("imageGrid").onclick = e => {
+      const b = e.target.closest("[data-img]");
+      if (b) setImage(Number(b.dataset.img),b.classList.contains("remove"));
+    };
+    $("format").onmousedown = e => e.preventDefault();
+    $("format").onclick = e => {
+      const prefix = e.target.dataset.prefix;
+      if (!prefix) return;
+      const bold = prefix === "**";
+      const a = bold ? editor.selectionStart : editor.value.lastIndexOf("\n",editor.selectionStart-1)+1;
+      const b = bold ? editor.selectionEnd : editor.value.indexOf("\n",editor.selectionEnd);
+      const end = b < 0 ? editor.value.length : b;
+      const text = editor.value.slice(a,end);
+      if (!text || text.includes("【配图")) return showStatus("editorStatus","请选择要排版的文字。");
+      const next = bold ? (text.startsWith("**") && text.endsWith("**") ? text.slice(2,-2) : "**"+text+"**")
+        : text.split("\n").map(line => !line ? "" : line.startsWith(prefix) ? line.slice(prefix.length) : prefix+line.replace(/^(?:## |>|- )\s*/,"")).join("\n");
+      editor.focus();
+      editor.setRangeText(next,a,end,"select");
+      changed();
+    };
+    editor.onclick = () => place.value = "cursor";
+    function changed(imageIndex) {
+      dirty = true;
+      revision++;
+      clearTimeout(timer);
+      positions();
+      if (imageIndex !== undefined) renderImagePicker();
+      showStatus("editorStatus","尚未保存");
+      timer = setTimeout(() => render(true,imageIndex),imageIndex === undefined ? 300 : 0);
+    }
+    for (const el of [editor,$("editTitle"),$("editThesis")]) el.oninput = () => {
+      if (el === editor) {
+        place.value = "cursor";
+        if (currentImages.some((_,i) => editor.value.includes(mark(i)) !== $("imageGrid").children[i]?.classList.contains("inserted"))) renderImagePicker();
+      }
+      changed();
+    };
+    window.onbeforeunload = e => { if (dirty) {e.preventDefault();e.returnValue = "";} };
+    function openInEditor(data) {
+      if (dirty && !confirm("当前稿件尚未保存，放弃修改并打开另一篇？")) return;
+      clearTimeout(timer);
+      revision++;
+      dirty = false;
+      $("emptyEditor").hidden = true;
+      $("workspace").hidden = false;
+      currentFilename = data.filename;
+      $("editorFileLabel").textContent = currentFilename;
+      currentImages = data.images || [];
+      const raw = data.markdown || "";
+      const heading = /^#[ \t]+.+$/m.exec(raw);
+      candidates = heading ? raw.slice(0,heading.index) : "";
+      editor.value = restoreImages(heading ? raw.slice(heading.index+heading[0].length).trim() : raw);
+      editor.setSelectionRange(0,0);
+      editor.scrollTop = 0;
+      preview.innerHTML = data.fragmentHtml || "";
+      preview.scrollTop = 0;
+      $("editThesis").value = data.thesis || "";
+      $("editTitle").value = (data.title || "").replace(/\*\*/g,"");
+      $("editorStatusSelect").value = data.status || "草稿";
+      renderCandidates(data.candidateTitles || []);
+      renderVerifyInto("verifyBox",data.verify);
+      renderImagePicker();
+      place.value = "cursor";
+      positions();
+      $("evidenceDetails").style.display = data.evidenceMarkdown ? "block" : "none";
+      $("evidencePre").textContent = data.evidenceMarkdown || "";
+      hideStatus("editorStatus");
+      switchTab("editor");
+    }
+    async function render(previewOnly,imageIndex) {
+      const version = revision, filename = currentFilename;
+      try {
+        if (!$("editTitle").value.trim()) throw Error("请填写报告标题");
+        const res = await fetch("/api/render",{method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({filename,markdown:serialize(),thesis:$("editThesis").value,previewOnly})});
+        const data = await res.json();
+        if (!res.ok) throw Error(data.error);
+        if (!previewOnly) { draftCache.delete(filename); channelCache.delete(filename); }
+        if (version !== revision) return false;
+        preview.innerHTML = data.fragmentHtml;
+        if (imageIndex >= 0) {
+          const active = [...preview.querySelectorAll("img")].find(el => el.src === (currentImages[imageIndex].thumbnail || currentImages[imageIndex].url));
+          active?.scrollIntoView({block:"nearest"});
+        }
+        if (!previewOnly) {
+          dirty = false;
+          const failed = preview.textContent.includes("配图加载失败");
+          showStatus("editorStatus",failed ? "已保存，部分配图下载失败，请移除或更换后再发布。" : "已保存",failed);
+        }
+        return true;
+      } catch(e) {
+        if (revision === version) showStatus("editorStatus",e.message,true);
+        return false;
+      }
+    }
+    async function saveAndRender() {
+      if (saving || !currentFilename) return false;
+      saving = true;
+      clearTimeout(timer);
+      revision++;
+      showStatus("editorStatus","保存中…");
+      try {return await render(false);} finally {saving = false;}
+    }
+    async function post(url, body) {
+      const res = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      const data = await res.json();
+      if (!res.ok) throw Error(data.error || "操作失败");
+      return data;
+    }
+    $("btnGenerate").onclick = async function() {
+      const topic = $("inputTopic").value.trim();
+      if (!topic && selectedColumn !== "digest") return showStatus("genStatus","请填写研究对象",true);
+      const selectedEvidenceIds = currentPackFilename ? [...document.querySelectorAll(".evidence-check:checked")].map(el=>el.value) : undefined;
+      if (!selectedEvidenceIds?.length && currentPackFilename) return showStatus("genStatus","请至少选择一条报道",true);
+      this.disabled = true;
+      showStatus("genStatus","正在整理报道、撰写初稿并核查事实…");
+      try {
+        const data = await post("/api/generate",{column:selectedColumn,topic,storyId:selectedStoryId,...graphSelection,thesis:$("inputThesis").value.trim(),packFilename:currentPackFilename,selectedEvidenceIds});
+        hideStatus("genStatus");
+        openInEditor(data);
+      } catch(e) {showStatus("genStatus",e.message,true);}
+      finally {this.disabled = false;}
+    };
+    for (const btn of [$("btnLoadBrief"),$("btnGenerateBrief")]) btn.onclick = async () => {
+      btn.disabled = true;
+      showStatus("briefStatus","整理日报中…");
+      try {
+        const data = await post(btn.id === "btnLoadBrief" ? "/api/brief" : "/api/brief/generate",{date:$("briefDate").value});
+        $("briefTriage").innerHTML = [["must","必读"],["scan","扫读"],["dropped","剔除"]].map(([key,label]) =>
+          '<h3>'+label+' · '+data.brief[key].length+'</h3>'+data.brief[key].map(i =>
+            '<div class="brief-item"><b>'+escapeHtml(i.title)+'</b><div class="hint">'+escapeHtml(i.sourceName)+' · '+i.score+' · '+escapeHtml(i.dropReason || i.scoreReasons.join("、"))+'</div><p>'+escapeHtml(i.summary)+'</p><a target="_blank" rel="noopener" href="'+escapeHtml(i.siteUrl)+'">查看报道</a></div>').join("")).join("");
+        if (data.filename) {
+          $("briefPreview").innerHTML = data.fragmentHtml;
+          $("briefPromptDetails").style.display = data.prompt ? "block" : "none";
+          $("briefPromptPre").textContent = data.prompt || "";
+          renderVerifyInto("briefVerify",data.verify);
+        }
+        showStatus("briefStatus",data.filename || "分拣完成");
+      } catch(e) {showStatus("briefStatus",e.message,true);}
+      finally {btn.disabled=false;}
+    };
+    async function publishView() {
+      if (!currentFilename) {switchTab("drafts");return;}
+      if (dirty && !await saveAndRender()) {switchTab("editor");return;}
+      $("publishPreview").innerHTML = preview.innerHTML;
+      $("publishTitle").textContent = $("editTitle").value;
+      $("publishState").textContent = $("editorStatusSelect").value;
+      const failed = preview.textContent.includes("配图加载失败");
+      $("publishCopy").disabled = failed;
+      $("publishWarning").textContent = failed ? "有配图加载失败，请返回编辑页更换。" : "";
+      switchTab("publish",true);
+    }
+    $("copyTitle").onclick = async function() {
+      try {await navigator.clipboard.writeText($("publishTitle").textContent);btnFeedback(this,"已复制标题",2000);}
+      catch {showManualCopy("复制标题","",$("publishTitle").textContent);}
+    };
+    $("publishCopy").onclick = () => copyPreview("publishPreview","publishCopy");
+    $("markPublished").onclick = async () => {
+      try {
+        await post("/api/drafts/status",{name:currentFilename,status:"已发布"});
+        $("publishState").textContent = $("editorStatusSelect").value = "已发布";
+        draftCache.delete(currentFilename);
+      } catch(e) {$("publishWarning").textContent = e.message;}
+    };
+    document.getElementById("btnSaveRender").addEventListener("click", saveAndRender);
+
+    document.getElementById("btnReverify").addEventListener("click", async () => {
+      if (!currentFilename) return showStatus("editorStatus", "先打开一篇带证据包的草稿再核查。", true);
+      showStatus("editorStatus", "正在重新核查（先保存当前正文）...");
+      try {
+        if (!await saveAndRender()) return;
+        const res = await fetch("/api/verify", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename: currentFilename }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "核查失败");
+        renderVerifyInto("verifyBox", data);
+        document.getElementById("checks").open = true;
+        showStatus("editorStatus", `核查完成：有据 ${data.summary.supported} / 对不上 ${data.summary.mismatch} / 无据 ${data.summary.unsupported}。`);
+      } catch (e) {
+        showStatus("editorStatus", "核查失败：" + e.message, true);
+      }
+    });
+
+    document.getElementById("editorStatusSelect").addEventListener("change", async (ev) => {
+      if (!currentFilename) return;
+      try {
+        const res = await fetch("/api/drafts/status", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: currentFilename, status: ev.target.value }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "状态更新失败");
+        showStatus("editorStatus", `状态已更新为「${data.status}」（只标记，不自动发布）。`);
+      } catch (e) {
+        showStatus("editorStatus", "状态更新失败：" + e.message, true);
+      }
+    });
+
+    function copyPreview(previewId, btnId) {
+      const root = document.getElementById(previewId);
+      const el = root.querySelector("#wechat-article-body") || root;
+      if (!el || !el.textContent.trim()) return alert("当前没有可复制的内容");
+      // 保留通栏百分比，避免浏览器把窄预览的计算宽度写进剪贴板。
+      function copyArticle(event) {
+        if (!event.clipboardData) return;
+        event.clipboardData.setData("text/html", el.outerHTML);
+        event.clipboardData.setData("text/plain", el.innerText);
+        event.preventDefault();
+      }
+      document.addEventListener("copy", copyArticle, {once:true});
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const btn = document.getElementById(btnId);
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch { ok = false; }
+      finally { document.removeEventListener("copy", copyArticle); }
+      if (ok) {
+        btnFeedback(btn, "已复制 ✓ 直接去公众号后台粘贴", 3500);
+      } else {
+        btnFeedback(btn, "自动复制被拦截，已弹出手动复制框", 4000);
+        showManualCopy("复制公众号通栏：请按 Cmd+C 手动复制", el.innerHTML, el.innerText);
+      }
+      sel.removeAllRanges();
+    }
+    document.getElementById("btnCopyWechat").addEventListener("click", async () => { if ((!dirty || await saveAndRender()) && !preview.innerText.includes("配图加载失败")) copyPreview("wechatPreview", "btnCopyWechat"); else showStatus("editorStatus","请先检查保存状态和配图。",true); });
+    document.getElementById("btnCopyBrief").addEventListener("click", () => copyPreview("briefPreview", "btnCopyBrief"));
+
+    /* ---------- 4. 草稿箱 + 状态流 ---------- */
+    async function loadDrafts() {
+      const box = document.getElementById("draftsList");
+      box.innerHTML = `<div class="empty">正在读取本地草稿...</div>`;
+      try {
+        const res = await fetch("/api/drafts");
+        const data = await res.json();
+        if (!data.drafts?.length) {
+          box.innerHTML = `<div class="empty">还没有生成过草稿，去「选题」写第一篇吧。</div>`;
+          return;
+        }
+        box.innerHTML = data.drafts.map(d => `
+          <div class="list-item" onclick="openDraft('${escapeAttr(d.name)}')">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="list-item-title" style="flex:1;">${escapeHtml(d.title)}</span>
+              <span class="status-badge s-${escapeAttr(d.status)}">${escapeHtml(d.status)}</span>
+              <select class="status-select" onclick="event.stopPropagation()" onchange="changeDraftStatus(event, '${escapeAttr(d.name)}')">
+                ${STATUSES.map(s => `<option ${s === d.status ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+            </div>
+            <div class="list-item-meta">文件：${escapeHtml(d.name)}${d.column ? " · 栏目：" + escapeHtml(WORKFLOW_LABELS[d.column] || d.column) + (d.queueDate ? "（" + escapeHtml(d.queueDate) + "）" : "") : ""} · 更新于 ${new Date(d.updatedAt).toLocaleString("zh-CN")}</div>
+            <div class="row-actions" style="margin-top:8px;" onclick="event.stopPropagation()">
+              <button class="btn btn-ghost btn-sm" onclick="Series.open({filename:this.dataset.file})" data-file="${escapeHtml(d.name)}">图卡与配文</button>
+              <button class="btn btn-ghost btn-sm" onmouseenter="prefetchChannels('${escapeAttr(d.name)}')" onclick="copyChannelText('${escapeAttr(d.name)}', 'toutiao', this)">复制头条号版</button>
+            </div>
+          </div>`).join("");
+      } catch (e) {
+        box.innerHTML = `<div class="empty">加载失败：${escapeHtml(e.message)}</div>`;
+      }
+    }
+    window.changeDraftStatus = async function(ev, name) {
+      ev.stopPropagation();
+      try {
+        const res = await fetch("/api/drafts/status", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, status: ev.target.value }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "状态更新失败");
+        loadDrafts();
+      } catch (e) {
+        alert("状态更新失败：" + e.message);
+      }
+    };
+    window.openDraft = async function(name) {
+      try {
+        const res = await fetch("/api/drafts/" + encodeURIComponent(name));
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "读取失败");
+        openInEditor(data);
+      } catch (e) {
+        alert("打开草稿失败：" + e.message);
+      }
+    };
+    document.getElementById("btnRefreshDrafts").addEventListener("click", loadDrafts);
+
+    /* ---------- 5. 设置 ---------- */
+    async function loadConfig() {
+      const res = await fetch("/api/config");
+      const cfg = await res.json();
+      document.getElementById("cfgBaseUrl").value = cfg.EVSIR_BASE_URL || "";
+      document.getElementById("cfgCookie").value = cfg.EVSIR_COOKIE || "";
+      document.getElementById("cfgLlmUrl").value = cfg.LLM_API_BASE_URL || "";
+      document.getElementById("cfgLlmModel").value = cfg.LLM_MODEL || "";
+      document.getElementById("cfgLlmKey").value = "";
+      document.getElementById("cfgKeyHint").textContent = cfg.hasApiKey ? "已配置：" + cfg.maskedApiKey : "尚未配置";
+      document.getElementById("cfgThinking").value = cfg.LLM_ENABLE_THINKING === "true" ? "true" : "false";
+      document.getElementById("cfgBanner").value = cfg.WECHAT_BANNER_STYLE || "compact";
+      document.getElementById("selectBanner").value = cfg.WECHAT_BANNER_STYLE || "compact";
+    }
+    document.getElementById("btnSaveConfig").addEventListener("click", async () => {
+      showStatus("cfgStatus", "正在保存配置...");
+      try {
+        const res = await fetch("/api/config", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            EVSIR_BASE_URL: document.getElementById("cfgBaseUrl").value,
+            EVSIR_COOKIE: document.getElementById("cfgCookie").value,
+            LLM_API_BASE_URL: document.getElementById("cfgLlmUrl").value,
+            LLM_MODEL: document.getElementById("cfgLlmModel").value,
+            LLM_API_KEY: document.getElementById("cfgLlmKey").value,
+            LLM_ENABLE_THINKING: document.getElementById("cfgThinking").value,
+            WECHAT_BANNER_STYLE: document.getElementById("cfgBanner").value,
+          }),
+        });
+        if (!res.ok) throw new Error("保存失败");
+        showStatus("cfgStatus", "配置已保存并立即生效！");
+        loadConfig();
+      } catch (e) {
+        showStatus("cfgStatus", "保存失败：" + e.message, true);
+      }
+    });
+
+    /* ---------- 0. 今日工作流：周期队列 + 一键生成 + 多渠道复制 ---------- */
+    const WORKFLOW_LABELS = { brief: "日报简报", signal: "产业研究", graph: "图谱拆局", digest: "周期信号榜", cards: "小绿书图文卡片" };
+    const WORKFLOW_ORDER = ["brief", "signal", "graph", "digest", "cards"];
+    let queueData = null;
+
+    /* ---- 复制：点击瞬间同步写剪贴板，禁止先 await 网络再写（手势过期被浏览器拒写） ---- */
+    const channelCache = new Map(); // filename -> { promise, data }
+    const draftCache = new Map();
+
+    function fetchChannels(filename) {
+      let entry = channelCache.get(filename);
+      if (!entry) {
+        entry = { data: null, promise: null };
+        entry.promise = fetch("/api/channels", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename }),
+        }).then(async (res) => {
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "读取渠道版本失败");
+          entry.data = data;
+          return data;
+        }).catch((e) => { channelCache.delete(filename); throw e; });
+        channelCache.set(filename, entry);
+      }
+      return entry;
+    }
+    function fetchDraftDetail(filename) {
+      let entry = draftCache.get(filename);
+      if (!entry) {
+        entry = { data: null, promise: null };
+        entry.promise = fetch("/api/drafts/" + encodeURIComponent(filename)).then(async (res) => {
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "读取草稿失败");
+          entry.data = data;
+          return data;
+        }).catch((e) => { draftCache.delete(filename); throw e; });
+        draftCache.set(filename, entry);
+      }
+      return entry;
+    }
+    // 悬停/打开稿件时预取，点击时缓存已就绪即可同步写
+    function prefetchChannels(filename) { if (filename) fetchChannels(filename).promise.catch(() => {}); }
+    function prefetchDraft(filename) { if (filename) fetchDraftDetail(filename).promise.catch(() => {}); }
+    window.prefetchChannels = prefetchChannels;
+    window.prefetchDraft = prefetchDraft;
+
+    function btnFeedback(btn, text, ms) {
+      if (!btn) return;
+      if (!btn.dataset.origText) btn.dataset.origText = btn.textContent;
+      btn.textContent = text;
+      clearTimeout(btn._fbTimer);
+      if (ms) btn._fbTimer = setTimeout(() => { btn.textContent = btn.dataset.origText; }, ms);
+    }
+
+    let copyModalState = { plain: "", filename: "evsir-copy.txt" };
+    function showManualCopy(title, html, plain) {
+      copyModalState.plain = plain || "";
+      document.getElementById("copyModalTitle").textContent = title || "自动复制被浏览器拦截，请手动复制";
+      const rich = document.getElementById("copyModalRich");
+      const plainEl = document.getElementById("copyModalPlain");
+      rich.innerHTML = html || "";
+      plainEl.value = plain || "";
+      const useRich = !!html;
+      rich.style.display = useRich ? "block" : "none";
+      plainEl.style.display = useRich ? "none" : "block";
+      document.getElementById("copyModalMask").style.display = "flex";
+      setTimeout(() => {
+        if (useRich) {
+          const range = document.createRange();
+          range.selectNodeContents(rich);
+          const sel = window.getSelection();
+          sel.removeAllRanges(); sel.addRange(range);
+          rich.focus();
+        } else { plainEl.focus(); plainEl.select(); }
+      }, 30);
+    }
+    document.getElementById("copyModalCloseBtn").addEventListener("click", () => {
+      document.getElementById("copyModalMask").style.display = "none";
+    });
+    document.getElementById("copyModalRichBtn").addEventListener("click", () => {
+      const rich = document.getElementById("copyModalRich");
+      document.getElementById("copyModalPlain").style.display = "none";
+      rich.style.display = "block";
+      const range = document.createRange();
+      range.selectNodeContents(rich);
+      const sel = window.getSelection();
+      sel.removeAllRanges(); sel.addRange(range);
+      rich.focus();
+    });
+    document.getElementById("copyModalPlainBtn").addEventListener("click", () => {
+      const plainEl = document.getElementById("copyModalPlain");
+      document.getElementById("copyModalRich").style.display = "none";
+      plainEl.style.display = "block";
+      plainEl.focus(); plainEl.select();
+    });
+    document.getElementById("copyModalDownloadBtn").addEventListener("click", () => {
+      const blob = new Blob([copyModalState.plain], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = copyModalState.filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
+
+    // 在点击手势内同步调用：数据已缓存用 Blob，未缓存用 Promise<Blob>（Chrome 支持，手势不丢）
+    function writeClipboardRich(htmlOrPromise, plainOrPromise) {
+      const toBlob = (v, type) => (v && typeof v.then === "function")
+        ? v.then((t) => new Blob([t || ""], { type }))
+        : new Blob([v || ""], { type });
+      if (navigator.clipboard && window.ClipboardItem) {
+        return navigator.clipboard.write([new ClipboardItem({
+          "text/html": toBlob(htmlOrPromise, "text/html"),
+          "text/plain": toBlob(plainOrPromise, "text/plain"),
+        })]);
+      }
+      return Promise.reject(new Error("浏览器不支持富文本剪贴板"));
+    }
+
+    window.copyChannelText = function(filename, channel, btn) {
+      const entry = fetchChannels(filename);
+      btnFeedback(btn, "复制中…", 0);
+      const label = "头条";
+      let writePromise;
+      if (entry.data) {
+        writePromise = writeClipboardRich(entry.data[channel + "Html"] || "", entry.data[channel] || "");
+      } else {
+        writePromise = writeClipboardRich(
+          entry.promise.then((d) => d[channel + "Html"] || ""),
+          entry.promise.then((d) => d[channel] || "")
+        );
+      }
+      writePromise.then(async () => {
+        const data = entry.data || await entry.promise;
+        const plain = data[channel] || "";
+        const imgs = data.imageCount ? `，含图 ${data.imagesEmbedded}/${data.imageCount}` : "";
+        btnFeedback(btn, `已复制 ✓ 全文 ${plain.length} 字${imgs}`, 3500);
+      }).catch(async () => {
+        try {
+          const data = entry.data || await entry.promise;
+          btnFeedback(btn, "自动复制被拦截，已弹出手动复制框", 4000);
+          copyModalState.filename = filename.replace(/\.md$/, "") + "-" + channel + ".txt";
+          showManualCopy(`复制${label}文案：请按 Cmd+C 手动复制`, data[channel + "Html"] || "", data[channel] || "");
+        } catch (e) {
+          btnFeedback(btn, "复制失败：" + e.message, 4000);
+        }
+      });
+    };
+
+
+    window.copyWechatFromDraft = function(filename, btn) {
+      const entry = fetchDraftDetail(filename);
+      btnFeedback(btn, "复制中…", 0);
+      const plainOf = (d) => {
+        const doc = new DOMParser().parseFromString(d.fragmentHtml || "", "text/html");
+        return doc.body ? doc.body.innerText : "";
+      };
+      let writePromise;
+      if (entry.data) {
+        writePromise = writeClipboardRich(entry.data.fragmentHtml || "", plainOf(entry.data));
+      } else {
+        writePromise = writeClipboardRich(
+          entry.promise.then((d) => d.fragmentHtml || ""),
+          entry.promise.then(plainOf)
+        );
+      }
+      writePromise.then(() => {
+        btnFeedback(btn, "已复制 ✓ 去公众号后台粘贴", 3500);
+      }).catch(async () => {
+        try {
+          const data = entry.data || await entry.promise;
+          btnFeedback(btn, "自动复制被拦截，已弹出手动复制框", 4000);
+          copyModalState.filename = filename.replace(/\.md$/, "") + "-wechat.txt";
+          showManualCopy("复制公众号通栏：请按 Cmd+C 手动复制", data.fragmentHtml || "", plainOf(data));
+        } catch (e) {
+          btnFeedback(btn, "复制失败：" + e.message, 4000);
+        }
+      });
+    };
+
+    function queueKey(item) { return item.date + "|" + item.column; }
+
+    window.pickQueueTopic = function(key, topic, el) {
+      const card = el.closest(".queue-item");
+      card.querySelectorAll(".queue-rec.selected").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected");
+      const input = card.querySelector(".queue-topic");
+      if (input) input.value = topic;
+    };
+
+    function queueItemHtml(item) {
+      const key = queueKey(item);
+      const recs = item.recommendations || [];
+      const done = item.status === "已发布";
+      const generated = Boolean(item.filename);
+      const recHtml = recs.length ? `
+        <div class="queue-recs">
+          <div class="sub-title" style="margin-top:4px;">${item.column === "brief" ? "今日必读（简报解构对象）" : item.column === "digest" ? "近 7 天趋势榜（点选定主题，可留空用本周信号）" : "话题推荐单（点选一项）"}</div>
+          ${recs.map(r => `
+            <div class="queue-rec" onclick="pickQueueTopic('${escapeAttr(key)}', '${escapeAttr(r.topic)}', this)">
+              <span class="list-item-title">${escapeHtml(r.topic)}</span>
+              ${r.totalScore !== undefined ? `<span class="rec-score" style="margin-left:8px;">交叉分 ${r.totalScore}</span>` : ""}
+              ${r.hits ? `<span class="hit-tag ${r.hits.trend ? "on" : ""}">趋势</span> <span class="hit-tag ${r.hits.hot ? "on" : ""}">聚合</span> <span class="hit-tag ${r.hits.graph ? "on" : ""}">图谱</span>` : ""}
+              ${(r.evidence || []).map(e => `<div class="list-item-meta">${escapeHtml(e)}</div>`).join("")}
+            </div>`).join("")}
+        </div>` : `<div class="hint">暂无话题推荐（数据拉取失败或今日无交叉命中），可手动填写主题。</div>`;
+
+      const formHtml = done ? "" : `
+        <div class="queue-form">
+          <div class="field" style="margin:0;">
+            <label>主题${item.column === "brief" ? "（简报无需填写）" : item.column === "digest" ? "（可留空）" : ""}</label>
+            <input type="text" class="queue-topic" value="${escapeAttr(item.topic || "")}" placeholder="${item.column === "brief" ? "日报简报自动解构当日日报" : "点选上方推荐或手动填写"}" ${item.column === "brief" ? "disabled" : ""} />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>研究问题（选填）</label>
+            <input type="text" class="queue-thesis" value="${escapeAttr(item.thesis || "")}" placeholder="希望回答的产业问题" />
+          </div>
+        </div>`;
+
+      const actions = [`
+        <button class="btn btn-sm" onclick="workflowGenerate('${escapeAttr(item.date)}', '${escapeAttr(item.column)}', this)">${generated ? "重新一键生成" : "一键生成"}</button>`];
+      if (generated) {
+        actions.push(`<button class="btn btn-ghost btn-sm" onclick="openDraft('${escapeAttr(item.filename)}')">打开精修</button>`);
+        actions.push(`<button class="btn btn-ok btn-sm" onmouseenter="prefetchDraft('${escapeAttr(item.filename)}')" onclick="copyWechatFromDraft('${escapeAttr(item.filename)}', this)">复制公众号通栏 HTML</button>`);
+        actions.push(`<button class="btn btn-ghost btn-sm" onmouseenter="prefetchChannels('${escapeAttr(item.filename)}')" onclick="copyChannelText('${escapeAttr(item.filename)}', 'toutiao', this)">复制头条号版</button>`);
+        actions.push(`<button class="btn btn-ghost btn-sm" onclick="Series.open({filename:this.dataset.file})" data-file="${escapeHtml(item.filename)}">图卡与配文</button>`);
+        if (item.status === "已生成待确认") {
+          actions.push(`<button class="btn btn-ghost btn-sm" onclick="workflowMark('${escapeAttr(item.date)}', '${escapeAttr(item.column)}', 'ready')">确认可发布</button>`);
+        }
+        if (item.status !== "已发布") {
+          actions.push(`<button class="btn btn-ghost btn-sm" onclick="workflowMark('${escapeAttr(item.date)}', '${escapeAttr(item.column)}', 'published')">标记已发布</button>`);
+        }
+      }
+
+      return `
+      <div class="queue-item ${item.overdue ? "overdue" : ""}" data-key="${escapeAttr(key)}">
+        <div class="queue-top">
+          ${item.overdue ? `<span class="overdue-badge">逾期</span>` : ""}
+          <span class="queue-label">${escapeHtml(item.label)}</span>
+          <span class="status-badge s-${escapeAttr(item.status)}">${escapeHtml(item.status)}</span>
+          <span class="queue-meta">${escapeHtml(item.date)} 到期 · ${escapeHtml(item.scheduleDesc)} · 上次已发布：${escapeHtml(item.lastPublishedDate || "无")}</span>
+        </div>
+        ${item.filename ? `<div class="queue-meta" style="margin-top:6px;">稿件：${escapeHtml(item.filename)}${item.cardFilename ? " · 图卡：" + escapeHtml(item.cardFilename) + "（output/ 下，浏览器打开截图存 PNG）" : ""}</div>` : ""}
+        ${done ? `<div class="hint">本期已发布。</div>` : recHtml + formHtml}
+        <div class="row-actions" style="margin-top:12px;">${actions.join("")}</div>
+        <div class="status-bar queue-item-status"></div>
+      </div>`;
+    }
+
+    function renderWorkflowConfig(config) {
+      const grid = document.getElementById("workflowConfigGrid");
+      grid.innerHTML = WORKFLOW_ORDER.map(col => {
+        const s = config.columns[col] || {};
+        const isWeekly = s.kind === "weekly";
+        return `
+        <div class="cfg-col" data-col="${col}">
+          <div class="col-card-name" style="margin-bottom:8px;">${WORKFLOW_LABELS[col]}</div>
+          <div class="field">
+            <label>周期类型</label>
+            <select class="cfg-kind">
+              <option value="interval" ${!isWeekly ? "selected" : ""}>每 N 天一发</option>
+              <option value="weekly" ${isWeekly ? "selected" : ""}>每周固定日</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>每几天一发（1=每天）</label>
+            <input type="text" class="cfg-every" value="${s.everyDays ?? 1}" />
+          </div>
+          <div class="field">
+            <label>锚点日</label>
+            <input type="date" class="cfg-anchor" value="${escapeAttr(s.anchor || "")}" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>每周几（1=周一…7=周日）</label>
+            <input type="text" class="cfg-weekday" value="${s.weekday ?? 1}" />
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    async function loadQueue() {
+      const dateInput = document.getElementById("queueDate");
+      const date = dateInput.value || undefined;
+      showStatus("queueStatus", "正在计算待发队列并拉取话题推荐...");
+      try {
+        const res = await fetch("/api/queue" + (date ? "?date=" + encodeURIComponent(date) : ""));
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "队列加载失败");
+        queueData = data;
+        if (!dateInput.value) dateInput.value = data.date;
+        document.getElementById("queueTitle").textContent = `今日待发队列 · ${data.date} ${data.weekday}`;
+        document.getElementById("queueList").innerHTML = data.items.length
+          ? data.items.map(queueItemHtml).join("")
+          : `<div class="empty">这一天没有到期栏目。</div>`;
+        document.getElementById("schedulePreview").innerHTML = `
+          <table class="schedule-table">
+            <tr><th>日期</th><th>到期栏目</th></tr>
+            ${data.preview.map(day => `<tr>
+              <td style="white-space:nowrap;">${escapeHtml(day.date)} ${escapeHtml(day.weekday)}</td>
+              <td>${day.columns.length ? day.columns.map(c => escapeHtml(c.label) + (c.status ? `（${escapeHtml(c.status)}）` : "")).join("、") : "无"}</td>
+            </tr>`).join("")}
+          </table>`;
+        document.getElementById("recentCompleted").innerHTML = data.recent.length
+          ? data.recent.map(e => `<div class="list-item" style="cursor:default;">
+              <div class="list-item-title">${escapeHtml(e.date)} ${escapeHtml(e.label)}${e.topic ? " · " + escapeHtml(e.topic) : ""}</div>
+              <div class="list-item-meta">${escapeHtml(e.filename || "")}</div></div>`).join("")
+          : `<div class="empty">暂无已发布记录。</div>`;
+        renderWorkflowConfig(data.config);
+        if (data.recommendationsError) {
+          showStatus("queueStatus", "队列已算出，但话题推荐拉取失败：" + data.recommendationsError + "（可手动填主题生成）", true);
+        } else {
+          hideStatus("queueStatus");
+        }
+      } catch (e) {
+        showStatus("queueStatus", "队列加载失败：" + e.message, true);
+      }
+    }
+    document.getElementById("btnLoadQueue").addEventListener("click", loadQueue);
+    document.getElementById("queueDate").addEventListener("change", loadQueue);
+
+    window.workflowGenerate = async function(date, column, btn) {
+      const card = btn.closest(".queue-item");
+      const topic = card.querySelector(".queue-topic")?.value.trim() || "";
+      const thesis = card.querySelector(".queue-thesis")?.value.trim() || "";
+      const statusEl = card.querySelector(".queue-item-status");
+      btn.disabled = true;
+      statusEl.textContent = "正在拉证据包并一键生成成稿（自动保存稿件箱 + 多渠道版本），通常需要 15~40 秒...";
+      statusEl.className = "status-bar show";
+      try {
+        const res = await fetch("/api/queue/generate", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ date, column, topic, thesis }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "生成失败");
+        await loadQueue();
+        if (data.draft && data.draft.markdown) {
+          openInEditor({ ...data.draft, filename: data.filename, status: "待主理人改" });
+          showStatus("editorStatus", `一键生成完成并已挂到 ${date} ${WORKFLOW_LABELS[column]} 队列（${data.filename}），状态：已生成待确认。${data.cardNote || ""}`);
+        } else {
+          showStatus("queueStatus", `一键生成完成：${data.filename} 已保存并挂到队列。${data.cardNote || ""}`);
+        }
+      } catch (e) {
+        statusEl.textContent = "生成失败：" + e.message;
+        statusEl.className = "status-bar show err";
+        btn.disabled = false;
+      }
+    };
+
+    window.workflowMark = async function(date, column, action) {
+      try {
+        const res = await fetch("/api/queue/mark", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ date, column, action }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "标记失败");
+        await loadQueue();
+        showStatus("queueStatus", `${date} ${WORKFLOW_LABELS[column]} 已标记为「${data.entry.status}」（只标记，工作台不自动发表）。`);
+      } catch (e) {
+        showStatus("queueStatus", "标记失败：" + e.message, true);
+      }
+    };
+
+    document.getElementById("btnSaveWorkflowConfig").addEventListener("click", async () => {
+      const columns = {};
+      document.querySelectorAll("#workflowConfigGrid .cfg-col").forEach(el => {
+        const col = el.dataset.col;
+        const kind = el.querySelector(".cfg-kind").value;
+        columns[col] = kind === "weekly"
+          ? { kind, weekday: Number(el.querySelector(".cfg-weekday").value) || 1 }
+          : {
+              kind,
+              everyDays: Number(el.querySelector(".cfg-every").value) || 1,
+              anchor: el.querySelector(".cfg-anchor").value || undefined,
+            };
+      });
+      try {
+        const res = await fetch("/api/workflow/config", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ columns }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "保存失败");
+        showStatus("workflowCfgStatus", "发布周期已保存，队列与排期已按新周期刷新。");
+        await loadQueue();
+      } catch (e) {
+        showStatus("workflowCfgStatus", "保存失败：" + e.message, true);
+      }
+    });
+
+    document.getElementById("btnCopyToutiao").addEventListener("click", (ev) => {
+      if (!currentFilename) return alert("先打开一篇稿件再复制渠道文案。");
+      copyChannelText(currentFilename, "toutiao", ev.currentTarget);
+    });
+
+  </script>
+  <script src="/vendor/fflate.js"></script>
+  <script src="/series.js"></script>
+  <script src="/desk.js"></script>
+</body>
+</html>

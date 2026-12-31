@@ -24,12 +24,13 @@ EVSir 2.0 是面向汽车、新能源和相关科技的行业情报站。它从�
 | `packages/contracts` | Web/API 共用类型 |
 | `industry` | EVSir 站点身份、分类、主题、信源和提示词 |
 | `database/migrations` | PostgreSQL 增量迁移 |
+| `wechat-pipeline` | 公众号内容生产工作台，独立运行 |
 
 技术栈：Node.js 24.11+、TypeScript、React Router、Fastify、PostgreSQL、pg-boss 和 Docker Compose。
 
 ## 本地运行
 
-需要 Docker Compose。先创建本地环境文件并生成管理员和模型密钥加密配置：
+需要 Node.js 24.11+ 和 Docker Compose。先创建本地环境文件并生成管理员和模型密钥加密配置：
 
 ```bash
 node scripts/init-env.ts
@@ -38,7 +39,11 @@ docker compose up -d --build
 
 启动后登录后台，在“系统 → 模型与评测 → 供应商与模型”中添加模型服务。
 
+示例配置默认关闭采集和模型调用。需要正式采集时，先配置模型、信源和预算，再在 `.env` 中设置 `COLLECT_ENABLED=true` 和 `MODEL_CALLS_ENABLED=true` 并重启相应服务；模型调用可能产生费用。
+
 网站默认运行在 `http://localhost:3000`，管理后台为 `/admin`；图谱/脉络管理位于 `/admin/graph-threads`，趋势管理位于 `/admin/trends`。信源、主题和评分规则见 `industry/`；部署方式与环境变量说明见 [部署文档](docs/deploy.md)。
+
+公众号内容工作台的配置与运行方法见 [wechat-pipeline/README.md](wechat-pipeline/README.md)。它单独读取站点 API；其本地配置和生成内容不纳入仓库。
 
 开发和测试时保持 `COLLECT_ENABLED`、`MODEL_CALLS_ENABLED`、`FEISHU_*_ENABLED` 与 `INDEXNOW_SUBMIT_ENABLED` 关闭。测试使用隔离的 `_test` 或 `_ci` 数据库，不访问生产数据或付费服务。
 
@@ -49,3 +54,5 @@ docker compose up -d --build
 ## 许可
 
 代码许可见 [LICENSE](LICENSE)，第三方素材和品牌说明见 [NOTICE](NOTICE)。EVSir 2.0 使用 EVSir 品牌资产。
+
+本项目基于 [AIHOT](https://github.com/KKKKhazix/AIHOT) 的开源代码开发，保留上游版权和许可证声明。EVSir 品牌及第三方商标、内容的使用范围见 NOTICE 和相应权利人的许可。

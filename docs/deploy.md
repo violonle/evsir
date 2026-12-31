@@ -12,7 +12,7 @@ docker compose up -d --build
 
 `init-env.ts` 会生成 `.env`，填好随机密钥和管理员密码，并把管理员密码打印一次。新生成的 `MODEL_CATALOG_ENCRYPTION_KEY` 用于加密数据库中的供应商 API Key。机器上没有 Node 的话，把 `.env.example` 复制成 `.env`，自己填 `ADMIN_PASSWORD`（至少 12 位）、`SESSION_SECRET`、`USER_SESSION_SECRET`、`IMG_PROXY_SIGN_SECRET`、`MODEL_CATALOG_ENCRYPTION_KEY` 和 `POSTGRES_PASSWORD`（随机值可用 `openssl rand -hex 32` 生成）。启动并登录后台后，在“系统 → 模型与评测 → 供应商与模型”中添加供应商和模型，再为每项分析能力选择模型。
 
-启动后打开 `http://服务器地址:3000`，后台在 `/admin`，用管理员密码登录。第一次启动会导入示范信源，一两分钟后开始出现内容；第一次导入的一百多条资料大约半小时处理完（每条都要预筛、评分，入选的还要写标题摘要）。
+启动后打开 `http://服务器地址:3000`，后台在 `/admin`，用管理员密码登录。示例配置默认关闭采集和模型调用，因此启动后不会自动产生新内容或模型费用。确认信源、模型和预算后，在 `.env` 中设置 `COLLECT_ENABLED=true`、`MODEL_CALLS_ENABLED=true`，然后重启服务。采集及模型处理所需时间和费用取决于信源、内容量及供应商。
 
 从旧版 `.env` 模型配置升级时，先设置 `MODEL_CATALOG_ENCRYPTION_KEY`，应用数据库迁移，然后运行一次 `npm run models:import-env` 将旧 provider 地址、API Key 和各能力选模加密导入数据库。导入成功后，运行时只读后台目录；之后在后台更新模型配置，旧 `.env` 模型变量不再生效。
 
