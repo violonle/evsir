@@ -11,8 +11,8 @@ import { backupConfigured } from "./backup.ts";
 
 const REPEAT_MS: Record<Exclude<Level, "digest">, number> = { now: 3600_000, today: 24 * 3600_000 };
 
-const collecting = () => process.env.COLLECT_ENABLED !== "false";
-const modelsOn = () => process.env.MODEL_CALLS_ENABLED !== "false";
+const collecting = () => ["1", "true"].includes((process.env.COLLECT_ENABLED ?? "").toLowerCase());
+const modelsOn = () => ["1", "true"].includes((process.env.MODEL_CALLS_ENABLED ?? "").toLowerCase());
 /** How long the site may go without a new article before it counts as stalled (small source lists are quieter). */
 const QUIET_MS = Number(process.env.ALERT_QUIET_MINUTES || 360) * 60_000;
 

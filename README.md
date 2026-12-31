@@ -41,6 +41,8 @@ docker compose up -d --build
 
 示例配置默认关闭采集和模型调用。需要正式采集时，先配置模型、信源和预算，再在 `.env` 中设置 `COLLECT_ENABLED=true` 和 `MODEL_CALLS_ENABLED=true` 并重启相应服务；模型调用可能产生费用。
 
+未设置这两个变量时，自动采集调度（包括信源图标刷新）及模型调用也保持关闭。升级时若依赖旧的缺省启用行为，需要显式设置对应变量并重启服务。
+
 网站默认运行在 `http://localhost:3000`，管理后台为 `/admin`；图谱/脉络管理位于 `/admin/graph-threads`，趋势管理位于 `/admin/trends`。信源、主题和评分规则见 `industry/`；部署方式与环境变量说明见 [部署文档](docs/deploy.md)。
 
 公众号内容工作台的配置与运行方法见 [wechat-pipeline/README.md](wechat-pipeline/README.md)。它单独读取站点 API；其本地配置和生成内容不纳入仓库。

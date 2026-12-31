@@ -14,6 +14,8 @@ docker compose up -d --build
 
 启动后打开 `http://服务器地址:3000`，后台在 `/admin`，用管理员密码登录。示例配置默认关闭采集和模型调用，因此启动后不会自动产生新内容或模型费用。确认信源、模型和预算后，在 `.env` 中设置 `COLLECT_ENABLED=true`、`MODEL_CALLS_ENABLED=true`，然后重启服务。采集及模型处理所需时间和费用取决于信源、内容量及供应商。
 
+未设置这两个变量时，自动采集调度（包括信源图标刷新）及模型调用也保持关闭。升级时若依赖旧的缺省启用行为，需要显式设置对应变量并重启服务。
+
 从旧版 `.env` 模型配置升级时，先设置 `MODEL_CATALOG_ENCRYPTION_KEY`，应用数据库迁移，然后运行一次 `npm run models:import-env` 将旧 provider 地址、API Key 和各能力选模加密导入数据库。导入成功后，运行时只读后台目录；之后在后台更新模型配置，旧 `.env` 模型变量不再生效。
 
 读者可在 `/sign-up` 注册独立账户，管理收藏、观察清单和资料偏好。启用邮件订阅同步时，在 `.env` 配置 `BEEHIIV_API_KEY` 与 `BEEHIIV_PUBLICATION_ID`；没有这些配置时，订阅申请只记录为待处理状态，不会投递邮件。配置后，订阅与退订会同步 Beehiiv，双重确认仍遵从该 publication 的设置。
