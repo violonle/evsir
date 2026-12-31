@@ -1,3 +1,4 @@
+import "./model-test-setup.ts";
 // The judging and writing steps (editorial/analyze.ts): the prefilter decides relevance, two EVSir-style
 // four-dimension scores decide publish/review/featured state, selected and near-selected items are written by the content
 // understanding and the rest by the title/summary prompts, a structure step gives the category, subjects

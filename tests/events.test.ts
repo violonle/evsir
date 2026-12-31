@@ -1,3 +1,4 @@
+import "./model-test-setup.ts";
 // Event grouping invariants: an editor's decision made while the model is deciding stands; a
 // revision keeps its membership without asking the model; an explicit regroup decides again; a
 // report waiting for a regroup is not evidence for others until its own turn decides it again; a

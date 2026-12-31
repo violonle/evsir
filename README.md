@@ -47,7 +47,7 @@ docker compose up -d --build
 
 公众号内容工作台的配置与运行方法见 [wechat-pipeline/README.md](wechat-pipeline/README.md)。它单独读取站点 API；其本地配置和生成内容不纳入仓库。
 
-开发和测试时保持 `COLLECT_ENABLED`、`MODEL_CALLS_ENABLED`、`FEISHU_*_ENABLED` 与 `INDEXNOW_SUBMIT_ENABLED` 关闭。测试使用隔离的 `_test` 或 `_ci` 数据库，不访问生产数据或付费服务。
+开发和手动测试时保持 `COLLECT_ENABLED`、`MODEL_CALLS_ENABLED`、`FEISHU_*_ENABLED` 与 `INDEXNOW_SUBMIT_ENABLED` 关闭。测试使用隔离的 `_test` 或 `_ci` 数据库，不访问生产数据或付费服务。模型功能的不变量测试对本地 stub 显式启用模型调用，使用测试凭据。
 
 ## 评测与校准
 

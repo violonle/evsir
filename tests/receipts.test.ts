@@ -1,3 +1,4 @@
+import "./model-test-setup.ts";
 // Paid requests: an answer already received is reused, every request actually sent counts against the
 // budget (retries of one logical request included), a lost answer is bought again at most once, and the
 // valve stops calls before they are sent.

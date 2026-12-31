@@ -1,3 +1,4 @@
+import "./model-test-setup.ts";
 // The open-source default: one OpenAI-compatible model (LLM_BASE_URL, LLM_API_KEY, LLM_MODEL) runs every
 // step of the analysis, with no per-step configuration.
 import { stub, tag } from "./setup.ts";
